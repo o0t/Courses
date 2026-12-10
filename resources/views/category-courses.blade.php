@@ -13,8 +13,8 @@
                     <h2 class="page-title text-white">{{ __($category) }}</h2>
                     <div class="mt-1" style="color: rgba(255,255,255,.7)">{{ trans_choice(':count course|:count courses', $Courses->total()) }}</div>
                 </div>
-                <div class="col-auto">
-                    <div class="btn-group" role="group" aria-label="{{ __('Sort') }}">
+                <div class="col-12 col-md-auto">
+                    <div class="btn-group flex-wrap" role="group" aria-label="{{ __('Sort') }}">
                         <a href="{{ route('category', $category) }}" @class(['btn', 'btn-primary' => $status === null])>{{ __('Popular') }}</a>
                         <a href="{{ route('category.courses.latest', $category) }}" @class(['btn', 'btn-primary' => $status === 'latest'])>{{ __('Latest') }}</a>
                         <a href="{{ route('category.courses.oldest', $category) }}" @class(['btn', 'btn-primary' => $status === 'oldest'])>{{ __('Oldest') }}</a>

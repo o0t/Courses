@@ -11,10 +11,10 @@
                     <p class="fs-3 mb-4" style="color: rgba(255,255,255,.7)">{{ __('Free courses in programming, security, data and more — taught by practitioners, built around real projects.') }}</p>
                     <div class="d-lg-none mb-3">@include('layouts.__search')</div>
                     <div class="btn-list">
-                        <a href="{{ route('courses.catalog') }}" class="btn btn-primary btn-lg">{{ __('Browse courses') }}</a>
-                        <a href="{{ route('paths.index') }}" class="btn btn-ghost-light btn-lg"><i class="bx bx-git-branch me-1"></i>{{ __('Learning paths') }}</a>
+                        <a href="{{ route('courses.catalog') }}" class="btn btn-primary">{{ __('Browse courses') }}</a>
+                        <a href="{{ route('paths.index') }}" class="btn btn-ghost-light"><i class="bx bx-git-branch me-1"></i>{{ __('Learning paths') }}</a>
                         @guest
-                            <a href="{{ route('register') }}" class="btn btn-outline-secondary btn-lg">{{ __('Create a free account') }}</a>
+                            <a href="{{ route('register') }}" class="btn btn-outline-secondary">{{ __('Create a free account') }}</a>
                         @endguest
                     </div>
                 </div>
@@ -216,7 +216,7 @@
             @endif
 
             {{-- FAQ --}}
-            <div class="row g-4 mb-4">
+            <div class="row g-3 g-lg-4 mb-4">
                 <div class="col-lg-4">
                     <h2 class="mb-1">{{ __('Frequently asked questions') }}</h2>
                     <div class="text-secondary mb-3">{{ __('Still have a question? Send us a message from the support page.') }}</div>

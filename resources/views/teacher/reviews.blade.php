@@ -3,7 +3,7 @@
 @section('content')
 <div class="page-wrapper">
     <x-page-header :title="__('Reviews and questions')" :pretitle="__('Teaching')" :subtitle="__('Review student projects and answer questions in your courses')" />
-    <div class="page-body">
+    <div class="page-body" id="reviews-body" data-live-region data-live-poll="30">
         <div class="container-xl">
             <ul class="nav nav-tabs mb-3">
                 <li class="nav-item">
@@ -21,7 +21,7 @@
             </ul>
 
             @if ($tab === 'projects')
-                <div class="btn-group mb-3" role="group">
+                <div class="btn-group flex-wrap mb-3" role="group">
                     @foreach (['pending' => 'Waiting for review', 'changes_requested' => 'Changes requested', 'approved' => 'Approved'] as $value => $label)
                         <a href="{{ route('teacher.reviews', ['status' => $value]) }}" @class(['btn', 'btn-primary' => $status === $value])>{{ __($label) }}</a>
                     @endforeach

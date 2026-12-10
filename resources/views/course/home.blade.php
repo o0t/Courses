@@ -155,15 +155,15 @@
                             </div>
 
                             @if ($btn_subscriber)
-                                <a href="{{ route('course.content', $course->title) }}" class="btn btn-primary btn-lg w-100">
+                                <a href="{{ route('course.content', $course->title) }}" class="btn btn-primary w-100">
                                     <i class="bx bx-play-circle me-2"></i>{{ __('Watch the course') }}
                                 </a>
                             @elseif ($course->subscribers_status === 'paid')
-                                <button class="btn btn-secondary btn-lg w-100" disabled>{{ __('Paid courses are coming soon') }}</button>
+                                <button class="btn btn-secondary w-100" disabled>{{ __('Paid courses are coming soon') }}</button>
                             @else
                                 <form action="{{ route('course.subscribe', $course->title) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <button type="submit" class="btn btn-primary w-100">
                                         <i class="bx bx-log-in-circle me-2"></i>{{ __('Join the course now') }}
                                     </button>
                                 </form>

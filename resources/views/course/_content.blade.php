@@ -26,7 +26,7 @@
 
 @if ($content->isQuiz())
     @php $questions = $content->quizQuestions(); @endphp
-    <div class="card-body" id="quiz">
+    <div class="card-body" id="quiz" data-live-region>
         @if ($lastAttempt)
             <div @class(['alert mb-4', 'alert-success' => $lastAttempt->passed(), 'alert-warning' => ! $lastAttempt->passed()])>
                 <div class="d-flex align-items-center gap-2">
@@ -42,7 +42,7 @@
         @if (empty($questions))
             <div class="text-secondary">{{ __('This quiz has no questions yet.') }}</div>
         @else
-            <form method="POST" action="{{ route('course.content.quiz', ['title' => $course->title, 'token' => $content->token]) }}">
+            <form method="POST" action="{{ route('course.content.quiz', ['title' => $course->title, 'token' => $content->token]) }}" data-live-target="#quiz,#lesson-actions,#lesson-sidebar,#lesson-progress">
                 @csrf
                 @error('answers')
                     <div class="alert alert-danger">{{ $message }}</div>

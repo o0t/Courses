@@ -2,7 +2,7 @@
 <div class="page-header d-print-none" data-bs-theme="dark">
     <div class="container-xl">
         <div class="row g-3 align-items-center">
-            <div class="col">
+            <div class="col-12 col-md">
                 @if ($pretitle)
                     <div class="page-pretitle" style="color: rgba(255,255,255,.6)">{{ $pretitle }}</div>
                 @endif
@@ -12,7 +12,7 @@
                 @endif
             </div>
             @isset($actions)
-                <div class="col-auto d-flex flex-wrap gap-2 align-items-center">{{ $actions }}</div>
+                <div class="col-12 col-md-auto d-flex flex-wrap gap-2 align-items-center">{{ $actions }}</div>
             @endisset
         </div>
     </div>

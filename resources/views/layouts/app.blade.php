@@ -24,7 +24,25 @@
         .navbar-nav .nav-link .bx { font-size: 1.25rem; }
         .navbar-nav .nav-link-title { white-space: nowrap; }
         [dir=rtl] .rtl-flip { transform: scaleX(-1); }
+        @media (max-width: 575.98px) {
+            .btn { --tblr-btn-padding-y: .375rem; --tblr-btn-padding-x: .75rem; font-size: .8125rem; }
+            .btn-group > .btn { --tblr-btn-padding-x: .6rem; }
+            .page-header .page-title { font-size: 1.15rem; }
+            .page-header .btn-list { width: 100%; }
+            .card-body { padding: .875rem; }
+            .display-6 { font-size: 1.6rem; }
+            .h1, h1 { font-size: 1.4rem; }
+            .avatar-lg { --tblr-avatar-size: 2.5rem; }
+        }
         .markdown img { max-width: 100%; height: auto; }
+        .page-header { padding-bottom: 1.25rem; }
+        .page-body { margin-top: 1.25rem; margin-bottom: 2.5rem; }
+        .page-body .card + .card, .page-body .card + .row, .page-body .row + .card { margin-top: 1rem; }
+        .btn-list, .card-footer, .card-actions { gap: .5rem; }
+        .card-footer { display: flex; flex-wrap: wrap; align-items: center; }
+        .card-footer > form, .card-footer > .btn { margin: 0; }
+        .table td .btn + .btn, .table td form + form, .table td .btn + form, .table td form + .btn { margin-inline-start: .25rem; }
+        .table td form { display: inline-block; }
     </style>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -181,7 +199,8 @@
 <script src="{{ asset('assets/libs/apexcharts/dist/apexcharts.min.js?1684106062') }}" defer></script>
 <script src="{{ asset('assets/js/tabler.min.js?1684106062') }}" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-@include('sweetalert::alert', ['cdn' => 'https://cdn.jsdelivr.net/npm/sweetalert2@11'])
+@include('sweetalert::alert')
+<script src="{{ asset('js/live.js') }}?v=1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta17/dist/libs/tinymce/tinymce.min.js" defer></script>
 @yield('js')
 @stack('scripts')

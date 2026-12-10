@@ -10,7 +10,7 @@
 
     <div class="page-body">
         <div class="container-xl">
-            <div class="row g-4">
+            <div class="row g-3 g-lg-4">
                 <div class="col-lg-3">
                     <form method="GET" action="{{ route('courses.catalog') }}" class="card sticky-lg-top" style="top: 1rem;" id="catalog-filters">
                         <div class="card-body">
@@ -77,7 +77,7 @@
 
                 <div class="col-lg-9">
                     <div class="d-flex justify-content-end mb-3">
-                        <div class="btn-group" role="group" aria-label="{{ __('Sort') }}">
+                        <div class="btn-group flex-wrap" role="group" aria-label="{{ __('Sort') }}">
                             @foreach (['popular' => 'Popular', 'latest' => 'Latest', 'rating' => 'Top rated'] as $value => $label)
                                 <a href="{{ request()->fullUrlWithQuery(['sort' => $value, 'page' => null]) }}" @class(['btn', 'btn-primary' => ($filters['sort'] ?? 'popular') === $value])>{{ __($label) }}</a>
                             @endforeach

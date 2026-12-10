@@ -83,7 +83,7 @@
                 </div>
 
                 <div class="col-lg-4">
-                    <div class="card">
+                    <div class="card" id="teacher-questions" data-live-region data-live-poll="30">
                         <div class="card-header"><h3 class="card-title">{{ __('Latest student questions') }}</h3></div>
                         <div class="list-group list-group-flush">
                             @forelse ($latestComments as $comment)

@@ -13,14 +13,14 @@
     <div class="page-header d-print-none" data-bs-theme="dark">
         <div class="container-xl">
             <div class="row align-items-center g-2">
-                <div class="col">
+                <div class="col-12 col-md">
                     <div class="page-pretitle">
                         <a href="{{ route('course.view', $course->url) }}" style="color: rgba(255,255,255,.7)"><i class="bx bx-arrow-back"></i> {{ $course->title }}</a>
                     </div>
                     <h2 class="page-title text-white">{{ $content?->title ?? __('Course Contents') }}</h2>
                 </div>
                 @if ($position !== false)
-                    <div class="col-auto" style="color: rgba(255,255,255,.7)">
+                    <div class="col-12 col-md-auto" style="color: rgba(255,255,255,.7)" id="lesson-progress" data-live-region>
                         {{ __('Lesson :current of :total', ['current' => $position + 1, 'total' => $lessons->count()]) }}
                         <span class="ms-2">· {{ __(':percent% complete', ['percent' => $percent]) }}</span>
                         <div class="progress progress-sm mt-1" style="width: 220px" role="progressbar" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100">
@@ -39,10 +39,10 @@
                     @if ($content)
                         <div class="card mb-3">
                             @include('course._content')
-                            <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+                            <div class="card-footer d-flex flex-wrap align-items-center gap-2" id="lesson-actions" data-live-region>
                                 @include('course._user-action')
                                 @unless ($content->isQuiz() || $content->isExercise())
-                                    <form action="{{ route('course.content.complete', ['title' => $course->title, 'token' => $content->token]) }}" method="POST">
+                                    <form action="{{ route('course.content.complete', ['title' => $course->title, 'token' => $content->token]) }}" method="POST" data-live-target="#lesson-actions,#lesson-sidebar,#lesson-progress">
                                         @csrf
                                         <button type="submit" @class(['btn', 'btn-success' => $isDone, 'btn-outline-success' => ! $isDone])>
                                             <i class="bx {{ $isDone ? 'bx-check-double' : 'bx-check' }} me-1"></i>{{ $isDone ? __('Completed') : __('Mark as done') }}
@@ -81,7 +81,7 @@
                 </div>
 
                 <div class="col-lg-4">
-                    <div class="card sticky-top" style="top: 1rem; z-index: 1;">
+                    <div class="card sticky-top" style="top: 1rem; z-index: 1;" id="lesson-sidebar" data-live-region>
                         <div class="card-header">
                             <h3 class="card-title">{{ __('Course Contents') }}</h3>
                             <div class="card-actions text-secondary small">{{ __(':done of :total lessons', ['done' => $doneCount, 'total' => $lessons->count()]) }}</div>

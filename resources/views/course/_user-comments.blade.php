@@ -9,14 +9,14 @@
         return $assistantIds->contains($userId) ? ['bg-purple-lt', __('Assistant')] : null;
     };
 @endphp
-<div class="card" id="comments">
+<div class="card" id="comments" data-live-region data-live-poll="15">
     <div class="card-header">
         <h3 class="card-title"><i class="bx bx-message-dots me-2"></i>{{ __('Questions and discussion') }} <span class="badge bg-secondary-lt ms-1">{{ $comments->count() }}</span></h3>
     </div>
 
     @if ($content->allow_comments === 'yes')
         <div class="card-body">
-            <form action="{{ route('course.comment.create', $content->token) }}" method="POST" class="d-flex gap-3">
+            <form action="{{ route('course.comment.create', $content->token) }}" method="POST" class="d-flex gap-3" data-live-target="#comments" data-live-reset>
                 @csrf
                 <x-avatar :user="Auth::user()" />
                 <div class="flex-fill">
@@ -47,7 +47,7 @@
                             <div class="markdown mt-1">{!! clean($comment->comment) !!}</div>
                             @php $likedComment = Auth::user()->hasLikes_comments($content->id, $comment->id); @endphp
                             <div class="d-flex gap-1 mt-1">
-                                <a href="{{ route('course.comment.like', ['content_token' => $content->token, 'id' => $comment->id]) }}" class="btn btn-sm btn-ghost-secondary {{ $likedComment ? 'text-red' : '' }}">
+                                <a href="{{ route('course.comment.like', ['content_token' => $content->token, 'id' => $comment->id]) }}" data-live data-live-target="#comments" class="btn btn-sm btn-ghost-secondary {{ $likedComment ? 'text-red' : '' }}">
                                     <i class="bx {{ $likedComment ? 'bxs-heart' : 'bx-heart' }} me-1"></i>{{ __('Like') }}
                                 </a>
                                 <button type="button" class="btn btn-sm btn-ghost-secondary" data-bs-toggle="collapse" data-bs-target="#reply-form-{{ $comment->id }}" aria-expanded="false">
@@ -75,7 +75,7 @@
                                 </div>
                             @endif
 
-                            <form action="{{ route('course.comment.reply', $comment->token) }}" method="POST" class="collapse mt-2" id="reply-form-{{ $comment->id }}">
+                            <form action="{{ route('course.comment.reply', $comment->token) }}" method="POST" class="collapse mt-2" id="reply-form-{{ $comment->id }}" data-live-target="#comments">
                                 @csrf
                                 <div class="d-flex gap-2">
                                     <textarea name="comment" rows="1" maxlength="5000" required class="form-control" placeholder="{{ __('Write a reply…') }}" aria-label="{{ __('Reply') }}"></textarea>

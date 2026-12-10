@@ -2,13 +2,13 @@
 <div class="page-header d-print-none" data-bs-theme="dark">
     <div class="container-xl">
         <div class="row g-3 align-items-center">
-            <div class="col">
+            <div class="col-12 col-md">
                 <div class="page-pretitle">
                     <a href="{{ route('teacher.courses.home') }}" style="color: rgba(255,255,255,.7)"><i class="bx bx-arrow-back"></i> {{ __('My Courses') }}</a>
                 </div>
                 <h2 class="page-title text-white">{{ $Course->title }}</h2>
             </div>
-            <div class="col-auto d-flex flex-wrap align-items-center gap-2">
+            <div class="col-12 col-md-auto d-flex flex-wrap align-items-center gap-2">
                 @php
                     $statusLabels = [
                         'private' => ['Draft', 'bg-secondary'],

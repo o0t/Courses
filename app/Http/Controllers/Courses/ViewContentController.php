@@ -54,6 +54,8 @@ class ViewContentController extends Controller
 
         $this->recordPosition($course, $content->serial);
 
+        session()->reflash();
+
         return redirect()->route('course.content', compact('title'));
     }
 
@@ -67,6 +69,8 @@ class ViewContentController extends Controller
             $this->recordPosition($course, $next->serial);
         }
 
+        session()->reflash();
+
         return redirect()->route('course.content', compact('title'));
     }
 
@@ -79,6 +83,8 @@ class ViewContentController extends Controller
         if ($previous) {
             $this->recordPosition($course, $previous->serial);
         }
+
+        session()->reflash();
 
         return redirect()->route('course.content', compact('title'));
     }

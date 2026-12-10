@@ -38,7 +38,8 @@
 </div>
 
 <script src="{{ asset('assets/js/tabler.min.js?1684106062') }}" defer></script>
-@include('sweetalert::alert', ['cdn' => 'https://cdn.jsdelivr.net/npm/sweetalert2@11'])
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@include('sweetalert::alert')
 @stack('scripts')
 </body>
 </html>

@@ -53,8 +53,8 @@
                     ['email' => 'admin@admin.com', 'label' => 'Admin', 'icon' => 'bx-shield-quarter', 'hint' => 'Approve courses, users, reports'],
                 ] as $demo)
                     <div class="col-6">
-                        <button type="button" class="btn w-100 h-100 flex-column py-3 demo-login" data-email="{{ $demo['email'] }}">
-                            <i class="bx {{ $demo['icon'] }} fs-1 mb-1 text-primary"></i>
+                        <button type="button" class="btn w-100 h-100 flex-column py-2 demo-login" data-email="{{ $demo['email'] }}">
+                            <i class="bx {{ $demo['icon'] }} fs-2 mb-1 text-primary"></i>
                             <strong>{{ __($demo['label']) }}</strong>
                             <small class="text-secondary d-block text-wrap" style="white-space: normal">{{ __($demo['hint']) }}</small>
                         </button>

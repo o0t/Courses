@@ -13,7 +13,7 @@
 
     <div class="page-body">
         <div class="container-xl">
-            <div class="row g-4">
+            <div class="row g-3 g-lg-4">
                 <div class="col-lg-8">
                     <h3 class="mb-3">{{ __('Course sequence') }}</h3>
                     <ul class="steps steps-vertical steps-{{ $path->color }}">

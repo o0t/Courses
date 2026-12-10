@@ -33,7 +33,7 @@
                                         <span class="text-secondary small text-nowrap">{{ __(':done of :total lessons', ['done' => $courseProgress['done'], 'total' => $courseProgress['total']]) }}</span>
                                     </div>
                                 </div>
-                                <a href="{{ $continueLesson ? route('course.content.get', ['title' => $continueCourse->title, 'token' => $continueLesson->token]) : route('course.content', $continueCourse->title) }}" class="btn btn-primary btn-lg">
+                                <a href="{{ $continueLesson ? route('course.content.get', ['title' => $continueCourse->title, 'token' => $continueLesson->token]) : route('course.content', $continueCourse->title) }}" class="btn btn-primary">
                                     <i class="bx bx-play me-1"></i>{{ __('Continue') }}
                                 </a>
                             </div>

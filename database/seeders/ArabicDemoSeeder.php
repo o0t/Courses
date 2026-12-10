@@ -69,11 +69,13 @@ class ArabicDemoSeeder extends Seeder
 
     private function users(): void
     {
-        foreach (self::DEMO_USERS as $email => [$first, $last, $about]) {
+        $demoUsers = self::DEMO_USERS + collect(ExtraCourses::TEACHERS)->mapWithKeys(fn (array $teacher) => [$teacher[3] => [$teacher[5], $teacher[6], $teacher[7]]])->all();
+
+        foreach ($demoUsers as $email => [$first, $last, $about]) {
             User::where('email', $email)->first()?->setTranslations(self::LOCALE, ['first_name' => $first, 'last_name' => $last, 'about' => $about])->save();
         }
 
-        User::whereNotIn('email', array_keys(self::DEMO_USERS))->orderBy('id')->get()->each(function (User $user, int $index): void {
+        User::whereNotIn('email', array_keys($demoUsers))->orderBy('id')->get()->each(function (User $user, int $index): void {
             $user->setTranslations(self::LOCALE, [
                 'first_name' => self::FIRST_NAMES[$index % count(self::FIRST_NAMES)],
                 'last_name' => self::LAST_NAMES[$index % count(self::LAST_NAMES)],
@@ -221,10 +223,18 @@ class ArabicDemoSeeder extends Seeder
         ],
     ];
 
+    /**
+     * @return array<string, array{title: string, summary: string, learn: list<string>, sections: array<string, string>}>
+     */
+    private static function courseDictionary(): array
+    {
+        return self::COURSES + ExtraCourses::arabicCourses();
+    }
+
     private function courses(): void
     {
         Courses::with('AboutCourse')->get()->each(function (Courses $course): void {
-            $data = self::COURSES[$course->original('title')] ?? null;
+            $data = self::courseDictionary()[$course->original('title')] ?? null;
 
             if (! $data) {
                 return;
@@ -389,14 +399,16 @@ class ArabicDemoSeeder extends Seeder
 
     private function lessons(): void
     {
-        $courseTitles = Courses::all()->mapWithKeys(fn (Courses $course) => [$course->id => self::COURSES[$course->original('title')]['title'] ?? null]);
-        $sections = collect(self::COURSES)->flatMap(fn (array $course) => $course['sections'])->all();
+        $dictionary = self::courseDictionary();
+        $lessonTitles = self::LESSONS + ExtraCourses::arabicLessons();
+        $courseTitles = Courses::all()->mapWithKeys(fn (Courses $course) => [$course->id => $dictionary[$course->original('title')]['title'] ?? null]);
+        $sections = collect($dictionary)->flatMap(fn (array $course) => $course['sections'])->all();
 
         $languages = Courses::pluck('language', 'id');
 
-        Content::all()->each(function (Content $lesson) use ($courseTitles, $sections, $languages): void {
+        Content::all()->each(function (Content $lesson) use ($courseTitles, $sections, $languages, $lessonTitles): void {
             $english = $lesson->original('title');
-            $title = $lesson->is_section === 'yes' ? ($sections[$english] ?? null) : (self::LESSONS[$english] ?? null);
+            $title = $lesson->is_section === 'yes' ? ($sections[$english] ?? null) : ($lessonTitles[$english] ?? null);
 
             if (! $title) {
                 return;
@@ -442,7 +454,7 @@ class ArabicDemoSeeder extends Seeder
             return null;
         }
 
-        $translate = fn (string $text): string => self::QUIZ[$text] ?? self::LESSONS[$text] ?? $text;
+        $translate = fn (string $text): string => self::QUIZ[$text] ?? self::LESSONS[$text] ?? ExtraCourses::arabicLessons()[$text] ?? $text;
 
         foreach ($data['questions'] ?? [] as $index => $question) {
             $data['questions'][$index]['question'] = $translate($question['question']);
@@ -528,6 +540,23 @@ class ArabicDemoSeeder extends Seeder
         'Can I put a link inside a heading?' => 'هل يمكن وضع رابط داخل عنوان؟',
         'Is rem better than px for font sizes?' => 'هل rem أفضل من px لأحجام الخطوط؟',
         'php artisan migrate says "could not find driver". What should I install?' => 'الأمر php artisan migrate يعطيني "could not find driver". ماذا أثبّت؟',
+        'Which editor are you using in the video?' => 'أي محرر تستخدم في الفيديو؟',
+        'Does this work the same way on Windows and Mac?' => 'هل يعمل هذا بنفس الطريقة على ويندوز وماك؟',
+        'I did not understand the last step. Can you explain it again?' => 'لم أفهم الخطوة الأخيرة، ممكن تشرحها مرة ثانية؟',
+        'Is this used a lot in real companies?' => 'هل هذا مستخدم كثيرًا في الشركات؟',
+        'How long did it take you to learn this?' => 'كم أخذ منك وقت لتتعلم هذا؟',
+        'Can we get the slides for this lesson?' => 'ممكن نحصل على عرض الشرائح لهذا الدرس؟',
+        'What is the best way to practice this after the course?' => 'ما أفضل طريقة للتدرّب على هذا بعد الدورة؟',
+        'I tried it on my own project and it worked!' => 'جربته في مشروعي الخاص ونجح!',
+        'Is this topic important for job interviews?' => 'هل هذا الموضوع مهم في مقابلات العمل؟',
+        'The PDF summary is really useful, thank you.' => 'ملخص الـ PDF مفيد جدًا، شكرًا لك.',
+        'Yes, it is used a lot. Most job interviews ask about it, so practice the exercise twice.' => 'نعم، مستخدم كثيرًا وأغلب المقابلات تسأل عنه، فتدرّب على التمرين مرتين.',
+        'Build a small project with it this week. That is the fastest way to make it stick.' => 'ابنِ مشروعًا صغيرًا به هذا الأسبوع، فهي أسرع طريقة لترسيخه.',
+        'It works the same on every system. Only the install step is a little different.' => 'يعمل بنفس الطريقة على كل الأنظمة، فقط خطوة التثبيت تختلف قليلًا.',
+        'I had the same problem. Restarting the server fixed it for me.' => 'واجهت نفس المشكلة، وحلّها عندي إعادة تشغيل الخادم.',
+        'Watch the part at the middle of the video again, it is explained there.' => 'أعد مشاهدة منتصف الفيديو، الشرح موجود هناك.',
+        'Same question here!' => 'نفس سؤالي!',
+        'I use VS Code, it works well for this.' => 'أستخدم VS Code وهو مناسب جدًا لهذا.',
     ];
 
     private function comments(): void

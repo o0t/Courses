@@ -18,6 +18,8 @@ class SampleCode
         'Kotlin' => "// A data class and a simple filter\ndata class Lesson(val title: String, val minutes: Int)\n\nfun main() {\n    val lessons = listOf(Lesson(\"Intro\", 5), Lesson(\"Layouts\", 18))\n    val short = lessons.filter { it.minutes < 10 }\n    println(short) // [Lesson(title=Intro, minutes=5)]\n}",
         'Swift' => "// A SwiftUI view with a counter\nimport SwiftUI\n\nstruct CounterView: View {\n    @State private var count = 0\n\n    var body: some View {\n        Button(\"Tapped \\(count) times\") { count += 1 }\n            .padding()\n    }\n}",
         'Bash' => "# Find the 5 biggest files in the current folder\nfind . -type f -printf '%s %p\\n' \\\n  | sort -rn \\\n  | head -5\n\n# Check which ports are listening\nss -tuln",
+        'SQL' => "-- The 5 courses with the most students\nSELECT c.title, COUNT(s.id) AS students\nFROM courses c\nLEFT JOIN subscribers s ON s.courses_id = c.id\nGROUP BY c.id, c.title\nORDER BY students DESC\nLIMIT 5;",
+        'Java' => "// A class with a constructor and a method\npublic class Lesson {\n    private final String title;\n    private final int minutes;\n\n    public Lesson(String title, int minutes) {\n        this.title = title;\n        this.minutes = minutes;\n    }\n\n    public boolean isShort() {\n        return minutes < 10;\n    }\n}",
         'YAML' => "# .github/workflows/tests.yml: run the tests on every push\nname: tests\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: docker compose run --rm app php artisan test",
     ];
 

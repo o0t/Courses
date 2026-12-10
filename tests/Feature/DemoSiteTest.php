@@ -26,7 +26,7 @@ class DemoSiteTest extends TestCase
         $course = Courses::firstWhere('title', 'Laravel From Zero');
         $project = Projects::first();
 
-        $this->assertSame(16, Courses::published()->count());
+        $this->assertSame(30, Courses::published()->count());
         $this->assertTrue(User::firstWhere('email', 'student@student.com')->hasRole('student'));
 
         $popular = Courses::orderByDesc('subscribers')->first();
@@ -100,5 +100,14 @@ class DemoSiteTest extends TestCase
         $teacher = User::where('email', 'test@test.com')->firstOrFail();
 
         $this->actingAs($teacher)->get(route('home'))->assertRedirect(route('teacher.courses.home'));
+    }
+
+    public function test_seeded_course_titles_make_working_links(): void
+    {
+        foreach (Courses::all() as $course) {
+            foreach (array_filter([$course->original('title'), $course->translation('title', 'ar')]) as $title) {
+                $this->assertDoesNotMatchRegularExpression('/[\/\\?#%]/', $title, "Course title breaks its link: {$title}");
+            }
+        }
     }
 }

@@ -13,6 +13,7 @@ use App\Models\Courses;
 use App\Models\LearningPath;
 use App\Models\LessonCompletion;
 use App\Models\Likes;
+use App\Models\Likes_comments;
 use App\Models\Note;
 use App\Models\Order;
 use App\Models\Projects;
@@ -48,6 +49,11 @@ class DemoSeeder extends Seeder
         'Advanced Flutter Animations' => 'Dart', 'Vue.js 3 Essentials' => 'JavaScript',
     ];
 
+    private static function languageOf(string $title): ?string
+    {
+        return self::LANGUAGES[$title] ?? ExtraCourses::languages()[$title] ?? null;
+    }
+
     /** A 5-second sample video for every video lesson and intro. */
     private const SEED_VIDEO = 'demo-lesson-5s.mp4';
 
@@ -65,10 +71,11 @@ class DemoSeeder extends Seeder
             $this->user('Lina', 'Saleh', 'lina', 'lina@raqeeb.test', 'teacher', 'Mobile engineer and Flutter trainer. I love turning ideas into apps.'),
             $this->user('Khalid', 'Nasser', 'khalid', 'khalid@raqeeb.test', 'teacher', 'Security analyst and CTF player. I teach how attackers think so you can defend.'),
             $this->user('Maya', 'Fares', 'maya', 'maya@raqeeb.test', 'teacher', 'Data scientist working on machine learning products in healthcare.'),
+            ...array_map(fn (array $teacher) => $this->user($teacher[0], $teacher[1], $teacher[2], $teacher[3], 'teacher', $teacher[4]), ExtraCourses::TEACHERS),
         ]);
 
         $demoStudent = $this->user('Sara', 'Ahmed', 'student', 'student@student.com', 'student', 'Computer science student learning web development.');
-        $students = User::factory(40)->create()->each(fn (User $user) => $user->assignRole('student'))->prepend($demoStudent);
+        $students = User::factory(120)->create()->each(fn (User $user) => $user->assignRole('student'))->prepend($demoStudent);
 
         $courses = collect($this->catalog())->map(fn (array $data, int $index) => $this->course($data, $teachers[$data['teacher']], $index));
 
@@ -117,13 +124,13 @@ class DemoSeeder extends Seeder
             'photo' => 'images/Seeder/'.$data['photo'],
             'status' => 'general',
             'level' => $data['level'],
-            'language' => self::LANGUAGES[$data['title']] ?? null,
+            'language' => self::languageOf($data['title']),
             'subscribers_status' => 'free',
             'introductory_video' => self::SEED_VIDEO,
             'rating' => fake()->randomFloat(1, 4.2, 5),
             'views' => fake()->numberBetween(300, 6000),
             'token' => Str::uuid()->toString(),
-            'created_at' => now()->subDays(120 - $index * 6),
+            'created_at' => now()->subDays(max(3, 200 - $index * 6)),
         ]);
 
         $course->attachTag($data['tag']);
@@ -166,7 +173,7 @@ class DemoSeeder extends Seeder
                         'file' => 'pdf',
                         default => null,
                     },
-                    'content' => $type === 'txt' ? $this->lessonText($lessonTitle, $data['title'], self::LANGUAGES[$data['title']] ?? null) : null,
+                    'content' => $type === 'txt' ? $this->lessonText($lessonTitle, $data['title'], self::languageOf($data['title'])) : null,
                     'description' => '<p>In this lesson: '.e($lessonTitle).'. Take notes as you go and try the exercise at the end.</p>',
                     'views' => fake()->numberBetween(40, 900),
                 ]);
@@ -202,7 +209,7 @@ class DemoSeeder extends Seeder
     private function subscribe(Collection $students, Collection $courses, User $demoStudent): void
     {
         foreach ($students as $student) {
-            $picked = $student->is($demoStudent) ? $courses->take(4) : $courses->random(fake()->numberBetween(2, 5));
+            $picked = $student->is($demoStudent) ? $courses->take(4) : $courses->random(fake()->numberBetween(3, 7));
 
             foreach ($picked as $course) {
                 Subscribers::create(['user_id' => $student->id, 'courses_id' => $course->id, 'created_at' => now()->subDays(fake()->numberBetween(0, 55))]);
@@ -214,24 +221,15 @@ class DemoSeeder extends Seeder
     }
 
     /**
+     * Questions on every lesson, replies from the teacher and other students, and likes.
+     *
      * @param  Collection<int, Courses>  $courses
      */
     private function comments(Collection $courses): void
     {
-        $comments = [
-            'Very clear explanation, thank you!',
-            'This finally made sense to me after this lesson.',
-            'Could you add more examples on this part?',
-            'Great lesson. The exercise at the end was really helpful.',
-            'I got an error when I tried the example, but I fixed it by re-reading the second step.',
-            'Short and to the point, I like this style.',
-            'Is there a way to do this without the extra library?',
-            'Thanks! I used this in my graduation project.',
-            'The pace is perfect for beginners.',
-            'Please make a follow-up lesson on the advanced part.',
-            'I watched it twice and took notes, excellent content.',
-            'The real-world example helped a lot.',
-        ];
+        $comments = self::COMMENT_TEXTS;
+        $teacherReplies = self::TEACHER_REPLIES;
+        $studentReplies = self::STUDENT_REPLIES;
 
         foreach ($courses as $course) {
             $subscriberIds = Subscribers::where('courses_id', $course->id)->pluck('user_id');
@@ -240,28 +238,104 @@ class DemoSeeder extends Seeder
                 continue;
             }
 
-            $course->content()->where('is_section', 'no')->orderBy('serial')->take(5)->get()
-                ->each(function (Content $lesson) use ($subscriberIds, $comments): void {
-                    $count = fake()->numberBetween(1, 4);
+            Content::lessons()->where('courses_id', $course->id)->whereNotIn('type', ['quiz', 'exercise'])->orderBy('serial')->get()
+                ->each(function (Content $lesson, int $position) use ($course, $subscriberIds, $comments, $teacherReplies, $studentReplies): void {
+                    // Earlier lessons get more questions, like on a real course.
+                    $count = fake()->numberBetween($position < 3 ? 2 : 1, $position < 3 ? 6 : 4);
+                    $total = 0;
 
                     for ($i = 0; $i < $count; $i++) {
-                        Comments::create([
+                        $askedAt = now()->subDays(fake()->numberBetween(1, 90))->subMinutes(fake()->numberBetween(0, 1200));
+                        $question = Comments::create([
                             'user_id' => $subscriberIds->random(),
                             'content_id' => $lesson->id,
                             'comment' => '<p>'.fake()->randomElement($comments).'</p>',
                             'token' => Str::uuid()->toString(),
-                            'created_at' => now()->subDays(fake()->numberBetween(0, 60)),
+                            'created_at' => $askedAt,
+                            'updated_at' => $askedAt,
                         ]);
+                        $total++;
+
+                        $roll = fake()->numberBetween(1, 100);
+                        $replies = match (true) {
+                            $roll <= 40 => [[$course->user_id, fake()->randomElement($teacherReplies)]],
+                            $roll <= 60 => [[$subscriberIds->random(), fake()->randomElement($studentReplies)]],
+                            $roll <= 70 => [[$course->user_id, fake()->randomElement($teacherReplies)], [$question->user_id, 'Thank you, glad it helped!']],
+                            default => [],
+                        };
+
+                        foreach ($replies as $step => [$authorId, $text]) {
+                            $repliedAt = $askedAt->copy()->addHours(($step + 1) * fake()->numberBetween(1, 20));
+                            Comments::create([
+                                'user_id' => $authorId,
+                                'content_id' => $lesson->id,
+                                'parent_id' => $question->id,
+                                'comment' => $text,
+                                'token' => Str::uuid()->toString(),
+                                'created_at' => $repliedAt,
+                                'updated_at' => $repliedAt,
+                            ]);
+                            $total++;
+                        }
+
+                        foreach ($subscriberIds->random(min(fake()->numberBetween(0, 4), $subscriberIds->count())) as $userId) {
+                            Likes_comments::create(['user_id' => $userId, 'comment_id' => $question->id, 'content_id' => $lesson->id]);
+                        }
                     }
 
-                    foreach ($subscriberIds->random(min(3, $subscriberIds->count())) as $userId) {
+                    foreach ($subscriberIds->random(min(fake()->numberBetween(2, 9), $subscriberIds->count())) as $userId) {
                         Likes::create(['user_id' => $userId, 'content_id' => $lesson->id]);
                     }
 
-                    $lesson->update(['comments' => $count, 'likes' => Likes::where('content_id', $lesson->id)->count()]);
+                    $lesson->update(['comments' => $total, 'likes' => Likes::where('content_id', $lesson->id)->count()]);
                 });
         }
     }
+
+    /** @var list<string> */
+    public const COMMENT_TEXTS = [
+        'Very clear explanation, thank you!',
+        'This finally made sense to me after this lesson.',
+        'Could you add more examples on this part?',
+        'Great lesson. The exercise at the end was really helpful.',
+        'I got an error when I tried the example, but I fixed it by re-reading the second step.',
+        'Short and to the point, I like this style.',
+        'Is there a way to do this without the extra library?',
+        'Thanks! I used this in my graduation project.',
+        'The pace is perfect for beginners.',
+        'Please make a follow-up lesson on the advanced part.',
+        'I watched it twice and took notes, excellent content.',
+        'The real-world example helped a lot.',
+        'Which editor are you using in the video?',
+        'Does this work the same way on Windows and Mac?',
+        'I did not understand the last step. Can you explain it again?',
+        'Is this used a lot in real companies?',
+        'How long did it take you to learn this?',
+        'Can we get the slides for this lesson?',
+        'What is the best way to practice this after the course?',
+        'I tried it on my own project and it worked!',
+        'Is this topic important for job interviews?',
+        'The PDF summary is really useful, thank you.',
+    ];
+
+    /** @var list<string> */
+    public const TEACHER_REPLIES = [
+        'Good question! Check the second half of the video, I explain it with an example there.',
+        'You are right — I will add another example to the lesson notes.',
+        'Make sure you saved the file and refreshed the page. If it still fails, share your code here.',
+        'Good question — I covered this in the next lesson, take a look.',
+        'Yes, it is used a lot. Most job interviews ask about it, so practice the exercise twice.',
+        'Build a small project with it this week. That is the fastest way to make it stick.',
+        'It works the same on every system. Only the install step is a little different.',
+    ];
+
+    /** @var list<string> */
+    public const STUDENT_REPLIES = [
+        'I had the same problem. Restarting the server fixed it for me.',
+        'Watch the part at the middle of the video again, it is explained there.',
+        'Same question here!',
+        'I use VS Code, it works well for this.',
+    ];
 
     /**
      * @param  Collection<int, User>  $students
@@ -379,7 +453,7 @@ class DemoSeeder extends Seeder
         Coupon::create(['code' => 'LARAVEL50', 'percent_off' => 50, 'course_id' => $courses->firstWhere('title', 'Laravel From Zero')?->id, 'max_uses' => 20]);
         Coupon::create(['code' => 'SUMMER2025', 'percent_off' => 30, 'expires_at' => now()->subMonth(), 'is_active' => false]);
 
-        $prices = ['Laravel From Zero' => 199, 'React.js Crash Course' => 149, 'Network Security' => 249, 'Machine Learning Introduction' => 299];
+        $prices = ['Laravel From Zero' => 199, 'React.js Crash Course' => 149, 'Network Security' => 249, 'Machine Learning Introduction' => 299] + ExtraCourses::prices();
         $methods = array_keys(Order::PAYMENT_METHODS);
 
         foreach ($prices as $title => $price) {
@@ -418,7 +492,7 @@ class DemoSeeder extends Seeder
      */
     private function catalog(): array
     {
-        return [
+        return array_merge([
             [
                 'title' => 'HTML Basics', 'photo' => 'html.png', 'tag' => 'Web development', 'level' => 'beginner', 'teacher' => 0,
                 'summary' => 'Build your first web pages from scratch and understand how the web is structured.',
@@ -580,7 +654,7 @@ class DemoSeeder extends Seeder
                     'Going further' => ['Files and errors', 'Classes and objects', 'Python summary'],
                 ],
             ],
-        ];
+        ], ExtraCourses::catalog());
     }
 
     /**

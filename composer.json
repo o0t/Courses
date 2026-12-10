@@ -12,6 +12,7 @@
         "laravel/tinker": "^3.0",
         "laravel/ui": "^4.6",
         "league/flysystem-aws-s3-v3": "^3.35",
+        "mews/purifier": "^3.4",
         "opcodesio/log-viewer": "^3.24",
         "realrashid/sweet-alert": "^8.0",
         "spatie/laravel-permission": "^8.6",

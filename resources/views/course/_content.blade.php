@@ -17,7 +17,7 @@
     @elseif ($content->type == 'txt')
         <br>
         <div class="container">
-            {!! $content->content !!}
+            {!! clean($content->content) !!}
         </div>
     @elseif ($content->type == 'file')
         @if ($content->extension === 'pdf')

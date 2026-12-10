@@ -180,7 +180,7 @@
 
               <div class="card-body">
                     <div class="card-body markdown">
-                       {!! $Project->description !!}
+                       {!! clean($Project->description) !!}
                     </div>
               </div>
                 <div class="card-footer text-muted">

@@ -83,7 +83,7 @@
                                       <div class="hr-text">{{__('Description')}}</div>
                                       <div class="container card">
                                           <div class="card-body">
-                                              {!! $content->description !!}
+                                              {!! clean($content->description) !!}
                                           </div>
                                       </div>
                                     @endif

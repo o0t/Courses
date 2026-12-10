@@ -31,7 +31,7 @@
                     <br>
                     <h1 id="whos-that-then">{{ $Article->title }}</h1>
                     <div>
-                        {!! $Article->article !!}
+                        {!! clean($Article->article) !!}
                     </div>
                   </div>
                   <div class="card-footer">

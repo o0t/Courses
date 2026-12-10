@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AboutCourse;
 use App\Models\Courses;
 use App\Models\Report;
 use App\Models\Subscribers;
@@ -160,6 +161,21 @@ class PlatformFeaturesTest extends TestCase
     public function test_admin_can_use_teacher_pages(): void
     {
         $this->actingAs(User::factory()->create()->assignRole('admin'))->get('/teacher/courses/home')->assertOk();
+    }
+
+    public function test_course_html_is_cleaned_of_scripts(): void
+    {
+        $course = $this->course(['url' => 'safe-course']);
+        AboutCourse::create([
+            'course_id' => $course->id,
+            'course_information' => '<p>Welcome<script>alert("x")</script><img src=x onerror=alert(1)></p>',
+        ]);
+
+        $this->get(route('course.view', 'safe-course'))
+            ->assertOk()
+            ->assertSee('Welcome')
+            ->assertDontSee('alert("x")', false)
+            ->assertDontSee('onerror', false);
     }
 
     /**

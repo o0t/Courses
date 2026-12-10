@@ -20,7 +20,7 @@
                                                         <div class="container text-secondary ">
                                                             <br>
                                                             <span>
-                                                                {!! $Comment->comment !!}
+                                                                {!! clean($Comment->comment) !!}
                                                             </span>
                                                         </div>
 

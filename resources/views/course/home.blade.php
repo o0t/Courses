@@ -28,7 +28,7 @@
                         <div class="markdown">
                             <h4>{{ __('It is recommended to be familiar with these topics before starting the course') }}</h4>
                             <div class="text-secondary mb-3">
-                                {!! $course->AboutCourse->recommended_course ?? null !!}
+                                {!! clean($course->AboutCourse?->recommended_course) !!}
                             </div>
 
                             <br><br>
@@ -133,16 +133,16 @@
                         <br>
                         <h4>{{ __('Course information') }}</h4>
                         <div class="text-secondary mb-3">
-                          {!! $course->AboutCourse->course_information ?? null !!}
+                          {!! clean($course->AboutCourse?->course_information) !!}
                         </div>
                         <h4> {{ __('You will learn in this course') }} </h4>
                         <div class="text-secondary mb-3">
-                            {!! $course->AboutCourse->learn_course ?? null !!}
+                            {!! clean($course->AboutCourse?->learn_course) !!}
                         </div>
                         <br>
                         <h4>{{ __('Who benefits from this course') }}</h4>
                         <div class="text-secondary mb-3">
-                            {!! $course->AboutCourse->benefits_course ?? null !!}
+                            {!! clean($course->AboutCourse?->benefits_course) !!}
                         </div>
                       </div>
                       <div class="card-footer">

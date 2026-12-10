@@ -11,6 +11,7 @@ use App\Models\Note;
 use App\Models\Projects;
 use App\Models\ProjectSubmission;
 use App\Models\Report;
+use App\Models\ReportMessage;
 use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -604,6 +605,16 @@ class ArabicDemoSeeder extends Seeder
 
             if ($title) {
                 $report->setTranslations(self::LOCALE, compact('title', 'description'))->save();
+            }
+        });
+
+        $replies = [
+            'Thanks Sara. We moved the submit button above the keyboard. Could you try again and tell us if it works?' => 'شكرًا يا سارة. نقلنا زر الإرسال فوق لوحة المفاتيح. هل يمكنك المحاولة مرة أخرى وإخبارنا إن كان يعمل؟',
+            'Fixed, thank you for letting us know.' => 'تم الإصلاح، شكرًا لإبلاغنا.',
+        ];
+        ReportMessage::all()->each(function (ReportMessage $message) use ($replies): void {
+            if (isset($replies[$message->original('body')])) {
+                $message->setTranslations(self::LOCALE, ['body' => $replies[$message->original('body')]])->save();
             }
         });
 

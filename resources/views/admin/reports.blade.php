@@ -1,38 +1,41 @@
 @extends('admin._layout')
-@section('title', __('Reports'))
-@section('admin-title', __('Reports'))
+@section('title', __('Support tickets'))
+@section('admin-title', __('Support tickets'))
 @section('admin-content')
-<div class="mb-3 d-flex gap-2">
-    @foreach (['open' => 'Open', 'resolved' => 'Resolved', 'all' => 'All'] as $value => $label)
-        <a href="{{ route('admin.reports.index', ['status' => $value]) }}" @class(['btn btn-sm', 'btn-primary' => $status === $value, 'btn-outline-secondary' => $status !== $value])>{{ __($label) }}</a>
+<div class="mb-3 d-flex flex-wrap gap-2">
+    @foreach (['open' => 'Waiting for support', 'answered' => 'Support replied', 'resolved' => 'Resolved', 'all' => 'All'] as $value => $label)
+        <a href="{{ route('admin.reports.index', ['status' => $value]) }}" @class(['btn btn-sm', 'btn-primary' => $status === $value, 'btn-outline-secondary' => $status !== $value])>
+            {{ __($label) }}
+            @if ($value !== 'all')
+                <span class="badge ms-1 {{ $status === $value ? 'bg-white text-primary' : 'bg-secondary-lt' }}">{{ $counts[$value] ?? 0 }}</span>
+            @endif
+        </a>
     @endforeach
 </div>
 
-@forelse ($reports as $report)
-    <div class="card mb-3">
-        <div class="card-header d-flex justify-content-between">
-            <div>
-                <h3 class="card-title">{{ $report->title }}</h3>
-                <div class="text-secondary small">{{ $report->user?->username }} · {{ $report->user?->email }} · {{ $report->created_at?->diffForHumans() }}</div>
-            </div>
-            <form action="{{ route('admin.reports.toggle', $report) }}" method="POST">
-                @csrf
-                @method('PUT')
-                <button class="btn btn-sm {{ $report->status === 'open' ? 'btn-success' : 'btn-outline-secondary' }}">
-                    {{ $report->status === 'open' ? __('Mark resolved') : __('Reopen') }}
-                </button>
-            </form>
-        </div>
-        <div class="card-body">
-            <p class="mb-2" style="white-space: pre-line">{{ $report->description }}</p>
-            @if ($report->attachment)
-                <a href="{{ route('admin.reports.attachment', $report) }}" target="_blank" rel="noopener">{{ __('View screenshot') }}</a>
-            @endif
-        </div>
+<div class="card">
+    <div class="list-group list-group-flush">
+        @forelse ($reports as $report)
+            <a href="{{ route('admin.reports.show', $report) }}" class="list-group-item list-group-item-action">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                    <div class="d-flex gap-3 align-items-center">
+                        <x-avatar :user="$report->user" size="sm" />
+                        <div>
+                            <div class="fw-bold">{{ $report->title }}</div>
+                            <div class="text-secondary small">
+                                {{ $report->user?->first_name }} {{ $report->user?->last_name }} · {{ $report->updated_at?->diffForHumans() }}
+                                · <i class="bx bx-message-square-dots"></i> {{ $report->messages_count }}
+                            </div>
+                        </div>
+                    </div>
+                    @include('report._status')
+                </div>
+            </a>
+        @empty
+            <div class="list-group-item text-secondary">{{ __('No tickets here') }}</div>
+        @endforelse
     </div>
-@empty
-    <p class="text-secondary">{{ __('No reports') }}</p>
-@endforelse
+</div>
 
 <div class="mt-3">{{ $reports->links() }}</div>
 @endsection

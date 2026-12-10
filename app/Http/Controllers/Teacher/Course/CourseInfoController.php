@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Comments;
 use App\Models\Content;
 use App\Models\Courses;
+use App\Models\LessonCompletion;
 use App\Models\Likes;
+use App\Models\QuizAttempt;
 use App\Models\Subscribers;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -50,6 +52,54 @@ class CourseInfoController extends Controller
         $recentStudents = Subscribers::with('User')->where('courses_id', $Course->id)->latest()->limit(6)->get();
 
         return view('teacher.course.course_info', compact('Course', 'stats', 'chart', 'topLessons', 'recentStudents'));
+    }
+
+    /**
+     * Where students stop: how many finish each lesson in order, and how they score on each quiz.
+     */
+    public function analytics(string $url): View
+    {
+        $Course = Courses::where('url', $url)->where('user_id', Auth::id())->firstOrFail();
+
+        $students = Subscribers::where('courses_id', $Course->id)->count();
+        $lessons = Content::where('courses_id', $Course->id)->lessons()->orderBy('serial')->get();
+
+        $completions = LessonCompletion::where('course_id', $Course->id)
+            ->selectRaw('content_id, count(*) as total')
+            ->groupBy('content_id')
+            ->pluck('total', 'content_id');
+
+        $quizzes = QuizAttempt::whereIn('content_id', $lessons->where('type', 'quiz')->pluck('id'))
+            ->selectRaw('content_id, count(*) as attempts, count(distinct user_id) as students, avg(score * 100 / nullif(total, 0)) as average')
+            ->groupBy('content_id')
+            ->get()
+            ->keyBy('content_id');
+
+        $previous = null;
+        $rows = $lessons->map(function (Content $lesson) use ($students, $completions, $quizzes, &$previous) {
+            $finished = (int) ($completions[$lesson->id] ?? 0);
+            $row = (object) [
+                'lesson' => $lesson,
+                'finished' => $finished,
+                'percent' => $students > 0 ? (int) round($finished * 100 / $students) : 0,
+                'dropped' => $previous !== null ? max(0, $previous - $finished) : 0,
+                'quiz' => $quizzes[$lesson->id] ?? null,
+            ];
+            $previous = $finished;
+
+            return $row;
+        });
+
+        $biggestDrop = $rows->where('dropped', '>', 0)->sortByDesc('dropped')->first();
+        $finishedCourse = $lessons->isEmpty() ? 0 : LessonCompletion::where('course_id', $Course->id)
+            ->whereIn('content_id', $lessons->pluck('id'))
+            ->selectRaw('user_id')
+            ->groupBy('user_id')
+            ->havingRaw('count(distinct content_id) >= ?', [$lessons->count()])
+            ->get()
+            ->count();
+
+        return view('teacher.course.analytics', compact('Course', 'students', 'rows', 'biggestDrop', 'finishedCourse'));
     }
 
     public function CourseSettings($url)

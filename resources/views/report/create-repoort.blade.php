@@ -1,20 +1,17 @@
 @extends('layouts.app')
-@section('title', __('Report'))
+@section('title', __('Help and support'))
 @section('content')
 
 <div class="page-wrapper">
-    <div class="page-header d-print-none">
-        <div class="container-xl">
-            <h2 class="page-title text-light">{{ __('Report a problem') }}</h2>
-        </div>
-    </div>
+    <x-page-header :title="__('Help and support')" :subtitle="__('Tell us about a problem or ask a question. The support team replies here.')" />
 
     <div class="page-body">
         <div class="container-xl">
-            <div class="row justify-content-center">
-                <div class="col-lg-8">
+            <div class="row g-3">
+                <div class="col-lg-5 order-lg-2">
                     <form action="{{ route('report.store') }}" method="POST" enctype="multipart/form-data" class="card">
                         @csrf
+                        <div class="card-header"><h3 class="card-title">{{ __('Open a new ticket') }}</h3></div>
                         <div class="card-body">
                             <div class="mb-3">
                                 <label class="form-label required">{{ __('Title') }}</label>
@@ -44,27 +41,27 @@
                             </div>
                         </div>
                         <div class="card-footer text-end">
-                            <button type="submit" class="btn btn-primary">{{ __('Send report') }}</button>
+                            <button type="submit" class="btn btn-primary">{{ __('Send') }}</button>
                         </div>
                     </form>
-
-                    @if ($reports->isNotEmpty())
-                        <div class="card mt-4">
-                            <div class="card-header">
-                                <h3 class="card-title">{{ __('Your reports') }}</h3>
-                            </div>
-                            <div class="list-group list-group-flush">
-                                @foreach ($reports as $report)
-                                    <div class="list-group-item d-flex justify-content-between">
-                                        <span>{{ $report->title }}</span>
-                                        <span class="badge {{ $report->status === 'resolved' ? 'bg-green-lt' : 'bg-yellow-lt' }}">
-                                            {{ __($report->status === 'resolved' ? 'Resolved' : 'Open') }}
-                                        </span>
+                </div>
+                <div class="col-lg-7 order-lg-1">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">{{ __('Your tickets') }}</h3></div>
+                        <div class="list-group list-group-flush">
+                            @forelse ($reports as $report)
+                                <a href="{{ route('report.show', $report) }}" class="list-group-item list-group-item-action d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-bold">{{ $report->title }}</div>
+                                        <div class="text-secondary small">{{ $report->updated_at?->diffForHumans() }} · <i class="bx bx-message-square-dots"></i> {{ $report->messages_count }}</div>
                                     </div>
-                                @endforeach
-                            </div>
+                                    @include('report._status')
+                                </a>
+                            @empty
+                                <div class="list-group-item text-secondary">{{ __('You have no tickets yet.') }}</div>
+                            @endforelse
                         </div>
-                    @endif
+                    </div>
                 </div>
             </div>
         </div>

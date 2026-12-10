@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PathController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TagController;
+use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 use jeremykenedy\LaravelLogger\App\Http\Controllers\LaravelLoggerController;
@@ -48,7 +51,18 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('categories/{tag}', [TagController::class, 'update'])->name('tags.update');
     Route::delete('categories/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
 
+    Route::resource('paths', PathController::class)->except('show');
+
+    Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
+    Route::put('testimonials/{testimonial}/feature', [TestimonialController::class, 'toggle'])->name('testimonials.feature');
+    Route::delete('testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('testimonials.destroy');
+
+    Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/{report}', [ReportController::class, 'show'])->name('reports.show');
+    Route::post('reports/{report}/reply', [ReportController::class, 'reply'])->name('reports.reply');
     Route::put('reports/{report}/toggle', [ReportController::class, 'toggle'])->name('reports.toggle');
     Route::get('reports/{report}/attachment', [ReportController::class, 'attachment'])->name('reports.attachment');
 });

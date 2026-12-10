@@ -84,7 +84,7 @@ class PlatformFeaturesTest extends TestCase
             'title' => 'Video does not play',
             'description' => 'The second lesson video stays black.',
             'attachment' => UploadedFile::fake()->image('shot.png'),
-        ])->assertRedirect(route('report'));
+        ])->assertRedirect(route('report.show', 1));
 
         $report = Report::firstWhere('user_id', $user->id);
         $this->assertSame('open', $report->status);

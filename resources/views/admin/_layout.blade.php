@@ -10,11 +10,14 @@
                     'admin.users.index' => 'Users',
                     'admin.courses.index' => 'Courses',
                     'admin.tags.index' => 'Categories',
-                    'admin.reports.index' => 'Reports',
+                    'admin.paths.index' => 'Learning paths',
+                    'admin.testimonials.index' => 'Testimonials',
+                    'admin.reports.index' => 'Support tickets',
+                    'admin.settings.edit' => 'Settings',
                     'activity' => 'Activity log',
                 ] as $routeName => $label)
                     <li class="nav-item">
-                        <a href="{{ route($routeName) }}" @class(['nav-link', 'active' => request()->routeIs($routeName)]) @if (! request()->routeIs($routeName)) style="color: rgba(255,255,255,.75)" @endif>{{ __($label) }}</a>
+                        <a href="{{ route($routeName) }}" @class(['nav-link', 'active' => request()->routeIs($section = preg_replace('/\.(index|edit)$/', '.*', $routeName))]) @if (! request()->routeIs($section)) style="color: rgba(255,255,255,.75)" @endif>{{ __($label) }}</a>
                     </li>
                 @endforeach
             </ul>

@@ -891,7 +891,12 @@ class DemoSeeder extends Seeder
         Projects::where('name', 'Personal Portfolio Website')->update(['user_id' => $demoStudent->id, 'courses_id' => $html->id]);
         Articles::where('title', 'Understanding JavaScript Promises in Plain English')
             ->update(['user_id' => $demoStudent->id, 'name' => $demoStudent->first_name.' '.$demoStudent->last_name, 'courses_id' => $javascript->id]);
-        Report::create(['user_id' => $demoStudent->id, 'title' => 'The quiz timer does not show on mobile', 'description' => 'On my phone the quiz page hides the submit button behind the keyboard.', 'status' => 'open']);
+        $ticket = Report::create(['user_id' => $demoStudent->id, 'title' => 'The quiz timer does not show on mobile', 'description' => 'On my phone the quiz page hides the submit button behind the keyboard.', 'status' => 'open']);
+        $supportAdmin = User::where('email', 'admin@admin.com')->first();
+        if ($supportAdmin) {
+            $ticket->reply($supportAdmin, 'Thanks Sara. We moved the submit button above the keyboard. Could you try again and tell us if it works?');
+            Report::where('status', 'resolved')->each(fn (Report $report) => $report->messages()->create(['user_id' => $supportAdmin->id, 'body' => 'Fixed, thank you for letting us know.']));
+        }
 
         // Sara's questions: one answered by the teacher, one by the assistant, one still waiting.
         $ask = function (User $author, Content $lesson, string $text, int $hoursAgo): Comments {

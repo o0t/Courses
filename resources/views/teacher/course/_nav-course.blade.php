@@ -39,6 +39,7 @@
         <ul class="nav nav-pills mt-3 gap-1">
             @foreach ([
                 ['teacher.course.info', 'Overview', 'bx-bar-chart-alt-2'],
+                ['teacher.course.analytics', 'Lesson analytics', 'bx-line-chart-down'],
                 ['teacher.course.contents.home', 'Course Content', 'bx-list-ul'],
                 ['teacher.course.settings', 'Course settings', 'bx-cog'],
                 ['teacher.course.display', 'Course display information', 'bx-detail'],

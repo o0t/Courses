@@ -51,6 +51,7 @@ Route::middleware(['auth', 'role_or_permission:teacher|admin'])->prefix('teacher
         });
 
         Route::get('/{url}/home', [CourseInfoController::class, 'CourseInfoPage'])->name('teacher.course.info');
+        Route::get('/{url}/analytics', [CourseInfoController::class, 'analytics'])->name('teacher.course.analytics');
         Route::get('/Student_Interaction/{url}', [CourseInfoController::class, 'StudentInteraction'])->name('StudentInteraction');
     });
 });

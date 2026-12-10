@@ -113,7 +113,7 @@
                             @endrole
                             <a href="{{ route('account.courses') }}" class="dropdown-item"><i class="bx bx-book-reader me-2"></i>{{ __('My courses') }}</a>
                             <a href="{{ route('account.settings') }}" class="dropdown-item"><i class="bx bx-cog me-2"></i>{{ __('Profile settings') }}</a>
-                            <a href="{{ route('report') }}" class="dropdown-item"><i class="bx bx-flag me-2"></i>{{ __('Report a problem') }}</a>
+                            <a href="{{ route('report') }}" class="dropdown-item"><i class="bx bx-support me-2"></i>{{ __('Help and support') }}</a>
                             <div class="dropdown-divider"></div>
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
@@ -191,6 +191,9 @@
             </div>
         </div>
     </header>
+    @if ($siteNotice = \App\Models\Setting::text('announcement'))
+        <div class="bg-azure-lt text-center small py-2 px-3 d-print-none" role="status"><i class="bx bx-info-circle me-1"></i>{{ $siteNotice }}</div>
+    @endif
 
     @yield('content')
 
@@ -202,7 +205,7 @@
                         <li class="list-inline-item"><a href="{{ route('projects.home') }}" class="link-secondary">{{ __('Projects') }}</a></li>
                         <li class="list-inline-item"><a href="{{ route('articles.home') }}" class="link-secondary">{{ __('Articles') }}</a></li>
                         @auth
-                            <li class="list-inline-item"><a href="{{ route('report') }}" class="link-secondary">{{ __('Report a problem') }}</a></li>
+                            <li class="list-inline-item"><a href="{{ route('report') }}" class="link-secondary">{{ __('Help and support') }}</a></li>
                         @endauth
                     </ul>
                 </div>

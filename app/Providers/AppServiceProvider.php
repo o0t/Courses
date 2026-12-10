@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Setting;
 use App\Models\User;
 use App\Policies\UserPermissions;
 use Illuminate\Pagination\Paginator;
@@ -30,10 +31,28 @@ class AppServiceProvider extends ServiceProvider
 
         Paginator::useBootstrapFive();
 
+        $this->applyPlatformSettings();
+
         View::composer('layouts.app', function (ViewInstance $view): void {
             if (! array_key_exists('categories', $view->getData())) {
                 $view->with('categories', Tag::get());
             }
         });
+    }
+
+    /**
+     * Lets settings saved by the admin override the .env defaults. Skipped while the settings table does not exist yet.
+     */
+    private function applyPlatformSettings(): void
+    {
+        try {
+            $demoAccounts = Setting::get('demo_accounts');
+        } catch (\Throwable) {
+            return;
+        }
+
+        if ($demoAccounts !== null) {
+            config(['app.demo_accounts' => (bool) $demoAccounts]);
+        }
     }
 }

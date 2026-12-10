@@ -101,20 +101,6 @@
                                 </datalist>
                             </div>
                         </div>
-                        <div class="col-sm-3 col-md-3">
-                            <div class="mb-3">
-                                <label class="form-label">{{ __('Subscriber status') }}</label>
-                                <select class="form-select" name="subscribers_status" disabled>
-                                    @if ($Course->subscribers_status == 'paid')
-                                        <option value="paid" selected>{{ __('paid') }}</option>
-                                        <option value="free">{{ __('free') }}</option>
-                                    @elseif ($Course->subscribers_status == 'free')
-                                        <option value="free" selected>{{ __('free') }}</option>
-                                        <option value="paid">{{ __('paid') }}</option>
-                                    @endif
-                                </select>
-                            </div>
-                        </div>
                         <div class="col-md-2">
                           <div class="mb-2">
                             <label class="form-label">{{ __('Course category') }}</label>
@@ -140,6 +126,34 @@
                     </div>
                 </form>
                 {{-- Content / End --}}
+
+                <form action="{{ route('teacher.course.pricing', $Course->url) }}" method="POST" class="card mt-4" id="pricing">
+                    @csrf
+                    @method('PUT')
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">{{ __('Price') }}</h3>
+                            <div class="text-secondary small">{{ __('Payments are simulated on this demo site. You receive :percent% of each sale.', ['percent' => 100 - \App\Models\Order::PLATFORM_FEE_PERCENT]) }}</div>
+                        </div>
+                    </div>
+                    <div class="card-body row g-3 align-items-end">
+                        <div class="col-sm-4">
+                            <label class="form-label" for="pricing-status">{{ __('Access') }}</label>
+                            <select id="pricing-status" name="subscribers_status" class="form-select">
+                                <option value="free" @selected(! $Course->isPaid())>{{ __('Free') }}</option>
+                                <option value="paid" @selected($Course->isPaid())>{{ __('Paid') }}</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label" for="pricing-price">{{ __('Price in riyals') }}</label>
+                            <input id="pricing-price" type="number" name="price" min="0" max="5000" step="1" value="{{ old('price', (int) $Course->price) }}" class="form-control @error('price') is-invalid @enderror">
+                            @error('price')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-primary w-100">{{ __('Save price') }}</button>
+                        </div>
+                    </div>
+                </form>
 
                 <div class="card mt-4 mb-4" id="assistants">
                     <div class="card-header">

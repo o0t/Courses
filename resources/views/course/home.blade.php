@@ -150,7 +150,7 @@
                         @endif
                         <div class="card-body">
                             <div class="d-flex align-items-center justify-content-between mb-3">
-                                <span class="h2 mb-0">{{ __($course->subscribers_status === 'paid' ? 'Paid' : 'Free') }}</span>
+                                <span class="h2 mb-0">{{ $course->isPaid() ? \App\Models\Order::money($course->price) : __('Free') }}</span>
                                 <span class="text-secondary small">{{ __('Full lifetime access') }}</span>
                             </div>
 
@@ -158,8 +158,11 @@
                                 <a href="{{ route('course.content', $course->title) }}" class="btn btn-primary w-100">
                                     <i class="bx bx-play-circle me-2"></i>{{ __('Watch the course') }}
                                 </a>
-                            @elseif ($course->subscribers_status === 'paid')
-                                <button class="btn btn-secondary w-100" disabled>{{ __('Paid courses are coming soon') }}</button>
+                            @elseif ($course->isPaid())
+                                <a href="{{ route('checkout.show', $course->title) }}" class="btn btn-primary w-100">
+                                    <i class="bx bx-cart me-2"></i>{{ __('Buy the course') }}
+                                </a>
+                                <div class="text-secondary small text-center mt-2">{{ __('Demo payment: no real money is charged.') }}</div>
                             @else
                                 <form action="{{ route('course.subscribe', $course->title) }}" method="POST">
                                     @csrf

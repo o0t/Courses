@@ -107,6 +107,7 @@
                             @endrole
                             @hasanyrole('teacher|admin')
                                 <a href="{{ route('teacher.courses.home') }}" class="dropdown-item"><i class="bx bx-chalkboard me-2"></i>{{ __('Course management') }}</a>
+                                <a href="{{ route('teacher.earnings') }}" class="dropdown-item"><i class="bx bx-wallet me-2"></i>{{ __('My earnings') }}</a>
                             @endhasanyrole
                             @role('student')
                             <a href="{{ route('home') }}" class="dropdown-item"><i class="bx bxs-flame me-2"></i>{{ __('My learning') }}</a>

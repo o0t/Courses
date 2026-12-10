@@ -105,6 +105,34 @@ class ManagementController extends Controller
 
     }
 
+    /**
+     * Sets the course free or paid, and its price. Payments are simulated on the demo site.
+     */
+    public function updatePricing(Request $request, string $url): RedirectResponse
+    {
+        $course = Courses::where('url', $url)->where('user_id', Auth::id())->firstOrFail();
+
+        $validated = $request->validate([
+            'subscribers_status' => ['required', 'in:free,paid'],
+            'price' => ['required_if:subscribers_status,paid', 'nullable', 'numeric', 'min:0', 'max:5000'],
+        ]);
+
+        $isPaid = $validated['subscribers_status'] === 'paid';
+
+        if ($isPaid && (float) ($validated['price'] ?? 0) < 1) {
+            return back()->withErrors(['price' => __('A paid course needs a price of at least 1 riyal.')])->withInput();
+        }
+
+        $course->update([
+            'subscribers_status' => $validated['subscribers_status'],
+            'price' => $isPaid ? $validated['price'] : 0,
+        ]);
+
+        toast(__('Price saved'), 'success');
+
+        return back();
+    }
+
     public function CourseSettingsUpdate(Request $request, $url)
     {
 

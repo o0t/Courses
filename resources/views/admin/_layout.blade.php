@@ -12,6 +12,8 @@
                     'admin.tags.index' => 'Categories',
                     'admin.paths.index' => 'Learning paths',
                     'admin.testimonials.index' => 'Testimonials',
+                    'admin.finance.revenue' => 'Revenue',
+                    'admin.coupons.index' => 'Coupons',
                     'admin.reports.index' => 'Support tickets',
                     'admin.settings.edit' => 'Settings',
                     'activity' => 'Activity log',

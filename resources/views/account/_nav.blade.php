@@ -14,6 +14,9 @@
             <a href="{{ route('account.certificates') }}" @class(['list-group-item list-group-item-action d-flex align-items-center gap-2', 'active' => request()->routeIs('account.certificates')])>
                 <i class="bx bx-certification"></i>{{ __('My certificates') }}
             </a>
+            <a href="{{ route('account.invoices') }}" @class(['list-group-item list-group-item-action d-flex align-items-center gap-2', 'active' => request()->routeIs('account.invoices*')])>
+                <i class="bx bx-receipt"></i>{{ __('Purchases and invoices') }}
+            </a>
             <a href="{{ route('account.sessions') }}" @class(['list-group-item list-group-item-action d-flex align-items-center gap-2', 'active' => request()->routeIs('account.sessions')])>
                 <i class="bx bx-devices"></i>{{ __('Signed-in devices') }}
             </a>

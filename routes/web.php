@@ -8,6 +8,7 @@ use App\Http\Controllers\General\CatalogController;
 use App\Http\Controllers\General\CertificateController;
 use App\Http\Controllers\General\PagesController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Payments\CheckoutController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +40,8 @@ Route::prefix('category')->group(function (): void {
 Route::prefix('course')->group(function (): void {
     Route::get('{title}', [ViewCoursesController::class, 'index'])->name('course.view');
     Route::post('{title}/subscribe', [SubscribeController::class, 'subscribe'])->name('course.subscribe');
+    Route::get('{title}/checkout', [CheckoutController::class, 'show'])->middleware('auth')->name('checkout.show');
+    Route::post('{title}/checkout', [CheckoutController::class, 'store'])->middleware(['auth', 'throttle:10,1'])->name('checkout.store');
     Route::post('search', [PagesController::class, 'FormSearchCourses'])->name('course.search');
     Route::get('{url}/introductory-video', [ContentFileController::class, 'introVideo'])->name('course.introductory_video');
 });

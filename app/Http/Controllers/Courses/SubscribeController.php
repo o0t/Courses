@@ -4,12 +4,8 @@ namespace App\Http\Controllers\Courses;
 
 use App\Http\Controllers\Controller;
 use App\Models\Courses;
-use App\Models\Subscribers;
-use App\Models\user_activities;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Spatie\Permission\Models\Role;
 
 class SubscribeController extends Controller
 {
@@ -32,24 +28,11 @@ class SubscribeController extends Controller
 
         abort_unless($course->isPublished(), 404);
 
-        if ($course->subscribers_status === 'paid') {
-            toast(__('This course is not open for subscription yet.'), 'error');
-
-            return back();
+        if ($course->isPaid() && ! $course->hasSubscriber($user)) {
+            return redirect()->route('checkout.show', $title);
         }
 
-        DB::transaction(function () use ($course, $user): void {
-            $subscriber = Subscribers::firstOrCreate(['user_id' => $user->id, 'courses_id' => $course->id]);
-
-            if ($subscriber->wasRecentlyCreated) {
-                $course->increment('subscribers');
-                user_activities::create(['user_id' => $user->id, 'courses_id' => $course->id]);
-            }
-
-            if (! $user->hasRole('student') && Role::where('name', 'student')->exists()) {
-                $user->assignRole('student');
-            }
-        });
+        $course->enroll($user);
 
         toast(__('Subscribed successfully'), 'success');
 

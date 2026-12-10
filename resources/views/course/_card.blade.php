@@ -28,7 +28,7 @@
             @if ($course->rating)
                 <span class="text-yellow" title="{{ __('Rating') }}"><i class="bx bxs-star"></i> {{ number_format($course->rating, 1) }}</span>
             @endif
-            <span class="badge {{ $course->subscribers_status === 'paid' ? 'bg-orange-lt' : 'bg-green-lt' }}">{{ __($course->subscribers_status === 'paid' ? 'Paid' : 'Free') }}</span>
+            <span class="badge {{ $course->isPaid() ? 'bg-orange-lt' : 'bg-green-lt' }}">{{ $course->isPaid() ? \App\Models\Order::money($course->price) : __('Free') }}</span>
         </div>
     </div>
 </div>

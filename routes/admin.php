@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\PathController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingController;
@@ -56,6 +57,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
     Route::put('testimonials/{testimonial}/feature', [TestimonialController::class, 'toggle'])->name('testimonials.feature');
     Route::delete('testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('testimonials.destroy');
+
+    Route::get('revenue', [FinanceController::class, 'revenue'])->name('finance.revenue');
+    Route::put('orders/{order}/refund', [FinanceController::class, 'refund'])->name('finance.refund');
+    Route::get('coupons', [FinanceController::class, 'coupons'])->name('coupons.index');
+    Route::post('coupons', [FinanceController::class, 'storeCoupon'])->name('coupons.store');
+    Route::put('coupons/{coupon}', [FinanceController::class, 'toggleCoupon'])->name('coupons.toggle');
+    Route::delete('coupons/{coupon}', [FinanceController::class, 'destroyCoupon'])->name('coupons.destroy');
 
     Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [SettingController::class, 'update'])->name('settings.update');

@@ -228,7 +228,7 @@
                         @php($customFaq = collect(\App\Models\Setting::get('faq', [])[app()->getLocale()] ?? [])->map(fn ($item) => [$item['question'], $item['answer']]))
                         @foreach ($customFaq->isNotEmpty() ? $customFaq : [
                             ['Do I need experience before I start?', 'No. Beginner courses and paths start from zero. Each course page lists its requirements.'],
-                            ['Are the courses free?', 'Most courses are free. Paid courses are marked clearly and will open for purchase soon.'],
+                            ['Are the courses free?', 'Most courses are free. Paid courses show their price, and on this demo site the payment is simulated.'],
                             ['How do learning paths work?', 'A path is a list of courses in the right order for one goal. Join the courses one by one and track your progress on the path page.'],
                             ['Can I ask the teacher questions?', 'Yes. Every lesson has a questions section where the teacher and teaching assistants reply.'],
                             ['Will I get a certificate?', 'Yes. When you finish a course you receive a certificate with a public link anyone can verify.'],

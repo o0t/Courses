@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
 use Spatie\Tags\HasTags;
 
 class Courses extends Model
@@ -40,6 +42,7 @@ class Courses extends Model
     {
         return [
             'submitted_at' => 'datetime',
+            'price' => 'float',
         ];
     }
 
@@ -89,6 +92,32 @@ class Courses extends Model
     public function isPublished(): bool
     {
         return $this->status === self::STATUS_PUBLISHED;
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->subscribers_status === 'paid';
+    }
+
+    /**
+     * Adds the user to the course's students. Returns false when they were already enrolled.
+     */
+    public function enroll(User $user): bool
+    {
+        return DB::transaction(function () use ($user): bool {
+            $subscriber = Subscribers::firstOrCreate(['user_id' => $user->id, 'courses_id' => $this->id]);
+
+            if ($subscriber->wasRecentlyCreated) {
+                $this->increment('subscribers');
+                user_activities::create(['user_id' => $user->id, 'courses_id' => $this->id]);
+            }
+
+            if (! $user->hasRole('student') && Role::where('name', 'student')->exists()) {
+                $user->assignRole('student');
+            }
+
+            return $subscriber->wasRecentlyCreated;
+        });
     }
 
     public function isOwnedBy(?User $user): bool

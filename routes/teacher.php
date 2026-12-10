@@ -6,6 +6,7 @@ use App\Http\Controllers\Teacher\Content\InteractiveLessonController;
 use App\Http\Controllers\Teacher\Course\AssistantController;
 use App\Http\Controllers\Teacher\Course\CourseInfoController;
 use App\Http\Controllers\Teacher\Course\ManagementController;
+use App\Http\Controllers\Teacher\EarningsController;
 use App\Http\Controllers\Teacher\ReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,7 @@ Route::middleware(['auth', 'role:teacher|assistant|admin'])->prefix('teacher')->
 
 Route::middleware(['auth', 'role_or_permission:teacher|admin'])->prefix('teacher')->group(function (): void {
     Route::get('courses/home', [ManagementController::class, 'index'])->name('teacher.courses.home');
+    Route::get('earnings', EarningsController::class)->name('teacher.earnings');
 
     Route::prefix('course')->group(function (): void {
         Route::post('/create', [ManagementController::class, 'CreateCourse'])->name('teacher.course.create');
@@ -31,6 +33,7 @@ Route::middleware(['auth', 'role_or_permission:teacher|admin'])->prefix('teacher
 
         Route::get('/{url}/settings', [ManagementController::class, 'CourseSettings'])->name('teacher.course.settings');
         Route::post('/{url}/settings', [ManagementController::class, 'CourseSettingsUpdate'])->name('teacher.course.settings.update');
+        Route::put('/{url}/pricing', [ManagementController::class, 'updatePricing'])->name('teacher.course.pricing');
 
         Route::get('/{url}/content/settings', [ManagementController::class, 'CourseDisplayInformation'])->name('teacher.course.display');
         Route::post('/{id}/content/settings', [ManagementController::class, 'CourseDisplayInformationUpdate'])->name('teacher.course.display.update');

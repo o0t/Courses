@@ -13,6 +13,7 @@
 <div class="page-wrapper">
     <x-page-header :pretitle="__('Teacher dashboard')" :title="__('Welcome back, :name', ['name' => Auth::user()->first_name])">
         <x-slot:actions>
+            <a href="{{ route('teacher.earnings') }}" class="btn btn-outline-light"><i class="bx bx-wallet me-1"></i>{{ __('My earnings') }}</a>
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-report">
                 <i class="bx bx-plus me-1"></i>{{ __('Create a Course') }}
             </button>

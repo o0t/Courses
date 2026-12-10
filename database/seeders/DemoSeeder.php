@@ -8,11 +8,13 @@ use App\Models\Articles;
 use App\Models\Certificate;
 use App\Models\Comments;
 use App\Models\Content;
+use App\Models\Coupon;
 use App\Models\Courses;
 use App\Models\LearningPath;
 use App\Models\LessonCompletion;
 use App\Models\Likes;
 use App\Models\Note;
+use App\Models\Order;
 use App\Models\Projects;
 use App\Models\ProjectSubmission;
 use App\Models\QuizAttempt;
@@ -73,6 +75,7 @@ class DemoSeeder extends Seeder
         $this->completions($students, $courses, $demoStudent);
         $this->comments($courses);
         $this->studentWork($students, $courses);
+        $this->payments($courses);
         $this->reports($students);
         $this->workflowExamples($teachers, $courses);
         $this->learningPaths($courses);
@@ -360,6 +363,49 @@ class DemoSeeder extends Seeder
                 'description' => $title.'. I tried refreshing the page and using another browser.',
                 'status' => $status,
             ]);
+        }
+    }
+
+    /**
+     * Simulated sales: a few courses become paid, and their students get paid orders spread over six months.
+     *
+     * @param  Collection<int, Courses>  $courses
+     */
+    private function payments(Collection $courses): void
+    {
+        $welcome = Coupon::create(['code' => 'WELCOME20', 'percent_off' => 20]);
+        Coupon::create(['code' => 'LARAVEL50', 'percent_off' => 50, 'course_id' => $courses->firstWhere('title', 'Laravel From Zero')?->id, 'max_uses' => 20]);
+        Coupon::create(['code' => 'SUMMER2025', 'percent_off' => 30, 'expires_at' => now()->subMonth(), 'is_active' => false]);
+
+        $prices = ['Laravel From Zero' => 199, 'React.js Crash Course' => 149, 'Network Security' => 249, 'Machine Learning Introduction' => 299];
+        $methods = array_keys(Order::PAYMENT_METHODS);
+
+        foreach ($prices as $title => $price) {
+            $course = $courses->firstWhere('title', $title);
+
+            if (! $course) {
+                continue;
+            }
+
+            $course->update(['subscribers_status' => 'paid', 'price' => $price]);
+
+            Subscribers::where('courses_id', $course->id)->get()->each(function (Subscribers $subscriber, int $index) use ($course, $welcome, $methods): void {
+                $coupon = $index % 4 === 0 ? $welcome : null;
+                $paidAt = $subscriber->created_at && $subscriber->created_at->gt(now()->subMonths(6)) ? $subscriber->created_at : now()->subDays(fake()->numberBetween(1, 180));
+
+                Order::create(Order::quote($course, $coupon) + [
+                    'number' => Order::newNumber(),
+                    'user_id' => $subscriber->user_id,
+                    'course_id' => $course->id,
+                    'coupon_id' => $coupon?->id,
+                    'payment_method' => $methods[$index % count($methods)],
+                    'status' => $index === 5 ? Order::STATUS_REFUNDED : Order::STATUS_PAID,
+                    'paid_at' => $paidAt,
+                    'created_at' => $paidAt,
+                ]);
+
+                $coupon?->increment('used_count');
+            });
         }
     }
 

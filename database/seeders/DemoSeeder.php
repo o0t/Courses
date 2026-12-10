@@ -50,6 +50,7 @@ class DemoSeeder extends Seeder
         $this->comments($courses);
         $this->studentWork($students, $courses);
         $this->reports($students);
+        $this->workflowExamples($teachers, $courses);
 
         $admin->touch();
     }
@@ -502,5 +503,33 @@ class DemoSeeder extends Seeder
                 ],
             ],
         ];
+    }
+
+    /**
+     * A teaching assistant, a course waiting for review and a draft, so every part of the workflow has data.
+     *
+     * @param  Collection<int, User>  $teachers
+     * @param  Collection<int, Courses>  $courses
+     */
+    private function workflowExamples(Collection $teachers, Collection $courses): void
+    {
+        $assistant = $this->user('Nora', 'Khalil', 'assistant', 'assistant@raqeeb.test', 'assistant', 'Teaching assistant for the web development courses.');
+        $courses->where('user_id', $teachers[0]->id)->take(2)->each(fn (Courses $course) => $course->assistants()->attach($assistant->id));
+
+        $inReview = $this->course([
+            'title' => 'Advanced Flutter Animations', 'photo' => 'flutter.png', 'tag' => 'Mobile app development', 'level' => 'professional', 'teacher' => 1,
+            'summary' => 'Bring your Flutter apps to life with implicit, explicit and custom animations.',
+            'learn' => ['Use implicit animations', 'Control animations with AnimationController', 'Build custom painters'],
+            'sections' => ['Animations' => ['Implicit animations', 'AnimationController', 'Custom painters']],
+        ], $teachers[1], 20);
+        $inReview->update(['status' => Courses::STATUS_IN_REVIEW, 'submitted_at' => now()->subHours(5)]);
+
+        $draft = $this->course([
+            'title' => 'Vue.js 3 Essentials', 'photo' => 'vue.png', 'tag' => 'Web development', 'level' => 'intermediate', 'teacher' => 0,
+            'summary' => 'Build reactive interfaces with the Vue 3 Composition API.',
+            'learn' => ['Use the Composition API', 'Create components', 'Manage state with Pinia'],
+            'sections' => ['Getting started' => ['Why Vue?', 'Your first component']],
+        ], $teachers[0], 21);
+        $draft->update(['status' => Courses::STATUS_DRAFT, 'review_note' => 'Please add a section about Pinia before publishing.']);
     }
 }

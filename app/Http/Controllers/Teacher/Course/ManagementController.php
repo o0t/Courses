@@ -10,6 +10,7 @@ use App\Models\Content;
 use App\Models\Courses;
 use App\Models\Subscribers;
 use App\Services\ContentStorage;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -242,6 +243,32 @@ class ManagementController extends Controller
         );
 
         toast(__('Data updated successfully'), 'success');
+
+        return back();
+    }
+
+    /**
+     * Send a draft course to the admins for review before it goes public.
+     */
+    public function submitForReview(string $url): RedirectResponse
+    {
+        $course = Courses::where('url', $url)->where('user_id', Auth::id())->firstOrFail();
+
+        if (! in_array($course->status, [Courses::STATUS_DRAFT, 'customized'], true)) {
+            toast(__('Only draft courses can be sent for review.'), 'error');
+
+            return back();
+        }
+
+        if (! Content::where('courses_id', $course->id)->lessons()->exists()) {
+            toast(__('Add at least one lesson before sending the course for review.'), 'error');
+
+            return back();
+        }
+
+        $course->update(['status' => Courses::STATUS_IN_REVIEW, 'submitted_at' => now(), 'review_note' => null]);
+
+        toast(__('The course was sent for review.'), 'success');
 
         return back();
     }

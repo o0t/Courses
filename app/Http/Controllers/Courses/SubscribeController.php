@@ -26,9 +26,11 @@ class SubscribeController extends Controller
         $course = Courses::where('title', $title)->firstOrFail();
         $user = Auth::user();
 
-        if ($course->user_id === $user->id) {
+        if ($course->isStaff($user)) {
             return redirect()->route('course.content', $title);
         }
+
+        abort_unless($course->isPublished(), 404);
 
         if ($course->subscribers_status === 'paid') {
             toast(__('This course is not open for subscription yet.'), 'error');

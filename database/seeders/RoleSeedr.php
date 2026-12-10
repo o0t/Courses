@@ -2,83 +2,42 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
+/**
+ * Roles and their permissions, following the platform's access matrix.
+ * The phase A migration creates the same records, so both use findOrCreate.
+ */
 class RoleSeedr extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Permission names for each role.
      *
-     * @return void
+     * @var array<string, list<string>>
      */
-    public function run()
+    public const MATRIX = [
+        'member' => [],
+        'student' => ['create-comments', 'create-articles', 'create-projects'],
+        'assistant' => ['create-comments', 'answer-questions', 'review-projects'],
+        'teacher' => [
+            'control-course', 'control-content', 'control-comments', 'control-articles', 'control-projects',
+            'create-comments', 'answer-questions', 'review-projects', 'view-own-earnings',
+        ],
+        'admin' => ['*'],
+    ];
+
+    public function run(): void
     {
+        $allPermissions = collect(self::MATRIX)->flatten()->reject(fn (string $name) => $name === '*')
+            ->merge(['control-users', 'approve-courses', 'manage-finance', 'manage-platform', 'create-articles', 'create-projects'])
+            ->unique()
+            ->map(fn (string $name) => Permission::findOrCreate($name, 'web'));
 
-
-        $Roles = [
-            ['name' => 'member', 'guard_name' => 'web'],
-            ['name' => 'student', 'guard_name' => 'web'],
-            ['name' => 'teacher', 'guard_name' => 'web'],
-            ['name' => 'admin', 'guard_name' => 'web'],
-        ];
-
-        foreach ($Roles as $RoleData) {
-            Role::create($RoleData);
+        foreach (self::MATRIX as $roleName => $permissions) {
+            $role = Role::findOrCreate($roleName, 'web');
+            $role->syncPermissions($permissions === ['*'] ? $allPermissions : $permissions);
         }
-
-
-        $permissions = [
-
-            // teacher:
-            ['name' => 'control-course', 'guard_name' => 'web'],
-            ['name' => 'control-content', 'guard_name' => 'web'],
-            ['name' => 'control-comments', 'guard_name' => 'web'],
-            ['name' => 'control-articles', 'guard_name' => 'web'],
-            ['name' => 'control-projects', 'guard_name' => 'web'],
-
-            // student:
-            ['name' => 'create-comments', 'guard_name' => 'web'],
-            ['name' => 'create-articles', 'guard_name' => 'web'],
-            ['name' => 'create-projects', 'guard_name' => 'web'],
-
-            ['name' => 'control-users', 'guard_name' => 'web'],
-
-        ];
-
-        foreach ($permissions as $permissionData) {
-            Permission::create($permissionData);
-
-        }
-
-        // admin
-        $role = Role::findByName('admin');
-        $permissionNames = array_column($permissions, 'name');
-
-        $role->syncPermissions($permissionNames);
-
-
-        // teacher
-        $RoleTeacher = Role::findByName('teacher');
-        $RoleTeacher->givePermissionTo([
-            'control-course',
-            'control-content',
-            'control-comments',
-            'control-articles',
-            'control-projects',
-        ]);
-
-        // student
-        $RoleStudent = Role::findByName('student');
-        $RoleStudent->givePermissionTo([
-            'create-comments',
-            'create-articles',
-            'create-projects',
-        ]);
-
-
-
     }
 }

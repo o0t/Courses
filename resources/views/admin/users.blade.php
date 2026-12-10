@@ -17,12 +17,18 @@
                     <th>{{ __('Email') }}</th>
                     <th>{{ __('Joined') }}</th>
                     <th>{{ __('Role') }}</th>
+                    <th>{{ __('Account') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach ($users as $user)
                     <tr>
-                        <td>{{ $user->first_name }} {{ $user->last_name }}</td>
+                        <td>
+                            {{ $user->first_name }} {{ $user->last_name }}
+                            @if ($user->isSuspended())
+                                <span class="badge bg-red-lt ms-1">{{ __('Suspended') }}</span>
+                            @endif
+                        </td>
                         <td>{{ $user->username }}</td>
                         <td>{{ $user->email }}</td>
                         <td>{{ $user->created_at?->toDateString() }}</td>
@@ -37,6 +43,17 @@
                                 </select>
                                 <button class="btn btn-sm btn-outline-primary">{{ __('Save') }}</button>
                             </form>
+                        </td>
+                        <td>
+                            @unless ($user->is(Auth::user()))
+                                <form action="{{ route('admin.users.suspension', $user) }}" method="POST">
+                                    @csrf
+                                    @method('PUT')
+                                    <button class="btn btn-sm {{ $user->isSuspended() ? 'btn-outline-success' : 'btn-outline-danger' }}">
+                                        {{ $user->isSuspended() ? __('Reactivate') : __('Suspend') }}
+                                    </button>
+                                </form>
+                            @endunless
                         </td>
                     </tr>
                 @endforeach

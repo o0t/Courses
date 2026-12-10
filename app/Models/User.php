@@ -2,15 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, HasRoles, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -34,11 +34,25 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'suspended_at' => 'datetime',
         ];
     }
 
+    /**
+     * Courses where this user helps the teacher as a teaching assistant.
+     */
+    public function assistedCourses(): BelongsToMany
+    {
+        return $this->belongsToMany(Courses::class, 'course_assistants', 'user_id', 'course_id')->withTimestamps();
+    }
 
-    public function Courses(){
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    public function Courses()
+    {
         return $this->hasMany(Courses::class, 'user_id', 'id');
     }
 
@@ -47,12 +61,14 @@ class User extends Authenticatable
         return $this->hasMany(Subscribers::class, 'user_id', 'id');
     }
 
-    public function Comments(){
-        return $this->hasMany(Comments::class,'user_id','id');
+    public function Comments()
+    {
+        return $this->hasMany(Comments::class, 'user_id', 'id');
     }
 
-    public function Likes(){
-        return $this->hasMany(Likes::class,'user_id','id');
+    public function Likes()
+    {
+        return $this->hasMany(Likes::class, 'user_id', 'id');
     }
 
     public function hasLiked($contentId)
@@ -60,8 +76,9 @@ class User extends Authenticatable
         return $this->Likes()->where('content_id', $contentId)->exists();
     }
 
-    public function Archive(){
-        return $this->hasMany(Archive::class,'user_id','id');
+    public function Archive()
+    {
+        return $this->hasMany(Archive::class, 'user_id', 'id');
     }
 
     public function hasArchive($contentId)
@@ -69,8 +86,9 @@ class User extends Authenticatable
         return $this->Archive()->where('content_id', $contentId)->exists();
     }
 
-    public function Note(){
-        return $this->hasMany(Note::class,'user_id','id');
+    public function Note()
+    {
+        return $this->hasMany(Note::class, 'user_id', 'id');
     }
 
     public function hasNote($contentId)
@@ -83,20 +101,23 @@ class User extends Authenticatable
         return $this->Note()->where('content_id', $contentId)->first();
     }
 
-    public function Likes_comments(){
-        return $this->hasMany(Likes_comments::class,'user_id','id');
+    public function Likes_comments()
+    {
+        return $this->hasMany(Likes_comments::class, 'user_id', 'id');
     }
 
-    public function hasLikes_comments($contentId , $commentId)
+    public function hasLikes_comments($contentId, $commentId)
     {
         return $this->Likes_comments()->where('content_id', $contentId)->where('comment_id', $commentId)->exists();
     }
 
-    public function Projects(){
-        return $this->hasMany(Projects::class,'user_id','id');
+    public function Projects()
+    {
+        return $this->hasMany(Projects::class, 'user_id', 'id');
     }
 
-    public function Articles(){
-        return $this->hasMany(Articles::class,'user_id','id');
+    public function Articles()
+    {
+        return $this->hasMany(Articles::class, 'user_id', 'id');
     }
 }

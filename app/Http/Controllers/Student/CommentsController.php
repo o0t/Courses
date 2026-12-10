@@ -26,10 +26,7 @@ class CommentsController extends Controller
         $content = Content::with('course')->where('token', $token)->firstOrFail();
         $course = $content->course;
 
-        abort_unless(
-            $course && ($course->user_id === Auth::id() || Subscribers::where('user_id', Auth::id())->where('courses_id', $course->id)->exists()),
-            403
-        );
+        abort_unless($course && $course->canBeLearnedBy(Auth::user()), 403);
         abort_if($content->allow_comments !== 'yes', 403);
 
         $validated = $request->validate(['comment' => ['required', 'string', 'max:5000']]);

@@ -29,7 +29,7 @@ class ContentManagementTest extends TestCase
         Storage::fake('content');
         Storage::fake('public');
 
-        Role::create(['name' => 'teacher']);
+        Role::findOrCreate('teacher', 'web');
         $this->teacher = $this->makeTeacher();
         $this->course = Courses::factory()->create([
             'user_id' => $this->teacher->id,

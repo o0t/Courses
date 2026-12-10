@@ -130,6 +130,43 @@
                 </form>
                 {{-- Content / End --}}
 
+                <div class="card mt-4 mb-4" id="assistants">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">{{ __('Teaching assistants') }}</h3>
+                            <div class="text-secondary small">{{ __('Assistants can open the lessons, answer questions and review projects. They cannot edit the curriculum or see earnings.') }}</div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form action="{{ route('teacher.course.assistants.store', $Course->url) }}" method="POST" class="d-flex gap-2 mb-3">
+                            @csrf
+                            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" placeholder="{{ __('Assistant email address') }}" required aria-label="{{ __('Assistant email address') }}">
+                            <button class="btn btn-primary text-nowrap"><i class="bx bx-user-plus me-1"></i>{{ __('Add assistant') }}</button>
+                        </form>
+                        @error('email')
+                            <div class="text-danger small mb-3">{{ $message }}</div>
+                        @enderror
+                        <div class="list-group">
+                            @forelse ($Course->assistants as $assistant)
+                                <div class="list-group-item d-flex align-items-center gap-2">
+                                    <x-avatar :user="$assistant" size="sm" />
+                                    <div class="flex-fill">
+                                        <div>{{ $assistant->first_name }} {{ $assistant->last_name }}</div>
+                                        <div class="text-secondary small">{{ $assistant->email }}</div>
+                                    </div>
+                                    <form action="{{ route('teacher.course.assistants.destroy', [$Course->url, $assistant]) }}" method="POST" onsubmit="return confirm(@json(__('Remove this assistant?')));">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-sm btn-outline-danger">{{ __('Remove') }}</button>
+                                    </form>
+                                </div>
+                            @empty
+                                <div class="text-secondary">{{ __('No assistants yet') }}</div>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+
 
             </div>
     </div>

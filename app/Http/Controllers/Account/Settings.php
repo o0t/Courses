@@ -39,7 +39,9 @@ class Settings extends Controller
                 ];
             });
 
-        return view('account.my-courses', compact('courses'));
+        $assisting = Auth::user()->assistedCourses()->with('User')->get();
+
+        return view('account.my-courses', compact('courses', 'assisting'));
     }
 
     public function UpdateAccount(Request $request)

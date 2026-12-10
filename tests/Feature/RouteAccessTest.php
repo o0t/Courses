@@ -44,16 +44,16 @@ class RouteAccessTest extends TestCase
     public function test_student_cannot_open_teacher_pages(): void
     {
         $student = User::factory()->create();
-        $student->assignRole(Role::create(['name' => 'student']));
+        $student->assignRole(Role::findOrCreate('student', 'web'));
 
         $this->actingAs($student)->get('/teacher/courses/home')->assertForbidden();
     }
 
     public function test_only_admins_can_open_the_activity_log(): void
     {
-        Role::create(['name' => 'admin']);
+        Role::findOrCreate('admin', 'web');
         $teacher = User::factory()->create();
-        $teacher->assignRole(Role::create(['name' => 'teacher']));
+        $teacher->assignRole(Role::findOrCreate('teacher', 'web'));
 
         $this->actingAs($teacher)->get('/activity')->assertForbidden();
     }

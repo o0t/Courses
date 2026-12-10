@@ -43,7 +43,7 @@ class LoginTest extends TestCase
 
     public function test_new_user_can_register(): void
     {
-        Role::create(['name' => 'member']);
+        Role::findOrCreate('member', 'web');
 
         $this->post('/register', [
             'first_name' => 'Rayan',

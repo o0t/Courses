@@ -1,4 +1,5 @@
 @php($comments = $content->Comments()->with('user')->latest()->get())
+@php($assistantIds = $course->assistants()->pluck('users.id'))
 <div class="card" id="comments">
     <div class="card-header">
         <h3 class="card-title"><i class="bx bx-message-dots me-2"></i>{{ __('Comments') }} <span class="badge bg-secondary-lt ms-1">{{ $comments->count() }}</span></h3>
@@ -31,6 +32,8 @@
                                 <strong>{{ $comment->user?->first_name }} {{ $comment->user?->last_name }}</strong>
                                 @if ($comment->user_id === $course->user_id)
                                     <span class="badge bg-green-lt">{{ __('Teacher') }}</span>
+                                @elseif ($assistantIds->contains($comment->user_id))
+                                    <span class="badge bg-purple-lt">{{ __('Assistant') }}</span>
                                 @endif
                                 <span class="text-secondary small ms-auto">{{ $comment->created_at?->diffForHumans() }}</span>
                             </div>

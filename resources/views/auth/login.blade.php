@@ -49,8 +49,9 @@
                 @foreach ([
                     ['email' => 'test@test.com', 'label' => 'Teacher', 'icon' => 'bx-chalkboard', 'hint' => 'Create courses, sections and lessons'],
                     ['email' => 'student@student.com', 'label' => 'Student', 'icon' => 'bx-book-reader', 'hint' => 'Watch lessons, comment, notes, projects'],
+                    ['email' => 'assistant@raqeeb.test', 'label' => 'Assistant', 'icon' => 'bx-support', 'hint' => 'Answer questions in assigned courses'],
                 ] as $demo)
-                    <div class="col-6">
+                    <div class="col-4">
                         <button type="button" class="btn w-100 h-100 flex-column py-3 demo-login" data-email="{{ $demo['email'] }}">
                             <i class="bx {{ $demo['icon'] }} fs-1 mb-1 text-primary"></i>
                             <strong>{{ __($demo['label']) }}</strong>

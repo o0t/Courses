@@ -24,7 +24,7 @@ class PlatformFeaturesTest extends TestCase
         parent::setUp();
 
         foreach (['member', 'student', 'teacher', 'admin'] as $role) {
-            Role::create(['name' => $role]);
+            Role::findOrCreate($role, 'web');
         }
     }
 

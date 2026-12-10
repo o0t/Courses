@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
@@ -48,6 +49,30 @@ class UserController extends Controller
         $user->syncRoles([$validated['role']]);
 
         toast(__('Role updated'), 'success');
+
+        return back();
+    }
+
+    /**
+     * Suspend an account, or lift the suspension.
+     */
+    public function toggleSuspension(User $user): RedirectResponse
+    {
+        if ($user->is(Auth::user())) {
+            toast(__('You cannot suspend your own account.'), 'error');
+
+            return back();
+        }
+
+        $user->update(['suspended_at' => $user->isSuspended() ? null : now()]);
+
+        if ($user->isSuspended()) {
+            if (config('session.driver') === 'database') {
+                DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+            }
+        }
+
+        toast($user->isSuspended() ? __('Account suspended') : __('Account reactivated'), 'success');
 
         return back();
     }

@@ -29,6 +29,24 @@
                         <td>{{ $course->subscribers_count }}</td>
                         <td>{{ $course->created_at?->toDateString() }}</td>
                         <td>
+                            @if ($course->status === 'waiting')
+                                <div class="d-flex flex-column gap-2">
+                                    <form action="{{ route('admin.courses.approve', $course) }}" method="POST">
+                                        @csrf
+                                        @method('PUT')
+                                        <button class="btn btn-sm btn-success w-100"><i class="bx bx-check me-1"></i>{{ __('Approve and publish') }}</button>
+                                    </form>
+                                    <form action="{{ route('admin.courses.reject', $course) }}" method="POST" class="d-flex gap-1">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="text" name="review_note" class="form-control form-control-sm" placeholder="{{ __('What should the teacher change?') }}" required minlength="5" aria-label="{{ __('Review note') }}">
+                                        <button class="btn btn-sm btn-outline-danger text-nowrap">{{ __('Request changes') }}</button>
+                                    </form>
+                                    @if ($course->submitted_at)
+                                        <span class="text-secondary small">{{ __('Sent :time', ['time' => $course->submitted_at->diffForHumans()]) }}</span>
+                                    @endif
+                                </div>
+                            @else
                             <form action="{{ route('admin.courses.status', $course) }}" method="POST" class="d-flex gap-2">
                                 @csrf
                                 @method('PUT')
@@ -39,6 +57,7 @@
                                 </select>
                                 <button class="btn btn-sm btn-outline-primary">{{ __('Save') }}</button>
                             </form>
+                            @endif
                         </td>
                     </tr>
                 @empty

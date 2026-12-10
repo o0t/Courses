@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
@@ -55,5 +58,23 @@ class LoginController extends Controller
         $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
         return [$field => $login, 'password' => (string) $request->input('password')];
+    }
+
+    /**
+     * Refuse to sign in a suspended account.
+     */
+    protected function authenticated(Request $request, User $user): ?RedirectResponse
+    {
+        if ($user->isSuspended()) {
+            $this->guard()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                $this->username() => [__('This account is suspended. Contact support for help.')],
+            ]);
+        }
+
+        return null;
     }
 }

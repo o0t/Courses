@@ -23,10 +23,7 @@ class ContentFileController extends Controller
         $course = Courses::where('title', $title)->firstOrFail();
         $content = Content::where('courses_id', $course->id)->where('token', $token)->firstOrFail();
 
-        $canView = $course->user_id === Auth::id()
-            || Subscribers::where('user_id', Auth::id())->where('courses_id', $course->id)->exists();
-
-        abort_unless($canView, 403);
+        abort_unless($course->canBeLearnedBy(Auth::user()), 403);
         abort_unless($content->hasFile(), 404);
 
         return $this->storage->lessonResponse($content->file_name);

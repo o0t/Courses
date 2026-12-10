@@ -36,9 +36,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('users', [UserController::class, 'index'])->name('users.index');
     Route::put('users/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
+    Route::put('users/{user}/suspension', [UserController::class, 'toggleSuspension'])->name('users.suspension');
 
     Route::get('courses', [CourseController::class, 'index'])->name('courses.index');
     Route::put('courses/{course}/status', [CourseController::class, 'updateStatus'])->name('courses.status');
+    Route::put('courses/{course}/approve', [CourseController::class, 'approve'])->name('courses.approve');
+    Route::put('courses/{course}/reject', [CourseController::class, 'reject'])->name('courses.reject');
 
     Route::get('categories', [TagController::class, 'index'])->name('tags.index');
     Route::post('categories', [TagController::class, 'store'])->name('tags.store');

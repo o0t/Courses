@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Courses;
 use App\Http\Controllers\Controller;
 use App\Models\Content;
 use App\Models\Courses;
-use App\Models\Subscribers;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -16,14 +15,12 @@ class ViewCoursesController extends Controller
     public function index(string $title): View
     {
         $course = Courses::with(['User', 'tags', 'AboutCourse'])->where('url', $title)->firstOrFail();
+        abort_unless($course->isVisibleTo(Auth::user()), 404);
         $course->increment('views');
 
         $categories = Tag::get();
 
-        $btn_subscriber = Auth::check() && (
-            $course->user_id === Auth::id()
-            || Subscribers::where('user_id', Auth::id())->where('courses_id', $course->id)->exists()
-        );
+        $btn_subscriber = $course->canBeLearnedBy(Auth::user());
 
         $extension = $course->introductory_video ? strtolower(pathinfo($course->introductory_video, PATHINFO_EXTENSION)) : null;
 

@@ -26,7 +26,7 @@ class DemoSiteTest extends TestCase
         $course = Courses::firstWhere('title', 'Laravel From Zero');
         $project = Projects::first();
 
-        $this->assertSame(16, Courses::count());
+        $this->assertSame(16, Courses::published()->count());
         $this->assertTrue(User::firstWhere('email', 'student@student.com')->hasRole('student'));
 
         $popular = Courses::orderByDesc('subscribers')->first();

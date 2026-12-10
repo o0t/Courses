@@ -160,6 +160,7 @@ class PagesController extends Controller
         $validated = $request->validate(['search' => ['required', 'string', 'min:2', 'max:200']]);
 
         $courses = Courses::with('tags')
+            ->published()
             ->where('title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $validated['search']).'%')
             ->limit(10)
             ->get()

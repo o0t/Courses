@@ -17,6 +17,7 @@ class DashboardController extends Controller
         $stats = [
             'Users' => User::count(),
             'Courses' => Courses::count(),
+            'Courses in review' => Courses::where('status', Courses::STATUS_IN_REVIEW)->count(),
             'Lessons' => Content::lessons()->count(),
             'Subscriptions' => Subscribers::count(),
             'Open reports' => Report::where('status', 'open')->count(),

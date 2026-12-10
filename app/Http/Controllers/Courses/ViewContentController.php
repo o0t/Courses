@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Courses;
 use App\Http\Controllers\Controller;
 use App\Models\Content;
 use App\Models\Courses;
-use App\Models\Subscribers;
 use App\Models\user_activities;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Tags\Tag;
@@ -22,10 +21,7 @@ class ViewContentController extends Controller
 
         $course = Courses::where('title', $title)->firstOrFail();
 
-        $isOwner = $course->user_id === Auth::id();
-        $isSubscribed = Subscribers::where('user_id', Auth::id())->where('courses_id', $course->id)->exists();
-
-        if (! $isOwner && ! $isSubscribed) {
+        if (! $course->canBeLearnedBy(Auth::user())) {
             return redirect()->route('course.view', ['title' => $course->url]);
         }
 
@@ -84,6 +80,7 @@ class ViewContentController extends Controller
     private function findCourseContent(string $title, string $token): array
     {
         $course = Courses::where('title', $title)->firstOrFail();
+        abort_unless($course->canBeLearnedBy(Auth::user()), 403);
         $content = Content::lessons()->where('courses_id', $course->id)->where('token', $token)->firstOrFail();
 
         return [$course, $content];

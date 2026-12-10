@@ -8,10 +8,34 @@
                 </div>
                 <h2 class="page-title text-white">{{ $Course->title }}</h2>
             </div>
-            <div class="col-auto">
+            <div class="col-auto d-flex flex-wrap align-items-center gap-2">
+                @php
+                    $statusLabels = [
+                        'private' => ['Draft', 'bg-secondary'],
+                        'customized' => ['Draft', 'bg-secondary'],
+                        'waiting' => ['In review', 'bg-yellow text-dark'],
+                        'general' => ['Published', 'bg-green'],
+                        'closed' => ['Closed', 'bg-red'],
+                    ];
+                    [$statusLabel, $statusClass] = $statusLabels[$Course->status] ?? [$Course->status, 'bg-secondary'];
+                @endphp
+                <span class="badge {{ $statusClass }} fs-5">{{ __($statusLabel) }}</span>
+                @if (in_array($Course->status, ['private', 'customized'], true))
+                    <form action="{{ route('teacher.course.submit', $Course->url) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-primary"><i class="bx bx-send me-1"></i>{{ __('Send for review') }}</button>
+                    </form>
+                @endif
                 <a href="{{ route('course.view', $Course->url) }}" class="btn btn-ghost-light" target="_blank"><i class="bx bx-show me-1"></i>{{ __('View as student') }}</a>
             </div>
         </div>
+        @if ($Course->review_note && in_array($Course->status, ['private', 'customized'], true))
+            <div class="alert alert-warning mt-3 mb-0" role="alert">
+                <strong>{{ __('Changes requested by the reviewer') }}:</strong> {{ $Course->review_note }}
+            </div>
+        @elseif ($Course->status === 'waiting')
+            <div class="alert alert-info mt-3 mb-0" role="alert">{{ __('The admins are reviewing this course. It will be public once approved.') }}</div>
+        @endif
         <ul class="nav nav-pills mt-3 gap-1">
             @foreach ([
                 ['teacher.course.info', 'Overview', 'bx-bar-chart-alt-2'],

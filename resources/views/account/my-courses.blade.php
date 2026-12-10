@@ -10,6 +10,23 @@
                     @include('account._nav')
                     <div class="col-12 col-md-9">
                         <div class="card-body">
+                            @if ($assisting->isNotEmpty())
+                                <h3 class="mb-2">{{ __('Courses I assist') }}</h3>
+                                <div class="list-group mb-4">
+                                    @foreach ($assisting as $course)
+                                        <div class="list-group-item d-flex align-items-center gap-3">
+                                            <img src="{{ asset($course->photo) }}" alt="" class="rounded bg-body-tertiary p-1" style="width: 48px; height: 48px; object-fit: contain;">
+                                            <div class="flex-fill">
+                                                <div class="fw-medium">{{ $course->title }}</div>
+                                                <div class="text-secondary small">{{ __('Teacher') }}: {{ $course->User?->first_name }} {{ $course->User?->last_name }}</div>
+                                            </div>
+                                            <span class="badge bg-purple-lt">{{ __('Assistant') }}</span>
+                                            <a href="{{ route('course.content', $course->title) }}" class="btn btn-outline-primary">{{ __('Open lessons') }}</a>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <h3 class="mb-2">{{ __('Courses I study') }}</h3>
+                            @endif
                             @forelse ($courses as $item)
                                 @php($course = $item['course'])
                                 <div class="d-flex align-items-center gap-3 py-3 @if (! $loop->last) border-bottom @endif">

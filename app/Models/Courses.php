@@ -2,29 +2,50 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Spatie\Tags\HasTags;
 
 class Courses extends Model
 {
     use HasFactory , HasTags;
+
+    /** Not visible to the public; the teacher is still writing it. */
+    public const STATUS_DRAFT = 'private';
+
+    /** Sent to the admins for review. */
+    public const STATUS_IN_REVIEW = 'waiting';
+
+    /** Approved and visible to everyone. */
+    public const STATUS_PUBLISHED = 'general';
+
+    /** Closed by an admin. */
+    public const STATUS_CLOSED = 'closed';
+
     protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'submitted_at' => 'datetime',
+        ];
+    }
 
     public function User()
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
 
-
-
     public function content()
     {
         return $this->belongsToMany(Content::class, 'courses_contents');
     }
 
-    public function AboutCourse(){
-        return $this->hasOne(AboutCourse::class , 'course_id','id');
+    public function AboutCourse()
+    {
+        return $this->hasOne(AboutCourse::class, 'course_id', 'id');
     }
 
     public function Subscribers()
@@ -35,5 +56,62 @@ class Courses extends Model
     public function Categories()
     {
         return $this->belongsToMany(Categories::class, 'courses_categories', 'course_id', 'category_id');
+    }
+
+    /**
+     * Teaching assistants who help the teacher answer questions and review projects.
+     */
+    public function assistants(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'course_assistants', 'course_id', 'user_id')->withTimestamps();
+    }
+
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('status', self::STATUS_PUBLISHED);
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === self::STATUS_PUBLISHED;
+    }
+
+    public function isOwnedBy(?User $user): bool
+    {
+        return $user !== null && $this->user_id === $user->id;
+    }
+
+    public function hasAssistant(?User $user): bool
+    {
+        return $user !== null && $this->assistants()->whereKey($user->id)->exists();
+    }
+
+    public function hasSubscriber(?User $user): bool
+    {
+        return $user !== null && Subscribers::where('user_id', $user->id)->where('courses_id', $this->id)->exists();
+    }
+
+    /**
+     * Course staff: the teacher, its assistants and the admins.
+     */
+    public function isStaff(?User $user): bool
+    {
+        return $user !== null && ($this->isOwnedBy($user) || $user->hasRole('admin') || $this->hasAssistant($user));
+    }
+
+    /**
+     * Who may open the lessons: the staff and the subscribers of a published course.
+     */
+    public function canBeLearnedBy(?User $user): bool
+    {
+        return $this->isStaff($user) || ($this->isPublished() && $this->hasSubscriber($user));
+    }
+
+    /**
+     * Who may see the course page: everyone once published, otherwise only the staff and existing subscribers.
+     */
+    public function isVisibleTo(?User $user): bool
+    {
+        return $this->isPublished() || $this->isStaff($user) || $this->hasSubscriber($user);
     }
 }

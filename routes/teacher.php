@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Teacher\Content\ContentController;
 use App\Http\Controllers\Teacher\Content\ContentManagementController;
+use App\Http\Controllers\Teacher\Course\AssistantController;
 use App\Http\Controllers\Teacher\Course\CourseInfoController;
 use App\Http\Controllers\Teacher\Course\ManagementController;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,9 @@ Route::middleware(['auth', 'role_or_permission:teacher|admin'])->prefix('teacher
 
     Route::prefix('course')->group(function (): void {
         Route::post('/create', [ManagementController::class, 'CreateCourse'])->name('teacher.course.create');
+        Route::post('/{url}/submit', [ManagementController::class, 'submitForReview'])->name('teacher.course.submit');
+        Route::post('/{url}/assistants', [AssistantController::class, 'store'])->name('teacher.course.assistants.store');
+        Route::delete('/{url}/assistants/{user}', [AssistantController::class, 'destroy'])->name('teacher.course.assistants.destroy');
 
         Route::get('/{url}/settings', [ManagementController::class, 'CourseSettings'])->name('teacher.course.settings');
         Route::post('/{url}/settings', [ManagementController::class, 'CourseSettingsUpdate'])->name('teacher.course.settings.update');

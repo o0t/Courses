@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Courses;
 use App\Models\Subscribers;
 use App\Models\user_activities;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
 
 class SubscribeController extends Controller
 {
@@ -15,36 +18,39 @@ class SubscribeController extends Controller
         $this->middleware('auth');
     }
 
-    public function subscribe($title)
+    /**
+     * Subscribe the signed-in user to a free course and make them a student.
+     */
+    public function subscribe(string $title): RedirectResponse
     {
+        $course = Courses::where('title', $title)->firstOrFail();
+        $user = Auth::user();
 
-        $course = Courses::where('title', $title)->first();
+        if ($course->user_id === $user->id) {
+            return redirect()->route('course.content', $title);
+        }
 
-        if (! $course) {
+        if ($course->subscribers_status === 'paid') {
+            toast(__('This course is not open for subscription yet.'), 'error');
+
             return back();
         }
 
-        $check = Subscribers::where('user_id', Auth::user()->id)->where('courses_id', $course->id)->exists();
+        DB::transaction(function () use ($course, $user): void {
+            $subscriber = Subscribers::firstOrCreate(['user_id' => $user->id, 'courses_id' => $course->id]);
 
-        if ($check) {
-            return back();
-        }
+            if ($subscriber->wasRecentlyCreated) {
+                $course->increment('subscribers');
+                user_activities::create(['user_id' => $user->id, 'courses_id' => $course->id]);
+            }
 
-        $Subscriber = Subscribers::create([
-            'user_id' => Auth::user()->id,
-            'courses_id' => $course->id,
-        ]);
+            if (! $user->hasRole('student') && Role::where('name', 'student')->exists()) {
+                $user->assignRole('student');
+            }
+        });
 
-        $user_activities = user_activities::create([
-            'user_id' => Auth::user()->id,
-            'courses_id' => $course->id,
-        ]);
-
-        if ($Subscriber && $user_activities) {
-            toast(__('Subscribed successfully'), 'success');
-        }
+        toast(__('Subscribed successfully'), 'success');
 
         return redirect()->route('course.content', $title);
-
     }
 }

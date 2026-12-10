@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role_or_permission:teacher'])->prefix('teacher')->group(function (): void {
+Route::middleware(['auth', 'role_or_permission:teacher|admin'])->prefix('teacher')->group(function (): void {
     Route::get('courses/home', [ManagementController::class, 'index'])->name('teacher.courses.home');
 
     Route::prefix('course')->group(function (): void {

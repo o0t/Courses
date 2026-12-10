@@ -5,15 +5,11 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes
+| Report Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
 */
 
-Route::group(['prefix' => 'report', 'middleware' => ['auth']], function () {
+Route::middleware('auth')->prefix('report')->group(function (): void {
     Route::get('/', [UserController::class, 'index'])->name('report');
+    Route::post('/', [UserController::class, 'store'])->middleware('throttle:5,1')->name('report.store');
 });

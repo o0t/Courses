@@ -2,57 +2,72 @@
 @section('title', __('Report'))
 @section('content')
 
-    {{-- Content  --}}
-    <pre>
+<div class="page-wrapper">
+    <div class="page-header d-print-none">
+        <div class="container-xl">
+            <h2 class="page-title text-light">{{ __('Report a problem') }}</h2>
+        </div>
+    </div>
 
-
-
-    </pre>
-    <div class="container-xl">
-        <div class="row row-cards">
-          <div class="col-lg-12">
-            <div class="card card-lg">
-              <div class="card-body">
-                    <div class="row g-5">
-                        <div class="col-xl-3"></div>
-
-                            <div class="col-xl-6">
-                                <div class="col-sm-12">
-                                    <label class="form-label">{{ __('Title') }}</label>
-                                    <input type="text" class="form-control" name="example-text-input" placeholder="..">
-                                </div>
-
-                                <br>
-                                <div class="col-sm-12">
-                                    <label class="form-label">{{ __('Email') }}</label>
-                                    <input type="text" class="form-control" name="example-text-input" placeholder="..">
-                                </div>
-
-                                <br>
-
-                                <div class="col-sm-12">
-                                  <label class="form-label">About Me</label>
-                                  <textarea rows="5" class="form-control" placeholder="Here can be your description" value="Mike"></textarea>
-                                </div>
-
-                                <br>
-                                    <div class="mb-3">
-                                        <div class="form-label">Custom File Input</div>
-                                        <input type="file" class="form-control">
-                                    </div>
-                                <br>
-                                <a href="#" class="btn btn-primary w-100">
-                                    Primary
-                                </a>
-
+    <div class="page-body">
+        <div class="container-xl">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <form action="{{ route('report.store') }}" method="POST" enctype="multipart/form-data" class="card">
+                        @csrf
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label required">{{ __('Title') }}</label>
+                                <input type="text" name="title" value="{{ old('title') }}" maxlength="150" required
+                                       class="form-control @error('title') is-invalid @enderror">
+                                @error('title')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
-                        <div class="col-xl-3"></div>
-                    </div>
-              </div>
+                            <div class="mb-3">
+                                <label class="form-label required">{{ __('Description') }}</label>
+                                <textarea name="description" rows="6" maxlength="5000" required
+                                          class="form-control @error('description') is-invalid @enderror">{{ old('description') }}</textarea>
+                                @error('description')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">{{ __('Screenshot') }} <span class="text-secondary">({{ __('optional') }})</span></label>
+                                <input type="file" name="attachment" accept=".png,.jpg,.jpeg,.webp"
+                                       class="form-control @error('attachment') is-invalid @enderror">
+                                @error('attachment')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="card-footer text-end">
+                            <button type="submit" class="btn btn-primary">{{ __('Send report') }}</button>
+                        </div>
+                    </form>
+
+                    @if ($reports->isNotEmpty())
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h3 class="card-title">{{ __('Your reports') }}</h3>
+                            </div>
+                            <div class="list-group list-group-flush">
+                                @foreach ($reports as $report)
+                                    <div class="list-group-item d-flex justify-content-between">
+                                        <span>{{ $report->title }}</span>
+                                        <span class="badge {{ $report->status === 'resolved' ? 'bg-green-lt' : 'bg-yellow-lt' }}">
+                                            {{ __($report->status === 'resolved' ? 'Resolved' : 'Open') }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                </div>
             </div>
-          </div>
         </div>
-      </div>
-    {{-- Content / End --}}
+    </div>
+</div>
 @endsection

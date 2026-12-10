@@ -263,7 +263,7 @@
                         </div>
 
 
-                    @elseif (Auth::user()->hasRole('teacher'))
+                    @elseif (Auth::user()->hasAnyRole(['teacher', 'admin']))
 
 
                         <div class="navbar-nav flex-row order-md-last">
@@ -294,6 +294,9 @@
                                     <a href="{{ route('account.settings') }}" class="dropdown-item">{{ __('Profile settings') }}</a>
                                     <a href="#" class="dropdown-item">{{ __('Notifications') }}</a>
                                     <a href="{{ route('teacher.courses.home') }}" class="dropdown-item">{{ __('Dashboard') }}</a>
+                                    @role('admin')
+                                        <a href="{{ route('admin.dashboard') }}" class="dropdown-item">{{ __('Admin panel') }}</a>
+                                    @endrole
                                     <div class="dropdown-divider"></div>
 
                                     @if (app()->getLocale() == 'ar')

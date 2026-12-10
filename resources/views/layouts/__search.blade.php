@@ -18,6 +18,11 @@
                                     $('#search').on('input', function() {
                                         var query = $(this).val();
 
+                                        if (query.length < 2) {
+                                            $('#results').hide();
+                                            return;
+                                        }
+
                                         $.ajax({
                                             url: '{{ route("course.search") }}',
                                             type: 'POST',
@@ -26,34 +31,19 @@
                                                 search: query
                                             },
                                             success: function(data) {
-                                                $('#results').empty().show();
-                                                if (data.length > 0) {
-                                                    $.each(data, function(index, item) {
+                                                const results = $('#results').empty().show();
 
-                                                        // Generate the course URL using Laravel's route helper
-                                                        var courseUrl = '{{ route("course.view", ":name") }}'.replace(':name', encodeURIComponent(item.name));
-                                                        var resultItem = '<a href="' + courseUrl + '" style="text-decoration: none; color: inherit;">' + '<div class="result-item" style="padding: 10px;">';
-
-                                                        // Create a clickable link for the course name and categories combined
-                                                        resultItem +=  item.name;
-
-                                                        // Check if categories exist
-                                                        if (item.categories && item.categories.length > 0) {
-                                                            var categories = item.categories.map(category => category.name).join(', ');
-                                                            resultItem += ' (Categories: ' + categories + ')'; // Append categories to the link
-                                                        } else {
-                                                            resultItem += ' (Categories: None)'; // Indicate no categories
-                                                        }
-
-                                                        resultItem += '</div>'; // Close the result item div
-                                                        resultItem += '</a>'; // Close the anchor tag
-
-                                                        // Append the constructed result item to the results
-                                                        $('#results').append(resultItem);
-                                                    });
-                                                } else {
-                                                    $('#results').append('<div class="result-item" style="padding: 10px;">No results found</div>');
+                                                if (data.length === 0) {
+                                                    results.append($('<div class="result-item" style="padding: 10px;">').text(@json(__('No results found'))));
+                                                    return;
                                                 }
+
+                                                $.each(data, function(index, course) {
+                                                    const label = course.tags.length ? course.title + ' (' + course.tags.join(', ') + ')' : course.title;
+                                                    const item = $('<div class="result-item" style="padding: 10px;">').text(label);
+
+                                                    results.append($('<a style="text-decoration: none; color: inherit;">').attr('href', course.url).append(item));
+                                                });
                                             },
                                             error: function() {
                                                 $('#results').empty().show().append('<div class="result-item" style="padding: 10px;">Error retrieving data</div>');

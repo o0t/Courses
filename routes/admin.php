@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\TagController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 use jeremykenedy\LaravelLogger\App\Http\Controllers\LaravelLoggerController;
 use jeremykenedy\LaravelLogger\App\Http\Middleware\ValidateActivityFilters;
@@ -24,4 +29,23 @@ Route::middleware(['auth', 'activity', 'role:admin'])->prefix('activity')->group
     Route::post('/restore-log', [LaravelLoggerController::class, 'restoreClearedActivityLog'])->name('restore-activity');
     Route::post('/live-search', [LaravelLoggerController::class, 'liveSearch'])->name('liveSearch');
     Route::get('/export', [LaravelLoggerController::class, 'exportActivityLog'])->middleware(ValidateActivityFilters::class)->name('export-activity');
+});
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::put('users/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
+
+    Route::get('courses', [CourseController::class, 'index'])->name('courses.index');
+    Route::put('courses/{course}/status', [CourseController::class, 'updateStatus'])->name('courses.status');
+
+    Route::get('categories', [TagController::class, 'index'])->name('tags.index');
+    Route::post('categories', [TagController::class, 'store'])->name('tags.store');
+    Route::put('categories/{tag}', [TagController::class, 'update'])->name('tags.update');
+    Route::delete('categories/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
+
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::put('reports/{report}/toggle', [ReportController::class, 'toggle'])->name('reports.toggle');
+    Route::get('reports/{report}/attachment', [ReportController::class, 'attachment'])->name('reports.attachment');
 });

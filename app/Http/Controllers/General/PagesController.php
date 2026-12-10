@@ -13,7 +13,6 @@ use finfo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
 use Spatie\Tags\Tag;
 
 class PagesController extends Controller
@@ -160,22 +159,20 @@ class PagesController extends Controller
         ]);
     }
 
-    public function FormSearchCourses(Request $request)
+    public function FormSearchCourses(Request $request): JsonResponse
     {
+        $validated = $request->validate(['search' => ['required', 'string', 'min:2', 'max:200']]);
 
-        $validator = Validator::make($request->all(), [
-            'search' => 'required|string|max:200|min:2',
-        ]);
+        $courses = Courses::with('tags')
+            ->where('title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $validated['search']).'%')
+            ->limit(10)
+            ->get()
+            ->map(fn (Courses $course): array => [
+                'title' => $course->title,
+                'url' => route('course.view', $course->url),
+                'tags' => $course->tags->map(fn ($tag) => $tag->name)->values(),
+            ]);
 
-        if ($validator->fails()) {
-            toast(__('Data entry error'), 'error');
-
-            return back()->withErrors($validator)->withInput();
-        }
-        $categories = Tag::get();
-
-        $course = Courses::where('title', 'like', '%'.$request->search.'%')->with('tags')->get();
-
-        return response()->json($course);
+        return response()->json($courses);
     }
 }

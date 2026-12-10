@@ -28,7 +28,7 @@ Route::prefix('category')->group(function (): void {
 
 Route::prefix('course')->group(function (): void {
     Route::get('{title}', [ViewCoursesController::class, 'index'])->name('course.view');
-    Route::get('{title}/subscribe', [SubscribeController::class, 'subscribe'])->name('course.subscribe');
+    Route::post('{title}/subscribe', [SubscribeController::class, 'subscribe'])->name('course.subscribe');
     Route::post('search', [PagesController::class, 'FormSearchCourses'])->name('course.search');
     Route::get('{url}/introductory-video', [ContentFileController::class, 'introVideo'])->name('course.introductory_video');
 });

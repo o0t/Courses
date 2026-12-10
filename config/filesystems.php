@@ -9,22 +9,22 @@ return [
     |
     | Here you may specify the default filesystem disk that should be used
     | by the framework. The "local" disk, as well as a variety of cloud
-    | based disks are available to your application. Just store away!
+    | based disks are available to your application for file storage.
     |
     */
 
-    'default' => env('FILESYSTEM_DRIVER', 'local'),
+    'default' => env('FILESYSTEM_DISK', 'local'),
 
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |
-    | Here you may configure as many filesystem "disks" as you wish, and you
-    | may even configure multiple disks of the same driver. Defaults have
-    | been setup for each driver as an example of the required options.
+    | Below you may configure as many filesystem disks as necessary, and you
+    | may even configure multiple disks for the same driver. Examples for
+    | most supported storage drivers are configured here for reference.
     |
-    | Supported Drivers: "local", "ftp", "sftp", "s3"
+    | Supported drivers: "local", "ftp", "sftp", "s3"
     |
     */
 
@@ -32,62 +32,32 @@ return [
 
         'local' => [
             'driver' => 'local',
-            'root' => storage_path('app'),
+            'root' => storage_path('app/private'),
+            'serve' => true,
+            'throw' => false,
+            'report' => false,
         ],
 
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
         ],
 
-        'videos' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public/videos'),
-            'url' => env('APP_URL').'/storage/videos',
-            'visibility' => 'public',
-        ],
-
-
-        'texts' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public/texts'),
-            'url' => env('APP_URL').'/storage/texts',
-            'visibility' => 'public',
-        ],
-
-
-
-        'introductory_video' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public/introductory_video'),
-            'url' => env('APP_URL').'/storage/introductory_video',
-            'visibility' => 'public',
-        ],
-
-
-        // 's3' => [
-        //     'driver' => 's3',
-        //     'key' => env('AWS_ACCESS_KEY_ID'),
-        //     'secret' => env('AWS_SECRET_ACCESS_KEY'),
-        //     'region' => env('AWS_DEFAULT_REGION'),
-        //     'bucket' => env('AWS_BUCKET'),
-        //     'url' => env('AWS_URL'),
-        //     'endpoint' => env('AWS_ENDPOINT'),
-        //     'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-        // ],
-
-
-        'minio' => [
+        's3' => [
             'driver' => 's3',
-            'key' => 'm8wvYGGvFzHCnwvqwXQd',
-            'secret' => 'fkcasTJvcRRiZYESGC2HCQjCRZ2VViMAq7vx4zyw',
-            'region' => 'us-east-1',
-            'bucket' => 'raqeeb',
-            'endpoint' => 'http://143.42.49.97:9000',
-            'use_path_style_endpoint' => true,
-            'version' => 'latest',
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION'),
+            'bucket' => env('AWS_BUCKET'),
+            'url' => env('AWS_URL'),
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'throw' => false,
+            'report' => false,
         ],
 
     ],

@@ -91,6 +91,17 @@
                             <script src="{{ asset('js/lesson-autocomplete.js') }}?v=1" defer></script>
                         @endif
 
+                        @if ($content->type === 'video' && $position !== false && $position < $lessons->count() - 1)
+                            <div id="next-lesson" hidden
+                                 data-next-url="{{ route('course.content.next', ['title' => $course->title, 'token' => $content->token]) }}"
+                                 data-next-title="{{ $lessons[$position + 1]->title }}"
+                                 data-label-next="{{ __('Next lesson') }}"
+                                 data-label-in="{{ __('Starts in :seconds seconds', ['seconds' => '__S__']) }}"
+                                 data-label-go="{{ __('Go now') }}"
+                                 data-label-cancel="{{ __('Stay here') }}"></div>
+                            <script src="{{ asset('js/lesson-next-countdown.js') }}?v=1" defer></script>
+                        @endif
+
                         @include('course._user-comments')
                     @else
                         <div class="card">

@@ -319,6 +319,7 @@ class ArabicDemoSeeder extends Seeder
         'Why Vue?' => 'لماذا Vue؟', 'Your first component' => 'مكوّنك الأول',
         // Interactive lessons
         'Final quiz' => 'الاختبار النهائي',
+        'Exercise: count the words' => 'تمرين: عدّ الكلمات',
         'Exercise: sum of two numbers' => 'تمرين: مجموع رقمين',
         'Exercise: filter even numbers' => 'تمرين: تصفية الأرقام الزوجية',
         'Exercise: update state immutably' => 'تمرين: تحديث الحالة دون تعديل الأصل',
@@ -326,6 +327,26 @@ class ArabicDemoSeeder extends Seeder
 
     /** @var array<string, string> */
     private const QUIZ = [
+        'What is the best way to learn a new concept?' => 'ما أفضل طريقة لتعلّم مفهوم جديد؟',
+        'Read it once' => 'قراءته مرة واحدة',
+        'Watch the video twice' => 'مشاهدة الفيديو مرتين',
+        'Try the example yourself and change it' => 'تجربة المثال بنفسك وتعديله',
+        'Skip to the final project' => 'القفز إلى المشروع النهائي',
+        'What should you do first when your code fails?' => 'ما أول شيء تفعله عندما يفشل الكود؟',
+        'Start again from zero' => 'البدء من الصفر',
+        'Read the error message' => 'قراءة رسالة الخطأ',
+        'Copy a full answer' => 'نسخ إجابة كاملة',
+        'Ignore it' => 'تجاهله',
+        'Why do developers write small tests?' => 'لماذا يكتب المطورون اختبارات صغيرة؟',
+        'To make the code longer' => 'لجعل الكود أطول',
+        'To check results automatically' => 'للتحقق من النتائج تلقائيًا',
+        'Because the editor needs them' => 'لأن المحرر يحتاجها',
+        'To slow the app down' => 'لإبطاء التطبيق',
+        'Exercise: count the words' => 'تمرين: عدّ الكلمات',
+        "Write a function countWords(text) that returns how many words are in the text.\nWords are separated by spaces. An empty text has 0 words." => "اكتب دالة countWords(text) تُرجع عدد الكلمات في النص.\nالكلمات تفصلها مسافات، والنص الفارغ فيه 0 كلمات.",
+        'Counts three words' => 'تعدّ ثلاث كلمات',
+        'Empty text has no words' => 'النص الفارغ بلا كلمات',
+        'Ignores extra spaces' => 'تتجاهل المسافات الزائدة',
         'Which tag creates a link?' => 'أي وسم يُنشئ رابطًا؟',
         'Which element is best for the main navigation?' => 'ما أفضل عنصر لقائمة التنقل الرئيسية؟',
         'Which attribute gives an image alternative text?' => 'أي خاصية تعطي الصورة نصًا بديلًا؟',
@@ -371,7 +392,9 @@ class ArabicDemoSeeder extends Seeder
         $courseTitles = Courses::all()->mapWithKeys(fn (Courses $course) => [$course->id => self::COURSES[$course->original('title')]['title'] ?? null]);
         $sections = collect(self::COURSES)->flatMap(fn (array $course) => $course['sections'])->all();
 
-        Content::all()->each(function (Content $lesson) use ($courseTitles, $sections): void {
+        $languages = Courses::pluck('language', 'id');
+
+        Content::all()->each(function (Content $lesson) use ($courseTitles, $sections, $languages): void {
             $english = $lesson->original('title');
             $title = $lesson->is_section === 'yes' ? ($sections[$english] ?? null) : (self::LESSONS[$english] ?? null);
 
@@ -384,7 +407,7 @@ class ArabicDemoSeeder extends Seeder
             if ($lesson->is_section !== 'yes') {
                 $values['description'] = '<p>في هذا الدرس: '.e($title).'. دوّن ملاحظاتك أثناء التعلّم وجرّب التمرين في النهاية.</p>';
                 $values['content'] = match ($lesson->type) {
-                    'txt' => $this->lessonText($title, $courseTitles[$lesson->courses_id] ?? ''),
+                    'txt' => $this->lessonText($title, $courseTitles[$lesson->courses_id] ?? '', $languages[$lesson->courses_id] ?? null),
                     'quiz', 'exercise' => $this->translateJson((string) $lesson->original('content')),
                     default => null,
                 };
@@ -394,15 +417,15 @@ class ArabicDemoSeeder extends Seeder
         });
     }
 
-    private function lessonText(string $lessonTitle, string $courseTitle): string
+    private function lessonText(string $lessonTitle, string $courseTitle, ?string $language = null): string
     {
         return '<h3>'.e($lessonTitle).'</h3>'
             .'<p>هذا الدرس جزء من دورة <strong>'.e($courseTitle).'</strong>. اقرأه مرة كاملة من البداية للنهاية، ثم ارجع وجرّب كل مثال بنفسك.</p>'
             .'<h4>الأفكار الرئيسية</h4>'
             .'<ul><li>ما هو المفهوم وما المشكلة التي يحلها</li><li>متى تستخدمه، ومتى يكون الحل الأبسط أفضل</li><li>الأخطاء الأكثر شيوعًا عند المبتدئين</li></ul>'
             .'<h4>مثال</h4>'
-            .'<pre><code>// جرّب هذا المثال، ثم غيّر شيئًا واحدًا في كل مرة
-// وتوقّع النتيجة قبل أن تشغّله.</code></pre>'
+            .'<p>اقرأ المثال وشغّله، ثم غيّر شيئًا واحدًا في كل مرة وتوقّع النتيجة قبل أن تشغّله من جديد.</p>'
+            .SampleCode::block($language)
             .'<blockquote>نصيحة: اكتب ملخصًا قصيرًا في ملاحظاتك. شرح الفكرة بأسلوبك هو أسرع طريقة لتذكّرها.</blockquote>'
             .'<h4>تمرين</h4>'
             .'<p>طبّق ما تعلمته على مثال صغير من عندك وشاركه في التعليقات بالأسفل.</p>';

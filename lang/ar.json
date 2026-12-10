@@ -945,5 +945,9 @@
     "User": "المستخدم",
     "Device": "الجهاز",
     "Time": "الوقت",
-    "No events match these filters.": "لا توجد أحداث تطابق هذه التصفية."
+    "No events match these filters.": "لا توجد أحداث تطابق هذه التصفية.",
+    "Next lesson": "الدرس التالي",
+    "Starts in :seconds seconds": "يبدأ خلال :seconds ثوانٍ",
+    "Go now": "انتقل الآن",
+    "Stay here": "ابقَ هنا"
 }

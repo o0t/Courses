@@ -193,4 +193,24 @@ class LearningProgressTest extends TestCase
 
         $this->actingAs($this->student)->get(route('account.courses'))->assertOk()->assertSee('33%');
     }
+
+    public function test_finished_video_counts_down_to_the_next_lesson(): void
+    {
+        $video = Content::create(['courses_id' => $this->course->id, 'title' => 'Video lesson', 'type' => 'video', 'file_name' => 'demo-lesson-5s.mp4', 'extension' => 'mp4', 'serial' => 0]);
+
+        $this->actingAs($this->student)->get($this->lessonRoute('course.content.get', $video))->assertRedirect();
+
+        $this->get(route('course.content', 'JS'))
+            ->assertOk()
+            ->assertSee('lesson-next-countdown.js')
+            ->assertSee('data-next-title="Intro"', false)
+            ->assertSee(e($this->lessonRoute('course.content.next', $video)), false);
+    }
+
+    public function test_demo_media_files_exist_and_are_short(): void
+    {
+        $this->assertFileExists(public_path('images/Seeder/demo-lesson-5s.mp4'));
+        $this->assertLessThan(1024 * 1024, filesize(public_path('images/Seeder/demo-lesson-5s.mp4')));
+        $this->assertStringStartsWith('%PDF-', file_get_contents(public_path('images/Seeder/demo-lesson-handout.pdf')));
+    }
 }

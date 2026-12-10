@@ -7,15 +7,33 @@ return [
     | Content Disks
     |--------------------------------------------------------------------------
     |
-    | Lesson files and introductory videos. With STORAGE_TYPE_DATA=S3 both go
-    | to the MinIO disk; otherwise lesson files stay on a private local disk
-    | (served only through the app) and intro videos on the public disk.
+    | Where lesson files and introductory videos live, chosen with
+    | STORAGE_TYPE_DATA in .env:
+    |
+    |   SERVER  inside the project (default, used by the demo): lesson files on
+    |           the private "content" disk, served only through the app, and
+    |           intro videos on the public disk.
+    |   S3      an Amazon S3 bucket, or any S3-compatible service, using the
+    |           AWS_* settings (AWS_ENDPOINT for non-Amazon services).
+    |   MINIO   a MinIO server, using the MINIO_* settings.
+    |
+    | Files on S3 or MinIO are sent through short-lived signed links.
     |
     */
 
-    'lesson_disk' => env('STORAGE_TYPE_DATA', 'SERVER') === 'S3' ? 'minio' : 'content',
+    'storage' => $storage = strtoupper((string) env('STORAGE_TYPE_DATA', 'SERVER')),
 
-    'intro_disk' => env('STORAGE_TYPE_DATA', 'SERVER') === 'S3' ? 'minio' : 'public',
+    'lesson_disk' => match ($storage) {
+        'S3' => 's3',
+        'MINIO' => 'minio',
+        default => 'content',
+    },
+
+    'intro_disk' => match ($storage) {
+        'S3' => 's3',
+        'MINIO' => 'minio',
+        default => 'public',
+    },
 
     /*
     |--------------------------------------------------------------------------

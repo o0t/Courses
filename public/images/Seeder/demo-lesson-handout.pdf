@@ -1,0 +1,88 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources 5 0 R /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources 5 0 R /Contents 7 0 R >>
+endobj
+5 0 obj
+<< /Font << /F1 8 0 R /F2 9 0 R /F3 10 0 R >> >>
+endobj
+6 0 obj
+<< /Length 1788 >>
+stream
+0.094 0.141 0.2 rg 0 742 612 100 re f
+0.125 0.42 0.77 rg 50 700 80 4 re f
+BT 1 1 1 rg /F1 26 Tf 50 790 Td (Raqeeb) Tj ET
+BT 0.75 0.8 0.85 rg /F2 12 Tf 50 765 Td (Demo lesson handout) Tj ET
+BT 0.094 0.141 0.2 rg /F1 22 Tf 50 670 Td (Functions in practice) Tj ET
+BT 0.4 0.45 0.5 rg /F2 12 Tf 50 640 Td (This PDF is a sample file lesson. Read it in the browser, or download it and keep it) Tj ET
+BT 0.4 0.45 0.5 rg /F2 12 Tf 50 624 Td (next to you while you solve the exercise.) Tj ET
+BT 0.094 0.141 0.2 rg /F1 15 Tf 50 585 Td (1. What you will learn) Tj ET
+BT 0.094 0.141 0.2 rg /F2 12 Tf 64 562 Td (- How to write a function that takes inputs and returns a value) Tj ET
+BT 0.094 0.141 0.2 rg /F2 12 Tf 64 544 Td (- How to call it with different arguments) Tj ET
+BT 0.094 0.141 0.2 rg /F2 12 Tf 64 526 Td (- How to test it with small, clear checks) Tj ET
+BT 0.094 0.141 0.2 rg /F1 15 Tf 50 488 Td (2. Example) Tj ET
+0.96 0.97 0.98 rg 50 340 512 135 re f
+0.85 0.88 0.92 RG 50 340 512 135 re S
+BT 0.125 0.42 0.77 rg /F3 12 Tf 66 452 Td (function average\(numbers\) {) Tj ET
+BT 0.094 0.141 0.2 rg /F3 12 Tf 66 434 Td (  if \(numbers.length === 0\) return 0;) Tj ET
+BT 0.094 0.141 0.2 rg /F3 12 Tf 66 416 Td (  const total = numbers.reduce\(\(sum, n\) => sum + n, 0\);) Tj ET
+BT 0.094 0.141 0.2 rg /F3 12 Tf 66 398 Td (  return total / numbers.length;) Tj ET
+BT 0.125 0.42 0.77 rg /F3 12 Tf 66 380 Td (}) Tj ET
+BT 0.18 0.7 0.27 rg /F3 12 Tf 66 356 Td (console.log\(average\([4, 8, 6]\)\); // 6) Tj ET
+BT 0.094 0.141 0.2 rg /F1 15 Tf 50 300 Td (3. Try it yourself) Tj ET
+BT 0.094 0.141 0.2 rg /F2 12 Tf 50 278 Td (Change the numbers, then add a check that an empty list returns 0.) Tj ET
+BT 0.4 0.45 0.5 rg /F2 10 Tf 50 50 Td (Raqeeb Courses - sample file for the demo site - page 1 of 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Length 1054 >>
+stream
+0.125 0.42 0.77 rg 50 770 80 4 re f
+BT 0.094 0.141 0.2 rg /F1 22 Tf 50 740 Td (Checklist) Tj ET
+BT 0.4 0.45 0.5 rg /F2 12 Tf 50 710 Td (Tick each item before you move on to the next lesson:) Tj ET
+BT 0.094 0.141 0.2 rg /F2 12 Tf 64 680 Td ([ ]  I can explain what a function returns) Tj ET
+BT 0.094 0.141 0.2 rg /F2 12 Tf 64 660 Td ([ ]  I called the function with three different inputs) Tj ET
+BT 0.094 0.141 0.2 rg /F2 12 Tf 64 640 Td ([ ]  I handled the empty case) Tj ET
+BT 0.094 0.141 0.2 rg /F2 12 Tf 64 620 Td ([ ]  I wrote one question in the lesson comments) Tj ET
+BT 0.094 0.141 0.2 rg /F1 15 Tf 50 575 Td (Common mistakes) Tj ET
+BT 0.094 0.141 0.2 rg /F2 12 Tf 64 552 Td (- Forgetting the return keyword, so the result is undefined) Tj ET
+BT 0.094 0.141 0.2 rg /F2 12 Tf 64 534 Td (- Changing the input array instead of making a new one) Tj ET
+BT 0.094 0.141 0.2 rg /F2 12 Tf 64 516 Td (- Dividing by zero when the list is empty) Tj ET
+BT 0.4 0.45 0.5 rg /F2 10 Tf 50 50 Td (Raqeeb Courses - sample file for the demo site - page 2 of 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+10 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000225 00000 n 
+0000000329 00000 n 
+0000000393 00000 n 
+0000002232 00000 n 
+0000003337 00000 n 
+0000003412 00000 n 
+0000003482 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+3551
+%%EOF

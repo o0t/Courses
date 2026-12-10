@@ -48,9 +48,11 @@ class DemoSeeder extends Seeder
         'Advanced Flutter Animations' => 'Dart', 'Vue.js 3 Essentials' => 'JavaScript',
     ];
 
-    private const SEED_VIDEO = 'd195194e-d9fe-44d9-b4f6-7a83c438d41a-1725947301.mp4';
+    /** A 5-second sample video for every video lesson and intro. */
+    private const SEED_VIDEO = 'demo-lesson-5s.mp4';
 
-    private const SEED_PDF = 'd195194e-d9fe-44d9-b4f6-7a83c438d41a-1725947301.pdf';
+    /** A two-page sample handout for every file lesson. */
+    private const SEED_PDF = 'demo-lesson-handout.pdf';
 
     public function run(): void
     {
@@ -164,7 +166,7 @@ class DemoSeeder extends Seeder
                         'file' => 'pdf',
                         default => null,
                     },
-                    'content' => $type === 'txt' ? $this->lessonText($lessonTitle, $data['title']) : null,
+                    'content' => $type === 'txt' ? $this->lessonText($lessonTitle, $data['title'], self::LANGUAGES[$data['title']] ?? null) : null,
                     'description' => '<p>In this lesson: '.e($lessonTitle).'. Take notes as you go and try the exercise at the end.</p>',
                     'views' => fake()->numberBetween(40, 900),
                 ]);
@@ -179,15 +181,15 @@ class DemoSeeder extends Seeder
         return $course;
     }
 
-    private function lessonText(string $lessonTitle, string $courseTitle): string
+    private function lessonText(string $lessonTitle, string $courseTitle, ?string $language = null): string
     {
         return '<h3>'.e($lessonTitle).'</h3>'
             .'<p>This lesson is part of <strong>'.e($courseTitle).'</strong>. Read it once from start to finish, then go back and try every example yourself.</p>'
             .'<h4>Key ideas</h4>'
             .'<ul><li>What the concept is and the problem it solves</li><li>When to use it, and when a simpler option is better</li><li>The mistakes beginners make most often</li></ul>'
             .'<h4>Example</h4>'
-            .'<pre><code>// Try this example, then change one thing at a time
-// and predict the result before you run it.</code></pre>'
+            .'<p>Read the example, run it, then change one thing at a time and predict the result before you run it again.</p>'
+            .SampleCode::block($language)
             .'<blockquote>Tip: write a short summary in your notes. Explaining it in your own words is the fastest way to remember it.</blockquote>'
             .'<h4>Exercise</h4>'
             .'<p>Apply what you learned to a small example of your own and share it in the comments below.</p>';
@@ -607,6 +609,8 @@ class DemoSeeder extends Seeder
             'sections' => ['Getting started' => ['Why Vue?', 'Your first component']],
         ], $teachers[0], 21);
         $draft->update(['status' => Courses::STATUS_DRAFT, 'review_note' => 'Please add a section about Pinia before publishing.']);
+
+        $this->interactiveLessons(collect([$inReview, $draft]));
     }
 
     /**
@@ -693,6 +697,12 @@ class DemoSeeder extends Seeder
     private function interactiveLessons(Collection $courses): void
     {
         $quizzes = [
+            // Every other course gets this short quiz, so no course is without one.
+            'default' => [
+                ['What is the best way to learn a new concept?', ['Read it once', 'Watch the video twice', 'Try the example yourself and change it', 'Skip to the final project'], 2],
+                ['What should you do first when your code fails?', ['Start again from zero', 'Read the error message', 'Copy a full answer', 'Ignore it'], 1],
+                ['Why do developers write small tests?', ['To make the code longer', 'To check results automatically', 'Because the editor needs them', 'To slow the app down'], 1],
+            ],
             'HTML Basics' => [
                 ['Which tag creates a link?', ['<link>', '<a>', '<href>', '<url>'], 1],
                 ['Which element is best for the main navigation?', ['<div>', '<nav>', '<menu>', '<section>'], 1],
@@ -722,6 +732,15 @@ class DemoSeeder extends Seeder
         ];
 
         $exercises = [
+            // Every other course gets this warm-up, so no course is without a code lab.
+            'default' => [
+                [
+                    'title' => 'Exercise: count the words',
+                    'instructions' => "Write a function countWords(text) that returns how many words are in the text.\nWords are separated by spaces. An empty text has 0 words.",
+                    'starter' => "function countWords(text) {\n    // your code here\n}\n\nconsole.log(countWords('learn by doing'));\n",
+                    'tests' => [['name' => 'Counts three words', 'code' => 'countWords("learn by doing") === 3'], ['name' => 'Empty text has no words', 'code' => 'countWords("") === 0'], ['name' => 'Ignores extra spaces', 'code' => 'countWords("  one   two ") === 2']],
+                ],
+            ],
             'JavaScript Essentials' => [
                 [
                     'title' => 'Exercise: sum of two numbers',
@@ -749,7 +768,7 @@ class DemoSeeder extends Seeder
         foreach ($courses as $course) {
             $added = 0;
 
-            foreach ($exercises[$course->title] ?? [] as $exercise) {
+            foreach ($exercises[$course->title] ?? $exercises['default'] as $exercise) {
                 Content::create([
                     'courses_id' => $course->id,
                     'title' => $exercise['title'],
@@ -759,14 +778,14 @@ class DemoSeeder extends Seeder
                 $added++;
             }
 
-            if (isset($quizzes[$course->title])) {
+            if ($quiz = $quizzes[$course->title] ?? $quizzes['default']) {
                 Content::create([
                     'courses_id' => $course->id,
                     'title' => 'Final quiz',
                     'type' => 'quiz',
                     'content' => json_encode(['questions' => array_map(
                         fn (array $question) => ['question' => $question[0], 'options' => $question[1], 'answer' => $question[2]],
-                        $quizzes[$course->title],
+                        $quiz,
                     )], JSON_UNESCAPED_UNICODE),
                 ]);
                 $added++;

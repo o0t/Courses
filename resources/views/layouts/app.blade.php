@@ -73,7 +73,9 @@
                             @hasanyrole('teacher|admin')
                                 <a href="{{ route('teacher.courses.home') }}" class="dropdown-item"><i class="bx bx-chalkboard me-2"></i>{{ __('Course management') }}</a>
                             @endhasanyrole
+                            @role('student')
                             <a href="{{ route('home') }}" class="dropdown-item"><i class="bx bxs-flame me-2"></i>{{ __('My learning') }}</a>
+                            @endrole
                             <a href="{{ route('account.courses') }}" class="dropdown-item"><i class="bx bx-book-reader me-2"></i>{{ __('My courses') }}</a>
                             <a href="{{ route('account.settings') }}" class="dropdown-item"><i class="bx bx-cog me-2"></i>{{ __('Profile settings') }}</a>
                             <a href="{{ route('report') }}" class="dropdown-item"><i class="bx bx-flag me-2"></i>{{ __('Report a problem') }}</a>

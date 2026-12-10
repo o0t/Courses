@@ -76,4 +76,27 @@ class DemoSiteTest extends TestCase
     {
         $this->get(route('category', 'Nope'))->assertNotFound();
     }
+
+    public function test_each_demo_account_lands_on_its_own_dashboard(): void
+    {
+        $landings = [
+            'student@student.com' => route('home'),
+            'test@test.com' => route('teacher.courses.home'),
+            'assistant@raqeeb.test' => route('teacher.reviews'),
+            'admin@admin.com' => route('admin.dashboard'),
+        ];
+
+        foreach ($landings as $email => $landing) {
+            $this->post(route('login'), ['email_username' => $email, 'password' => $email])->assertRedirect($landing);
+            $this->get($landing)->assertOk();
+            $this->post(route('logout'));
+        }
+    }
+
+    public function test_teacher_without_subscriptions_is_sent_from_student_home_to_course_management(): void
+    {
+        $teacher = User::where('email', 'test@test.com')->firstOrFail();
+
+        $this->actingAs($teacher)->get(route('home'))->assertRedirect(route('teacher.courses.home'));
+    }
 }

@@ -35,7 +35,7 @@
                                 <x-avatar :user="$submission->user" />
                                 <div class="flex-fill">
                                     <h3 class="mb-1">{{ $submission->title }}</h3>
-                                    <div class="text-secondary small">{{ $submission->user?->first_name }} {{ $submission->user?->last_name }} · {{ $submission->course?->title }} · {{ $submission->updated_at->diffForHumans() }}</div>
+                                    <div class="text-secondary small">{{ $submission->user?->first_name }} {{ $submission->user?->last_name }} · {{ $submission->course?->title }} · {{ $submission->created_at->diffForHumans() }}</div>
                                     @if ($submission->notes)
                                         <div class="mt-2" style="white-space: pre-line">{{ $submission->notes }}</div>
                                     @endif
@@ -101,7 +101,7 @@
                                         <a href="{{ route('course.content.get', ['title' => $question->content?->course?->title, 'token' => $question->content?->token]) }}#comment-{{ $question->id }}">{{ $question->content?->title }}</a>
                                         · {{ $question->created_at->diffForHumans() }}
                                     </div>
-                                    <div style="white-space: pre-line">{{ $question->comment }}</div>
+                                    <div class="markdown">{!! clean($question->comment) !!}</div>
                                     <form method="POST" action="{{ route('course.comment.reply', $question->token) }}" class="d-flex gap-2 mt-2">
                                         @csrf
                                         <input type="hidden" name="back" value="reviews">

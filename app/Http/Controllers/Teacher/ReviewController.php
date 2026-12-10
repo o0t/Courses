@@ -34,7 +34,7 @@ class ReviewController extends Controller
 
         $questions = $this->unansweredQuestions($courseIds)
             ->with(['User', 'content.course'])
-            ->oldest()
+            ->latest()
             ->paginate(15, ['*'], 'questions_page')
             ->withQueryString();
 

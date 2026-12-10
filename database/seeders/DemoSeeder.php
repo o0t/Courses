@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\AboutCourse;
+use App\Models\Archive;
 use App\Models\Articles;
 use App\Models\Certificate;
 use App\Models\Comments;
@@ -14,6 +15,7 @@ use App\Models\Likes;
 use App\Models\Note;
 use App\Models\Projects;
 use App\Models\ProjectSubmission;
+use App\Models\QuizAttempt;
 use App\Models\Report;
 use App\Models\Subscribers;
 use App\Models\Testimonial;
@@ -76,6 +78,7 @@ class DemoSeeder extends Seeder
         $this->learningPaths($courses);
         $this->testimonials($students, $courses);
         $this->reviewsAndCertificates($students, $courses, $demoStudent);
+        $this->demoAccountStory($students, $courses, $demoStudent);
 
         $admin->touch();
     }
@@ -849,5 +852,98 @@ class DemoSeeder extends Seeder
                 Certificate::issueFor($subscription->User, $course)->update(['issued_at' => now()->subDays(3)]);
             }
         });
+    }
+
+    /**
+     * Ties the demo accounts together so every page shows real, connected data:
+     * Sara studies Omar's courses, Nora assists him, and the admin has work waiting.
+     *
+     * @param  Collection<int, User>  $students
+     * @param  Collection<int, Courses>  $courses
+     */
+    private function demoAccountStory(Collection $students, Collection $courses, User $demoStudent): void
+    {
+        $teacher = User::where('email', 'test@test.com')->firstOrFail();
+        $assistant = User::where('email', 'assistant@raqeeb.test')->firstOrFail();
+        $html = $courses->firstWhere('title', 'HTML Basics');
+        $css = $courses->firstWhere('title', 'CSS Fundamentals');
+        $javascript = $courses->firstWhere('title', 'JavaScript Essentials');
+        $laravel = $courses->firstWhere('title', 'Laravel From Zero');
+        $lessonsOf = fn (Courses $course) => Content::lessons()->where('courses_id', $course->id)->orderBy('serial')->get();
+        $others = $students->reject(fn (User $student) => $student->is($demoStudent))->values();
+
+        // Sara: quiz results, notes, saved lessons.
+        $htmlQuiz = $lessonsOf($html)->firstWhere('type', 'quiz');
+        $cssQuiz = $lessonsOf($css)->firstWhere('type', 'quiz');
+        QuizAttempt::create(['user_id' => $demoStudent->id, 'content_id' => $htmlQuiz->id, 'score' => 2, 'total' => 3, 'answers' => [1, 0, 2], 'created_at' => now()->subDays(5)]);
+        QuizAttempt::create(['user_id' => $demoStudent->id, 'content_id' => $htmlQuiz->id, 'score' => 3, 'total' => 3, 'answers' => [1, 1, 2], 'created_at' => now()->subDays(4)]);
+        QuizAttempt::create(['user_id' => $demoStudent->id, 'content_id' => $cssQuiz->id, 'score' => 1, 'total' => 3, 'answers' => [0, 0, 0], 'created_at' => now()->subDay()]);
+
+        foreach ([[$css, 2, 'Flexbox: justify-content is the main axis, align-items is the cross axis.'], [$javascript, 1, 'const for values that never change, let for the rest. Avoid var.'], [$laravel, 1, 'Run php artisan serve, then open http://localhost:8000']] as [$course, $position, $text]) {
+            Note::create(['user_id' => $demoStudent->id, 'content_id' => $lessonsOf($course)[$position]->id, 'note' => $text, 'token' => Str::random(20)]);
+        }
+
+        foreach ([$css, $javascript, $laravel] as $course) {
+            Archive::create(['user_id' => $demoStudent->id, 'content_id' => $lessonsOf($course)[2]->id]);
+        }
+
+        // Sara's public work: a showcase project, an article and a support report.
+        Projects::where('name', 'Personal Portfolio Website')->update(['user_id' => $demoStudent->id, 'courses_id' => $html->id]);
+        Articles::where('title', 'Understanding JavaScript Promises in Plain English')
+            ->update(['user_id' => $demoStudent->id, 'name' => $demoStudent->first_name.' '.$demoStudent->last_name, 'courses_id' => $javascript->id]);
+        Report::create(['user_id' => $demoStudent->id, 'title' => 'The quiz timer does not show on mobile', 'description' => 'On my phone the quiz page hides the submit button behind the keyboard.', 'status' => 'open']);
+
+        // Sara's questions: one answered by the teacher, one by the assistant, one still waiting.
+        $ask = function (User $author, Content $lesson, string $text, int $hoursAgo): Comments {
+            $lesson->increment('comments');
+
+            return Comments::create(['user_id' => $author->id, 'content_id' => $lesson->id, 'comment' => $text, 'token' => Str::uuid()->toString(), 'created_at' => now()->subHours($hoursAgo)]);
+        };
+        $answer = fn (User $author, Comments $question, string $text) => Comments::create([
+            'user_id' => $author->id, 'content_id' => $question->content_id, 'parent_id' => $question->id,
+            'comment' => $text, 'token' => Str::uuid()->toString(), 'created_at' => $question->created_at->addHours(2),
+        ]);
+
+        $q1 = $ask($demoStudent, $lessonsOf($html)[4], 'Should I use <section> or <div> for the cards on my portfolio?', 120);
+        $answer($teacher, $q1, 'Use <section> when the block has its own heading, otherwise <div> is fine. Your portfolio cards can be <article>.');
+        $q2 = $ask($demoStudent, $lessonsOf($css)[3], 'Why does my flex container not wrap on small screens?', 30);
+        $answer($assistant, $q2, 'Add flex-wrap: wrap to the container. By default flex items stay on one line.');
+        $answer($demoStudent, $q2, 'That fixed it, thank you!');
+        $ask($demoStudent, $lessonsOf($javascript)[3], 'What is the difference between == and === ? Which one should I use?', 2);
+
+        // Questions from other students waiting for Omar and Nora.
+        $ask($others[1], $lessonsOf($html)[2], 'Can I put a link inside a heading?', 6);
+        $ask($others[2], $lessonsOf($css)[1], 'Is rem better than px for font sizes?', 9);
+        $ask($others[3], $lessonsOf($laravel)[2], 'php artisan migrate says "could not find driver". What should I install?', 4);
+
+        // Projects for the assistant's courses: one she already reviewed, two waiting.
+        ProjectSubmission::create([
+            'user_id' => $others[4]->id, 'course_id' => $html->id, 'title' => 'Restaurant menu page',
+            'repository_url' => 'https://github.com/student-'.$others[4]->id.'/menu', 'status' => ProjectSubmission::STATUS_APPROVED, 'grade' => 85,
+            'feedback' => 'Nice use of tables for the menu. Add a caption for screen readers.', 'reviewer_id' => $assistant->id, 'reviewed_at' => now()->subDays(2),
+            'created_at' => now()->subDays(3),
+        ]);
+        foreach ([[$others[5], $html, 'Travel blog homepage'], [$others[6], $css, 'Pricing table with Flexbox']] as $index => [$student, $course, $title]) {
+            Subscribers::firstOrCreate(['user_id' => $student->id, 'courses_id' => $course->id]);
+            ProjectSubmission::create([
+                'user_id' => $student->id, 'course_id' => $course->id, 'title' => $title,
+                'repository_url' => 'https://github.com/student-'.$student->id.'/'.Str::slug($title),
+                'notes' => 'Please check the mobile layout.', 'status' => ProjectSubmission::STATUS_PENDING, 'created_at' => now()->subHours(5 + $index * 7),
+            ]);
+        }
+
+        // Older discussion is already handled: staff thanked every comment that is not a recent question.
+        Comments::whereNull('parent_id')->where('created_at', '<', now()->subDays(3))->whereDoesntHave('replies')->with('content.course')->get()
+            ->reject(fn (Comments $comment) => str_contains($comment->comment, '?') && $comment->created_at->gt(now()->subDays(20)))
+            ->each(fn (Comments $comment) => Comments::create([
+                'user_id' => $comment->content?->course?->user_id ?? $teacher->id, 'content_id' => $comment->content_id, 'parent_id' => $comment->id,
+                'comment' => str_contains($comment->comment, '?') ? 'Good question — I covered this in the next lesson, take a look.' : 'Thank you, glad it helped!',
+                'token' => Str::uuid()->toString(), 'created_at' => $comment->created_at->addHours(5),
+            ]));
+
+        // Something for the admin: a suspended account.
+        $others->last()->update(['suspended_at' => now()->subDays(2)]);
+
+        $courses->each(fn (Courses $course) => $course->update(['subscribers' => Subscribers::where('courses_id', $course->id)->count()]));
     }
 }

@@ -46,6 +46,19 @@ class User extends Authenticatable
         return $this->belongsToMany(Courses::class, 'course_assistants', 'user_id', 'course_id')->withTimestamps();
     }
 
+    /**
+     * Where this user lands after signing in: the main page for their role.
+     */
+    public function dashboardUrl(): string
+    {
+        return match (true) {
+            $this->hasRole('admin') => route('admin.dashboard'),
+            $this->hasRole('teacher') => route('teacher.courses.home'),
+            $this->hasRole('assistant') => route('teacher.reviews'),
+            default => route('home'),
+        };
+    }
+
     public function isSuspended(): bool
     {
         return $this->suspended_at !== null;

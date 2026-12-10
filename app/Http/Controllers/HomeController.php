@@ -8,6 +8,7 @@ use App\Models\LessonCompletion;
 use App\Models\Subscribers;
 use App\Models\user_activities;
 use App\Services\LearningProgress;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -21,9 +22,13 @@ class HomeController extends Controller
         $this->middleware('auth');
     }
 
-    public function index(LearningProgress $progress): View
+    public function index(LearningProgress $progress): View|RedirectResponse
     {
         $user = Auth::user();
+
+        if ($user->hasAnyRole(['teacher', 'assistant', 'admin']) && ! Subscribers::where('user_id', $user->id)->exists()) {
+            return redirect()->to($user->dashboardUrl());
+        }
 
         $courses = Courses::with(['tags', 'User'])
             ->whereIn('id', Subscribers::where('user_id', $user->id)->pluck('courses_id'))

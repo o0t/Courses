@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
@@ -58,6 +59,14 @@ class LoginController extends Controller
         $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
         return [$field => $login, 'password' => (string) $request->input('password')];
+    }
+
+    /**
+     * Each role lands on its own dashboard.
+     */
+    public function redirectPath(): string
+    {
+        return Auth::user()?->dashboardUrl() ?? '/home';
     }
 
     /**

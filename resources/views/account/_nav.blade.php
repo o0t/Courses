@@ -8,6 +8,9 @@
             <a href="{{ route('account.courses') }}" @class(['list-group-item list-group-item-action d-flex align-items-center gap-2', 'active' => request()->routeIs('account.courses')])>
                 <i class="bx bx-book-reader"></i>{{ __('My courses') }}
             </a>
+            <a href="{{ route('account.activity') }}" @class(['list-group-item list-group-item-action d-flex align-items-center gap-2', 'active' => request()->routeIs('account.activity')])>
+                <i class="bx bx-pulse"></i>{{ __('My activity') }}
+            </a>
             <a href="{{ route('account.projects') }}" @class(['list-group-item list-group-item-action d-flex align-items-center gap-2', 'active' => request()->routeIs('account.projects')])>
                 <i class="bx bx-rocket"></i>{{ __('My projects and reviews') }}
             </a>

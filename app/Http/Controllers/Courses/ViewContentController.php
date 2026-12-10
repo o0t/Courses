@@ -63,6 +63,11 @@ class ViewContentController extends Controller
     {
         [$course, $content] = $this->findCourseContent($title, $token);
 
+        // Moving on counts as finishing a video, text or file lesson.
+        if (! $content->isQuiz() && ! $content->isExercise() && ! $content->isSection() && $course->hasSubscriber(Auth::user())) {
+            app(LearningProgress::class)->complete(Auth::user(), $content);
+        }
+
         $next = Content::lessons()->where('courses_id', $course->id)->where('serial', '>', $content->serial)->orderBy('serial')->first();
 
         if ($next) {

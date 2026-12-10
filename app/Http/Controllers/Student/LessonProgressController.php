@@ -23,21 +23,23 @@ class LessonProgressController extends Controller
     }
 
     /**
-     * Mark a video, text or file lesson as done, or undo it.
+     * Marks a video, text or file lesson as done. The lesson page calls this on its own when the
+     * video ends or the student reaches the end of the lesson; there is no button.
      */
-    public function toggle(string $title, string $token): RedirectResponse
+    public function complete(Request $request, string $title, string $token): JsonResponse|RedirectResponse
     {
-        [, $lesson] = $this->findLesson($title, $token);
+        [$course, $lesson] = $this->findLesson($title, $token);
 
         abort_if($lesson->isQuiz() || $lesson->isExercise(), 422, __('Quizzes and exercises are completed by passing them.'));
 
-        $isDone = $lesson->completions()->where('user_id', Auth::id())->exists();
+        $isNew = ! $lesson->completions()->where('user_id', Auth::id())->exists();
 
-        if ($isDone) {
-            $this->progress->uncomplete(Auth::user(), $lesson);
-        } else {
+        if ($isNew) {
             $this->progress->complete(Auth::user(), $lesson);
-            toast(__('Lesson completed'), 'success');
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['completed' => true, 'new' => $isNew, 'progress' => $this->progress->courseProgress(Auth::user(), $course)]);
         }
 
         return redirect()->route('course.content.get', ['title' => $title, 'token' => $token]);

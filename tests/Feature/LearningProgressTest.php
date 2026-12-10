@@ -52,15 +52,30 @@ class LearningProgressTest extends TestCase
         return route($name, ['title' => 'JS', 'token' => $lesson->token]);
     }
 
-    public function test_student_marks_a_lesson_done_and_can_undo_it(): void
+    public function test_lesson_completes_on_its_own_without_a_button(): void
     {
-        $this->actingAs($this->student)->post($this->lessonRoute('course.content.complete', $this->lesson))->assertRedirect();
+        $this->actingAs($this->student)->get(route('course.content', 'JS'))
+            ->assertOk()
+            ->assertDontSee('Mark as done')
+            ->assertSee('lesson-autocomplete.js')
+            ->assertSee('0% of the course');
+
+        $this->postJson($this->lessonRoute('course.content.complete', $this->lesson))
+            ->assertOk()
+            ->assertJson(['completed' => true, 'new' => true]);
+
+        // Calling it again never undoes the lesson.
+        $this->postJson($this->lessonRoute('course.content.complete', $this->lesson))->assertJson(['new' => false]);
         $this->assertDatabaseHas('lesson_completions', ['user_id' => $this->student->id, 'content_id' => $this->lesson->id]);
 
-        $this->get(route('course.content', 'JS'))->assertSee('Completed');
+        $this->get(route('course.content', 'JS'))->assertSee('Completed')->assertDontSee('lesson-autocomplete.js');
+    }
 
-        $this->post($this->lessonRoute('course.content.complete', $this->lesson));
-        $this->assertDatabaseMissing('lesson_completions', ['user_id' => $this->student->id, 'content_id' => $this->lesson->id]);
+    public function test_moving_to_the_next_lesson_completes_the_current_one(): void
+    {
+        $this->actingAs($this->student)->get($this->lessonRoute('course.content.next', $this->lesson))->assertRedirect();
+
+        $this->assertDatabaseHas('lesson_completions', ['user_id' => $this->student->id, 'content_id' => $this->lesson->id]);
     }
 
     public function test_non_subscribers_cannot_record_progress(): void

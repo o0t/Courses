@@ -20,12 +20,8 @@
                     <h2 class="page-title text-white">{{ $content?->title ?? __('Course Contents') }}</h2>
                 </div>
                 @if ($position !== false)
-                    <div class="col-12 col-md-auto" style="color: rgba(255,255,255,.7)" id="lesson-progress" data-live-region>
+                    <div class="col-12 col-md-auto" style="color: rgba(255,255,255,.7)">
                         {{ __('Lesson :current of :total', ['current' => $position + 1, 'total' => $lessons->count()]) }}
-                        <span class="ms-2">· {{ __(':percent% complete', ['percent' => $percent]) }}</span>
-                        <div class="progress progress-sm mt-1" style="width: 220px" role="progressbar" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100">
-                            <div class="progress-bar bg-green" style="width: {{ $percent }}%"></div>
-                        </div>
                     </div>
                 @endif
             </div>
@@ -34,6 +30,30 @@
 
     <div class="page-body">
         <div class="container-xl">
+            @if ($lessons->isNotEmpty())
+                <div class="card mb-3" id="lesson-progress" data-live-region>
+                    <div class="card-body py-3">
+                        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                            <span class="fw-bold">
+                                @if ($percent === 100)
+                                    <i class="bx bxs-badge-check text-green me-1"></i>{{ __('You finished the course!') }}
+                                @else
+                                    <i class="bx bx-trending-up text-green me-1"></i>{{ __('You have reached :percent% of the course', ['percent' => $percent]) }}
+                                @endif
+                            </span>
+                            <span class="text-secondary">
+                                {{ __(':done of :total lessons', ['done' => $doneCount, 'total' => $lessons->count()]) }}
+                                @if ($percent < 100)
+                                    · {{ __(':percent% left', ['percent' => 100 - $percent]) }}
+                                @endif
+                            </span>
+                        </div>
+                        <div class="progress progress-lg" role="progressbar" aria-label="{{ __('Course progress') }}" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar bg-green" style="width: {{ $percent }}%; transition: width .6s ease">{{ $percent > 8 ? $percent.'%' : '' }}</div>
+                        </div>
+                    </div>
+                </div>
+            @endif
             <div class="row row-cards">
                 <div class="col-lg-8">
                     @if ($content)
@@ -41,16 +61,13 @@
                             @include('course._content')
                             <div class="card-footer d-flex flex-wrap align-items-center gap-2" id="lesson-actions" data-live-region>
                                 @include('course._user-action')
-                                @unless ($content->isQuiz() || $content->isExercise())
-                                    <form action="{{ route('course.content.complete', ['title' => $course->title, 'token' => $content->token]) }}" method="POST" data-live-target="#lesson-actions,#lesson-sidebar,#lesson-progress">
-                                        @csrf
-                                        <button type="submit" @class(['btn', 'btn-success' => $isDone, 'btn-outline-success' => ! $isDone])>
-                                            <i class="bx {{ $isDone ? 'bx-check-double' : 'bx-check' }} me-1"></i>{{ $isDone ? __('Completed') : __('Mark as done') }}
-                                        </button>
-                                    </form>
-                                @elseif ($isDone)
+                                @if ($isDone)
                                     <span class="badge bg-green-lt fs-5"><i class="bx bx-check-double"></i> {{ __('Completed') }}</span>
-                                @endunless
+                                @elseif (! $content->isQuiz() && ! $content->isExercise())
+                                    <span class="text-secondary small" id="auto-complete-hint">
+                                        <i class="bx bx-time-five me-1"></i>{{ $content->type === 'video' ? __('Completes when you finish the video') : __('Completes when you reach the end of the lesson') }}
+                                    </span>
+                                @endif
                                 <div class="ms-auto btn-list">
                                     <a href="{{ route('course.content.previous', ['title' => $course->title, 'token' => $content->token]) }}" @class(['btn', 'disabled' => $position === 0])>
                                         <i class="bx bx-chevron-left"></i> {{ __('Previous page') }}
@@ -67,6 +84,11 @@
                                 <div class="card-header"><h3 class="card-title">{{ __('Description') }}</h3></div>
                                 <div class="card-body markdown">{!! clean($content->description) !!}</div>
                             </div>
+                        @endif
+
+                        @if (! $isDone && ! $content->isQuiz() && ! $content->isExercise())
+                            <div id="lesson-end" data-complete-url="{{ route('course.content.complete', ['title' => $course->title, 'token' => $content->token]) }}" data-type="{{ $content->type }}" aria-hidden="true"></div>
+                            <script src="{{ asset('js/lesson-autocomplete.js') }}?v=1" defer></script>
                         @endif
 
                         @include('course._user-comments')

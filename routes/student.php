@@ -27,7 +27,7 @@ Route::group(['prefix' => 'course'], function () {
     Route::get('{title}/content/{token}/next', [ViewContentController::class, 'NextPage'])->name('course.content.next');
     Route::get('{title}/content/{token}/previous', [ViewContentController::class, 'PreviousPage'])->name('course.content.previous');
     Route::get('{title}/content/{token}/file', [ContentFileController::class, 'lesson'])->middleware('auth')->name('course.content.file');
-    Route::post('{title}/content/{token}/complete', [LessonProgressController::class, 'toggle'])->name('course.content.complete');
+    Route::post('{title}/content/{token}/complete', [LessonProgressController::class, 'complete'])->middleware('throttle:60,1')->name('course.content.complete');
     Route::post('{title}/content/{token}/quiz', [LessonProgressController::class, 'submitQuiz'])->middleware('throttle:20,1')->name('course.content.quiz');
     Route::post('{title}/content/{token}/exercise', [LessonProgressController::class, 'solveExercise'])->middleware('throttle:30,1')->name('course.content.exercise');
 

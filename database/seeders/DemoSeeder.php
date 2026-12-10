@@ -7,11 +7,13 @@ use App\Models\Articles;
 use App\Models\Comments;
 use App\Models\Content;
 use App\Models\Courses;
+use App\Models\LearningPath;
 use App\Models\Likes;
 use App\Models\Note;
 use App\Models\Projects;
 use App\Models\Report;
 use App\Models\Subscribers;
+use App\Models\Testimonial;
 use App\Models\User;
 use App\Models\user_activities;
 use Illuminate\Database\Seeder;
@@ -24,6 +26,20 @@ use Illuminate\Support\Str;
  */
 class DemoSeeder extends Seeder
 {
+    /**
+     * The main programming language taught in each course, used by the catalog filter.
+     *
+     * @var array<string, string>
+     */
+    private const LANGUAGES = [
+        'HTML Basics' => 'HTML', 'CSS Fundamentals' => 'CSS', 'JavaScript Essentials' => 'JavaScript',
+        'Laravel From Zero' => 'PHP', 'React.js Crash Course' => 'JavaScript', 'Flutter Mobile Apps' => 'Dart',
+        'Android with Kotlin' => 'Kotlin', 'SwiftUI for iOS' => 'Swift', 'Ethical Hacking Basics' => 'Bash',
+        'Network Security' => 'Bash', 'Python for Data Science' => 'Python', 'Machine Learning Introduction' => 'Python',
+        'Linux Command Line' => 'Bash', 'Docker and CI/CD' => 'YAML', 'Python Programming' => 'Python',
+        'Advanced Flutter Animations' => 'Dart', 'Vue.js 3 Essentials' => 'JavaScript',
+    ];
+
     private const SEED_VIDEO = 'd195194e-d9fe-44d9-b4f6-7a83c438d41a-1725947301.mp4';
 
     private const SEED_PDF = 'd195194e-d9fe-44d9-b4f6-7a83c438d41a-1725947301.pdf';
@@ -51,6 +67,8 @@ class DemoSeeder extends Seeder
         $this->studentWork($students, $courses);
         $this->reports($students);
         $this->workflowExamples($teachers, $courses);
+        $this->learningPaths($courses);
+        $this->testimonials($students, $courses);
 
         $admin->touch();
     }
@@ -84,6 +102,7 @@ class DemoSeeder extends Seeder
             'photo' => 'images/Seeder/'.$data['photo'],
             'status' => 'general',
             'level' => $data['level'],
+            'language' => self::LANGUAGES[$data['title']] ?? null,
             'subscribers_status' => 'free',
             'introductory_video' => self::SEED_VIDEO,
             'rating' => fake()->randomFloat(1, 4.2, 5),
@@ -100,6 +119,7 @@ class DemoSeeder extends Seeder
             'learn_course' => '<ul>'.collect($data['learn'])->map(fn (string $item) => '<li>'.e($item).'</li>')->implode('').'</ul>',
             'benefits_course' => '<ul><li>Short, focused lessons you can finish in one sitting</li><li>Downloadable notes and exercises</li><li>Ask questions under every lesson</li><li>Build a project you can add to your portfolio</li></ul>',
             'recommended_course' => '<p>Basic computer skills. No previous experience with '.e($data['title']).' is needed.</p>',
+            'practical_projects' => $this->practicalProjects($data),
         ]);
 
         $videos = 0;
@@ -531,5 +551,81 @@ class DemoSeeder extends Seeder
             'sections' => ['Getting started' => ['Why Vue?', 'Your first component']],
         ], $teachers[0], 21);
         $draft->update(['status' => Courses::STATUS_DRAFT, 'review_note' => 'Please add a section about Pinia before publishing.']);
+    }
+
+    /**
+     * Two portfolio projects built from what the course teaches.
+     *
+     * @param  array{title: string, learn: list<string>}  $data
+     * @return list<array{title: string, description: string}>
+     */
+    private function practicalProjects(array $data): array
+    {
+        return [
+            ['title' => $data['title'].' mini project', 'description' => 'Apply what you learned: '.strtolower($data['learn'][0] ?? 'the basics').'.'],
+            ['title' => 'Final portfolio project', 'description' => 'A complete project that uses every section of the course, reviewed by the teacher.'],
+        ];
+    }
+
+    /**
+     * Learning paths that chain the demo courses in a sensible order.
+     *
+     * @param  Collection<int, Courses>  $courses
+     */
+    private function learningPaths(Collection $courses): void
+    {
+        $paths = [
+            ['Front-end developer', 'bx-code-alt', 'blue', 'beginner', 'Go from your first HTML page to interactive React apps.', 'Learn the three languages of the web, then build modern interfaces with React. Every course ends with a project for your portfolio.', ['HTML Basics', 'CSS Fundamentals', 'JavaScript Essentials', 'React.js Crash Course']],
+            ['Back-end developer', 'bx-server', 'green', 'intermediate', 'Build and deploy web applications with PHP and Laravel.', 'Start with the command line, build full applications with Laravel, then ship them with Docker and CI/CD.', ['Linux Command Line', 'Laravel From Zero', 'Docker and CI/CD']],
+            ['Mobile app developer', 'bx-mobile-alt', 'orange', 'beginner', 'Publish apps for Android and iOS.', 'Begin with cross-platform apps in Flutter, then learn the native tools for Android and iOS.', ['Flutter Mobile Apps', 'Android with Kotlin', 'SwiftUI for iOS']],
+            ['Cybersecurity analyst', 'bx-shield-quarter', 'red', 'beginner', 'Understand networks and learn how attackers think.', 'Learn how networks work, get comfortable on Linux, then practice ethical hacking and network defence.', ['Computer Networks Basics', 'Linux Command Line', 'Ethical Hacking Basics', 'Network Security']],
+            ['Data scientist', 'bx-line-chart', 'purple', 'beginner', 'Analyse data and build your first machine learning models.', 'Learn Python properly, use it to explore real data, then train and evaluate machine learning models.', ['Python Programming', 'Python for Data Science', 'Machine Learning Introduction']],
+        ];
+
+        foreach ($paths as $index => [$title, $icon, $color, $level, $summary, $description, $courseTitles]) {
+            $path = LearningPath::create([
+                'title' => $title, 'slug' => Str::slug($title), 'icon' => $icon, 'color' => $color, 'level' => $level,
+                'summary' => $summary, 'description' => $description, 'sort' => $index,
+            ]);
+
+            foreach ($courseTitles as $position => $courseTitle) {
+                $course = $courses->firstWhere('title', $courseTitle);
+
+                if ($course) {
+                    $path->courses()->attach($course->id, ['position' => $position]);
+                }
+            }
+        }
+    }
+
+    /**
+     * Featured feedback from students who joined the courses.
+     *
+     * @param  Collection<int, User>  $students
+     * @param  Collection<int, Courses>  $courses
+     */
+    private function testimonials(Collection $students, Collection $courses): void
+    {
+        $quotes = [
+            'The front-end path gave me a clear order to learn in. I finished four courses and built my first portfolio.',
+            'Short lessons that I can finish on the bus. The teacher answered my questions the same day.',
+            'I tried learning Laravel from videos before and got lost. Building a real project every section made it click.',
+            'The ethical hacking course is practical from day one. The labs are the best part.',
+            'I moved from Excel to Python thanks to the data science path. Clear explanations and good exercises.',
+            'Great community. Teaching assistants review the projects and give honest feedback.',
+            'I like that the site remembers where I stopped, so I always know what to do next.',
+            'Flutter course was exactly what I needed to publish my first app.',
+        ];
+
+        foreach ($quotes as $index => $quote) {
+            Testimonial::create([
+                'user_id' => $students[$index]->id,
+                'course_id' => $courses[$index * 2 % $courses->count()]->id,
+                'rating' => $index % 4 === 3 ? 4 : 5,
+                'body' => $quote,
+                'is_featured' => $index < 6,
+                'created_at' => now()->subDays($index * 3),
+            ]);
+        }
     }
 }

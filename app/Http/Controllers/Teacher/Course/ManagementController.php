@@ -115,12 +115,14 @@ class ManagementController extends Controller
         }
 
         // Prepare the input data
-        $input = $request->only('title', 'course-url', 'level', 'course_category');
+        $input = $request->only('title', 'course-url', 'level', 'course_category', 'language');
 
         // Check if the input values have changed
         $hasChanged = $input['title'] !== $course->title ||
                       $input['course-url'] !== $course->url ||
                       $input['level'] !== $course->level ||
+                      ($input['language'] ?? null) !== $course->language ||
+                      $request->hasFile('image') ||
                       $input['course_category'] !== optional($course->tags->first())->id;
 
         // Validate only if values have changed
@@ -129,6 +131,7 @@ class ManagementController extends Controller
                 'title' => 'required|string|max:50|min:3',
                 'course-url' => 'required|string|regex:/^[^\s]+$/|max:255|unique:courses,url,'.$course->id,
                 'level' => 'nullable|string|in:beginner,intermediate,professional,all',
+                'language' => 'nullable|string|max:50',
                 'course_category' => 'nullable|integer|exists:tags,id',
             ]);
 
@@ -163,6 +166,7 @@ class ManagementController extends Controller
             $course->update([
                 'title' => $request->title,
                 'level' => $request->level,
+                'language' => $request->filled('language') ? trim($request->language) : null,
                 'url' => $request->input('course-url'),
                 'photo' => $photo,
             ]);
@@ -220,6 +224,7 @@ class ManagementController extends Controller
             'recommended_course' => 'nullable|max:5000',
             'learn_course' => 'nullable|max:5000',
             'benefits_course' => 'nullable|max:5000',
+            'practical_projects' => 'nullable|string|max:3000',
         ]);
 
         if ($validator->fails()) {
@@ -239,7 +244,8 @@ class ManagementController extends Controller
 
         AboutCourse::updateOrCreate(
             ['course_id' => $course->id],
-            $request->only(['course_information', 'recommended_course', 'learn_course', 'benefits_course']),
+            $request->only(['course_information', 'recommended_course', 'learn_course', 'benefits_course'])
+                + ['practical_projects' => $this->parseProjects((string) $request->input('practical_projects'))],
         );
 
         toast(__('Data updated successfully'), 'success');
@@ -271,5 +277,21 @@ class ManagementController extends Controller
         toast(__('The course was sent for review.'), 'success');
 
         return back();
+    }
+
+    /**
+     * Turn the "one project per line: Title | description" text into a list.
+     *
+     * @return list<array{title: string, description: string}>
+     */
+    private function parseProjects(string $text): array
+    {
+        return collect(preg_split('/\R/', $text))
+            ->map(fn (string $line) => array_map('trim', explode('|', $line, 2)) + [1 => ''])
+            ->filter(fn (array $parts) => $parts[0] !== '')
+            ->map(fn (array $parts) => ['title' => mb_substr($parts[0], 0, 120), 'description' => mb_substr($parts[1], 0, 300)])
+            ->take(10)
+            ->values()
+            ->all();
     }
 }

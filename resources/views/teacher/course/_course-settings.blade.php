@@ -92,6 +92,17 @@
                         </div>
                         <div class="col-sm-3 col-md-3">
                             <div class="mb-3">
+                                <label class="form-label" for="course-language">{{ __('Programming language') }}</label>
+                                <input type="text" id="course-language" name="language" class="form-control" value="{{ old('language', $Course->language) }}" placeholder="JavaScript, Python, PHP…" maxlength="50" list="language-options">
+                                <datalist id="language-options">
+                                    @foreach (['HTML', 'CSS', 'JavaScript', 'TypeScript', 'PHP', 'Python', 'Dart', 'Kotlin', 'Swift', 'Java', 'C#', 'Go', 'SQL', 'Bash'] as $languageOption)
+                                        <option value="{{ $languageOption }}">
+                                    @endforeach
+                                </datalist>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 col-md-3">
+                            <div class="mb-3">
                                 <label class="form-label">{{ __('Subscriber status') }}</label>
                                 <select class="form-select" name="subscribers_status" disabled>
                                     @if ($Course->subscribers_status == 'paid')

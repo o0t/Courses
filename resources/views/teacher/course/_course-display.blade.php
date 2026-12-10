@@ -72,6 +72,13 @@
                               <div class="form-text text-danger">{{ $errors->first('benefits_course') }}</div>
                           @enderror
 
+                        <div class="hr-text"><i class='bx bx-rocket'></i></div>
+                        <label class="form-label" for="practical-projects">{{ __('Practical projects') }}</label>
+                        <textarea id="practical-projects" name="practical_projects" class="form-control" rows="4" placeholder="{{ __('One project per line: Title | short description') }}">{{ old('practical_projects', collect($Course->AboutCourse->practical_projects ?? [])->map(fn ($project) => trim($project['title'].' | '.$project['description'], ' |'))->implode("\n")) }}</textarea>
+                        <div class="form-hint">{{ __('One project per line: Title | short description') }}</div>
+                        @error('practical_projects')
+                            <div class="form-text text-danger">{{ $message }}</div>
+                        @enderror
 
 
 

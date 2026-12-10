@@ -9,6 +9,9 @@
                 <span class="badge bg-blue-lt">{{ __($tag->name) }}</span>
             @endforeach
             <span class="badge bg-secondary-lt">{{ __(ucfirst($course->level)) }}</span>
+            @if ($course->language)
+                <span class="badge bg-purple-lt"><i class="bx bx-code-alt"></i> {{ $course->language }}</span>
+            @endif
         </div>
         <h3 class="card-title mb-2">
             <a href="{{ route('course.view', $course->url) }}" class="text-reset">{{ $course->title }}</a>

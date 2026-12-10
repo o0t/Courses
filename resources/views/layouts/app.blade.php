@@ -23,6 +23,7 @@
         .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
         .navbar-nav .nav-link .bx { font-size: 1.25rem; }
         .navbar-nav .nav-link-title { white-space: nowrap; }
+        [dir=rtl] .rtl-flip { transform: scaleX(-1); }
         .markdown img { max-width: 100%; height: auto; }
     </style>
 
@@ -98,12 +99,20 @@
                             <span class="nav-link-title">{{ __('Home') }}</span>
                         </a>
                     </li>
-                    <li class="nav-item dropdown @if (request()->routeIs('category*')) active @endif">
+                    <li class="nav-item @if (request()->routeIs('paths.*')) active @endif">
+                        <a class="nav-link" href="{{ route('paths.index') }}">
+                            <span class="nav-link-icon"><i class="bx bx-git-branch"></i></span>
+                            <span class="nav-link-title">{{ __('Paths') }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown @if (request()->routeIs('category*', 'courses.catalog')) active @endif">
                         <a class="nav-link dropdown-toggle" href="#navbar-categories" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button" aria-expanded="false">
                             <span class="nav-link-icon"><i class="bx bx-category"></i></span>
-                            <span class="nav-link-title">{{ __('Categories') }}</span>
+                            <span class="nav-link-title">{{ __('Courses') }}</span>
                         </a>
                         <div class="dropdown-menu">
+                            <a class="dropdown-item fw-medium" href="{{ route('courses.catalog') }}"><i class="bx bx-grid-alt me-2"></i>{{ __('All courses') }}</a>
+                            <div class="dropdown-divider"></div>
                             @foreach ($categories as $category)
                                 <a class="dropdown-item" href="{{ route('category', $category->name) }}">{{ __($category->name) }}</a>
                             @endforeach

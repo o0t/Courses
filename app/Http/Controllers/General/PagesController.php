@@ -7,7 +7,9 @@ use App\Models\Articles;
 use App\Models\Content;
 use App\Models\Courses;
 use App\Models\Information;
+use App\Models\LearningPath;
 use App\Models\Projects;
+use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,7 +41,10 @@ class PagesController extends Controller
         $latestProjects = Projects::with('user')->where('status', 'general')->latest()->limit(3)->get();
         $latestArticles = Articles::with('user')->where('status', 'general')->latest()->limit(3)->get();
 
-        return view('welcom', compact('categories', 'Information', 'courseCounts', 'popularCourses', 'latestProjects', 'latestArticles'));
+        $paths = LearningPath::published()->with(['courses' => fn ($query) => $query->published()])->orderBy('sort')->limit(3)->get();
+        $testimonials = Testimonial::featured()->with(['user', 'course'])->latest()->limit(6)->get();
+
+        return view('welcom', compact('categories', 'Information', 'courseCounts', 'popularCourses', 'latestProjects', 'latestArticles', 'paths', 'testimonials'));
     }
 
     public function category(string $category): View

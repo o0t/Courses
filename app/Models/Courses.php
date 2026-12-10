@@ -66,6 +66,11 @@ class Courses extends Model
         return $this->belongsToMany(User::class, 'course_assistants', 'course_id', 'user_id')->withTimestamps();
     }
 
+    public function learningPaths(): BelongsToMany
+    {
+        return $this->belongsToMany(LearningPath::class, 'learning_path_course', 'course_id', 'learning_path_id');
+    }
+
     public function scopePublished(Builder $query): void
     {
         $query->where('status', self::STATUS_PUBLISHED);

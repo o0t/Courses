@@ -44,6 +44,25 @@
                         </div>
                     @endif
 
+                    @if (! empty($course->AboutCourse?->practical_projects))
+                        <div class="card mb-3">
+                            <div class="card-header"><h3 class="card-title"><i class="bx bx-rocket me-1 text-orange"></i>{{ __('Practical projects') }}</h3></div>
+                            <div class="list-group list-group-flush">
+                                @foreach ($course->AboutCourse->practical_projects as $project)
+                                    <div class="list-group-item d-flex gap-3">
+                                        <span class="avatar avatar-sm bg-orange-lt fw-bold">{{ $loop->iteration }}</span>
+                                        <div>
+                                            <div class="fw-medium">{{ $project['title'] ?? '' }}</div>
+                                            @if (! empty($project['description']))
+                                                <div class="text-secondary">{{ $project['description'] }}</div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="card mb-3">
                         <div class="card-header">
                             <h3 class="card-title">{{ __('Course content') }}</h3>

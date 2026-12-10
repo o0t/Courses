@@ -68,6 +68,33 @@
               </button>
             </div>
           </form>
+
+          @if (config('app.demo_accounts'))
+              <div class="hr-text">{{ __('Demo accounts') }}</div>
+              <div class="row g-2">
+                  @foreach ([
+                      ['email' => 'test@test.com', 'label' => 'Teacher', 'hint' => 'Create courses, sections and lessons'],
+                      ['email' => 'student@student.com', 'label' => 'Student', 'hint' => 'Watch lessons, comment, notes, projects'],
+                  ] as $demo)
+                      <div class="col-6">
+                          <button type="button" class="btn btn-outline-secondary w-100 h-100 flex-column demo-login" data-email="{{ $demo['email'] }}">
+                              <strong>{{ __($demo['label']) }}</strong>
+                              <small class="text-secondary text-wrap d-block" style="white-space: normal">{{ __($demo['hint']) }}</small>
+                          </button>
+                      </div>
+                  @endforeach
+              </div>
+              <script>
+                  document.querySelectorAll('.demo-login').forEach(function (button) {
+                      button.addEventListener('click', function () {
+                          const form = document.querySelector('form[action="{{ route('login') }}"]');
+                          form.querySelector('[name=email_username]').value = button.dataset.email;
+                          form.querySelector('[name=password]').value = button.dataset.email;
+                          form.submit();
+                      });
+                  });
+              </script>
+          @endif
         </div>
       </div>
       <div class="text-center text-secondary mt-3">

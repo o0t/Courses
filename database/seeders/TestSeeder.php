@@ -46,6 +46,15 @@ class TestSeeder extends Seeder
             'remember_token' => null,
         ]);
 
+        // Demo student: SubscribersSeeder gives users without a role the student role and subscriptions.
+        User::create([
+            'first_name' => 'Demo',
+            'last_name' => 'Student',
+            'username' => 'student',
+            'email' => 'student@student.com',
+            'password' => bcrypt('student@student.com'),
+        ]);
+
         User::factory(50)->create();
         $admin->assignRole('admin');
         $teacher->assignRole('teacher');

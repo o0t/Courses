@@ -57,4 +57,13 @@ class LoginTest extends TestCase
         $this->assertAuthenticated();
         $this->assertTrue(User::firstWhere('email', 'new@example.com')->hasRole('member'));
     }
+
+    public function test_demo_buttons_show_only_when_enabled(): void
+    {
+        config(['app.demo_accounts' => false]);
+        $this->get('/login')->assertOk()->assertDontSee('student@student.com');
+
+        config(['app.demo_accounts' => true]);
+        $this->get('/login')->assertOk()->assertSee('student@student.com')->assertSee('test@test.com');
+    }
 }

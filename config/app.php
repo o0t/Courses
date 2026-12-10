@@ -24,6 +24,11 @@ return [
     |
     */
 
+    /*
+    | Show one-click demo teacher and student logins on the login page.
+    */
+    'demo_accounts' => (bool) env('DEMO_ACCOUNTS', false),
+
     'storage_type_data' => env('STORAGE_TYPE_DATA', 'SERVER'),
 
     /*

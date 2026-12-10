@@ -20,7 +20,7 @@ class ContentFileController extends Controller
 
     public function lesson(string $title, string $token): Response
     {
-        $course = Courses::where('title', $title)->firstOrFail();
+        $course = Courses::titled($title)->firstOrFail();
         $content = Content::where('courses_id', $course->id)->where('token', $token)->firstOrFail();
 
         abort_unless($course->canBeLearnedBy(Auth::user()), 403);

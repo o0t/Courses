@@ -25,6 +25,8 @@
         .navbar-nav .nav-link-title { white-space: nowrap; }
         [dir=rtl] .rtl-flip { transform: scaleX(-1); }
         @media (max-width: 575.98px) {
+            .container-xl { --tblr-gutter-x: 2rem; }
+            .page-header .alert { font-size: .8125rem; padding: .6rem .8rem; }
             .btn { --tblr-btn-padding-y: .375rem; --tblr-btn-padding-x: .75rem; font-size: .8125rem; }
             .btn-group > .btn { --tblr-btn-padding-x: .6rem; }
             .page-header .page-title { font-size: 1.15rem; }
@@ -35,7 +37,22 @@
             .avatar-lg { --tblr-avatar-size: 2.5rem; }
         }
         .markdown img { max-width: 100%; height: auto; }
-        .page-header { padding-bottom: 1.25rem; }
+        @media (max-width: 767.98px) {
+            .account-nav { border-end: 0; border-bottom: 1px solid var(--tblr-border-color); }
+            .account-nav .card-body { padding: .5rem; }
+            .account-nav .list-group { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: .25rem; }
+            .account-nav .list-group-item { white-space: nowrap; border-radius: var(--tblr-border-radius); padding: .4rem .7rem; }
+        }
+        .site-navbar { background: #182433; border-bottom: 1px solid rgba(255,255,255,.08); }
+        .site-navbar .navbar-nav .nav-link { padding-inline: .6rem; }
+        .site-navbar .navbar-collapse .navbar-nav { gap: .15rem; }
+        @media (max-width: 1199.98px) { .site-navbar .navbar-collapse { padding-block: .5rem; } }
+        .page-wrapper > .page-header, .page-header { background: #182433; margin: 0 !important; padding: 1.5rem 0; }
+        .page-header .nav-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+        .page-header .nav-pills .nav-link { white-space: nowrap; }
+        .page-header .nav-pills .nav-link.active { background: rgba(255,255,255,.14); color: #fff; }
+        .page-header .nav-pills .nav-link:not(.active):hover { color: #fff !important; background: rgba(255,255,255,.06); }
+        .page-header .alert { background: #fff; }
         .page-body { margin-top: 1.25rem; margin-bottom: 2.5rem; }
         .page-body .card + .card, .page-body .card + .row, .page-body .row + .card { margin-top: 1rem; }
         .btn-list, .card-footer, .card-actions { gap: .5rem; }
@@ -52,7 +69,7 @@
 <script src="{{ asset('assets/js/demo-theme.min.js?1684106062') }}"></script>
 
 <div class="page">
-    <header class="navbar navbar-expand-md navbar-overlap d-print-none" data-bs-theme="dark">
+    <header class="navbar navbar-expand-xl site-navbar d-print-none" data-bs-theme="dark">
         <div class="container-xl">
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
                 <span class="navbar-toggler-icon"></span>
@@ -64,7 +81,7 @@
             </a>
 
             <div class="navbar-nav flex-row order-md-last align-items-center gap-1">
-                <div class="d-none d-lg-flex me-2">
+                <div class="d-none d-xxl-flex me-2">
                     @include('layouts.__search')
                 </div>
 
@@ -106,8 +123,11 @@
                     </div>
                 @else
                     <div class="btn-list flex-nowrap ms-2">
-                        <a href="{{ route('login') }}" class="btn btn-ghost-light">{{ __('Sign in') }}</a>
-                        <a href="{{ route('register') }}" class="btn btn-primary d-none d-sm-inline-flex">{{ __('Register') }}</a>
+                        @if (config('app.demo_accounts'))
+                            <a href="{{ route('login') }}" class="btn btn-primary"><i class="bx bx-play-circle me-1"></i>{{ __('Try the demo') }}</a>
+                        @else
+                            <a href="{{ route('login') }}" class="btn btn-ghost-light">{{ __('Sign in') }}</a>
+                        @endif
                     </div>
                 @endauth
             </div>

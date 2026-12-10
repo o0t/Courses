@@ -6,7 +6,7 @@
         <x-slot:actions>
             <span class="badge bg-{{ $path->color }} fs-5">{{ trans_choice(':count course|:count courses', $courses->count()) }}</span>
             @if ($courses->isNotEmpty())
-                <span class="badge bg-{{ $path->color }}-lt fs-5">{{ __(':done of :total joined', ['done' => $joinedCourseIds->count(), 'total' => $courses->count()]) }}</span>
+                <span class="badge fs-5 text-white" style="background: rgba(255,255,255,.14)">{{ __(':done of :total joined', ['done' => $joinedCourseIds->count(), 'total' => $courses->count()]) }}</span>
             @endif
         </x-slot:actions>
     </x-page-header>

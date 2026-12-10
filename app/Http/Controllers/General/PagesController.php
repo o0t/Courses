@@ -67,7 +67,7 @@ class PagesController extends Controller
      */
     private function categoryPage(string $category, ?string $status): View
     {
-        $tag = Tag::where('name->en', $category)->firstOrFail();
+        $tag = Tag::where('name->en', $category)->orWhere('name->ar', $category)->firstOrFail();
 
         $Courses = Courses::with(['tags', 'User'])
             ->withAnyTags([$tag])
@@ -89,7 +89,7 @@ class PagesController extends Controller
 
         $Projects = Projects::with(['user', 'courses'])
             ->where('status', 'general')
-            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%'))
+            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%')->orWhere('translations->ar->name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%')))
             ->latest()
             ->paginate(12)
             ->withQueryString();
@@ -104,7 +104,7 @@ class PagesController extends Controller
 
         $Articles = Articles::with(['user', 'courses'])
             ->where('status', 'general')
-            ->when($search !== '', fn ($query) => $query->where('title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%'))
+            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%')->orWhere('translations->ar->title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%')))
             ->latest()
             ->paginate(12)
             ->withQueryString();
@@ -166,7 +166,7 @@ class PagesController extends Controller
 
         $courses = Courses::with('tags')
             ->published()
-            ->where('title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $validated['search']).'%')
+            ->titleLike($validated['search'])
             ->limit(10)
             ->get()
             ->map(fn (Courses $course): array => [

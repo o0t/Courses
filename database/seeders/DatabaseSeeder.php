@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RoleSeedr::class,
             TagsSeeder::class,
             DemoSeeder::class,
+            ArabicDemoSeeder::class,
         ]);
     }
 }

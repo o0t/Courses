@@ -3,18 +3,20 @@
 @section('content')
 <div class="page-wrapper">
     {{-- Hero --}}
-    <div class="page-header d-print-none">
+    <div class="page-header page-hero d-print-none" data-bs-theme="dark">
         <div class="container-xl">
-            <div class="row align-items-center pb-2">
+            <div class="row align-items-center py-3 py-lg-4">
                 <div class="col-lg-7">
                     <h1 class="display-6 fw-bold mb-2 text-white">{{ __('what do you want to learn ?') }}</h1>
                     <p class="fs-3 mb-4" style="color: rgba(255,255,255,.7)">{{ __('Free courses in programming, security, data and more — taught by practitioners, built around real projects.') }}</p>
                     <div class="d-lg-none mb-3">@include('layouts.__search')</div>
                     <div class="btn-list">
                         <a href="{{ route('courses.catalog') }}" class="btn btn-primary">{{ __('Browse courses') }}</a>
-                        <a href="{{ route('paths.index') }}" class="btn btn-ghost-light"><i class="bx bx-git-branch me-1"></i>{{ __('Learning paths') }}</a>
+                        <a href="{{ route('paths.index') }}" class="btn btn-outline-light"><i class="bx bx-git-branch me-1"></i>{{ __('Learning paths') }}</a>
                         @guest
-                            <a href="{{ route('register') }}" class="btn btn-outline-secondary">{{ __('Create a free account') }}</a>
+                            @if (config('app.demo_accounts'))
+                                <a href="{{ route('login') }}" class="btn btn-outline-light"><i class="bx bx-play-circle me-1"></i>{{ __('Try the demo') }}</a>
+                            @endif
                         @endguest
                     </div>
                 </div>

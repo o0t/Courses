@@ -4,12 +4,18 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['app.demo_accounts' => false]);
+    }
 
     public function test_user_can_log_in_with_email_from_the_login_form(): void
     {
@@ -41,29 +47,11 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_new_user_can_register(): void
+    public function test_login_page_shows_the_form_or_the_demo_accounts(): void
     {
-        Role::findOrCreate('member', 'web');
-
-        $this->post('/register', [
-            'first_name' => 'Rayan',
-            'last_name' => 'Tester',
-            'username' => 'newuser',
-            'email' => 'new@example.com',
-            'password' => 'secret-password',
-            'password_confirmation' => 'secret-password',
-        ])->assertRedirect('/home');
-
-        $this->assertAuthenticated();
-        $this->assertTrue(User::firstWhere('email', 'new@example.com')->hasRole('member'));
-    }
-
-    public function test_demo_buttons_show_only_when_enabled(): void
-    {
-        config(['app.demo_accounts' => false]);
-        $this->get('/login')->assertOk()->assertDontSee('student@student.com');
+        $this->get('/login')->assertOk()->assertSee('name="password"', false)->assertDontSee(route('demo.login', 'student'));
 
         config(['app.demo_accounts' => true]);
-        $this->get('/login')->assertOk()->assertSee('student@student.com')->assertSee('test@test.com');
+        $this->get('/login')->assertOk()->assertSee(route('demo.login', 'student'))->assertSee(route('demo.login', 'teacher'));
     }
 }

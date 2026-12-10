@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,15 @@ use Spatie\Tags\HasTags;
 
 class Courses extends Model
 {
+    use HasTranslations;
+
+    /**
+     * Text shown in the visitor's language.
+     *
+     * @var list<string>
+     */
+    protected array $translatable = ['title', 'review_note'];
+
     use HasFactory , HasTags;
 
     /** Not visible to the public; the teacher is still writing it. */
@@ -118,5 +128,27 @@ class Courses extends Model
     public function isVisibleTo(?User $user): bool
     {
         return $this->isPublished() || $this->isStaff($user) || $this->hasSubscriber($user);
+    }
+
+    /**
+     * Find a course by its title in any language, since links carry the title the visitor sees.
+     *
+     * @param  Builder<Courses>  $query
+     */
+    public function scopeTitled(Builder $query, ?string $title): void
+    {
+        $query->where(fn (Builder $inner) => $inner->where('title', $title)->orWhere('translations->ar->title', $title));
+    }
+
+    /**
+     * Search course titles in every language.
+     *
+     * @param  Builder<Courses>  $query
+     */
+    public function scopeTitleLike(Builder $query, string $search): void
+    {
+        $pattern = '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%';
+
+        $query->where(fn (Builder $inner) => $inner->where('title', 'like', $pattern)->orWhere('translations->ar->title', 'like', $pattern));
     }
 }

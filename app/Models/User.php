@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -10,6 +11,15 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
+    use HasTranslations;
+
+    /**
+     * Text shown in the visitor's language.
+     *
+     * @var list<string>
+     */
+    protected array $translatable = ['first_name', 'last_name', 'about'];
+
     use HasFactory, HasRoles, Notifiable;
 
     /**

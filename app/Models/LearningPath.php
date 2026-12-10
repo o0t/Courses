@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  */
 class LearningPath extends Model
 {
+    use HasTranslations;
+
+    /**
+     * Text shown in the visitor's language.
+     *
+     * @var list<string>
+     */
+    protected array $translatable = ['title', 'summary', 'description'];
+
     use HasFactory;
 
     protected $guarded = [];

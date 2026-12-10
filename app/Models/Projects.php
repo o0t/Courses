@@ -2,11 +2,21 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Projects extends Model
 {
+    use HasTranslations;
+
+    /**
+     * Text shown in the visitor's language.
+     *
+     * @var list<string>
+     */
+    protected array $translatable = ['name', 'description'];
+
     use HasFactory;
 
     protected $guarded = [];

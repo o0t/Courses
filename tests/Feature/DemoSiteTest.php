@@ -80,14 +80,16 @@ class DemoSiteTest extends TestCase
     public function test_each_demo_account_lands_on_its_own_dashboard(): void
     {
         $landings = [
-            'student@student.com' => route('home'),
-            'test@test.com' => route('teacher.courses.home'),
-            'assistant@raqeeb.test' => route('teacher.reviews'),
-            'admin@admin.com' => route('admin.dashboard'),
+            'student' => route('home'),
+            'teacher' => route('teacher.courses.home'),
+            'assistant' => route('teacher.reviews'),
+            'admin' => route('admin.dashboard'),
         ];
 
-        foreach ($landings as $email => $landing) {
-            $this->post(route('login'), ['email_username' => $email, 'password' => $email])->assertRedirect($landing);
+        config(['app.demo_accounts' => true]);
+
+        foreach ($landings as $account => $landing) {
+            $this->post(route('demo.login', $account))->assertRedirect($landing);
             $this->get($landing)->assertOk();
             $this->post(route('logout'));
         }

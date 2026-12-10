@@ -23,7 +23,7 @@ class ViewContentController extends Controller
     public function index(string $title, LearningProgress $progress): View|RedirectResponse
     {
 
-        $course = Courses::where('title', $title)->firstOrFail();
+        $course = Courses::titled($title)->firstOrFail();
 
         if (! $course->canBeLearnedBy(Auth::user())) {
             return redirect()->route('course.view', ['title' => $course->url]);
@@ -94,7 +94,7 @@ class ViewContentController extends Controller
      */
     private function findCourseContent(string $title, string $token): array
     {
-        $course = Courses::where('title', $title)->firstOrFail();
+        $course = Courses::titled($title)->firstOrFail();
         abort_unless($course->canBeLearnedBy(Auth::user()), 403);
         $content = Content::lessons()->where('courses_id', $course->id)->where('token', $token)->firstOrFail();
 

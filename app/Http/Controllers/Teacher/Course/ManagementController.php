@@ -128,7 +128,7 @@ class ManagementController extends Controller
         // Validate only if values have changed
         if ($hasChanged) {
             $validator = Validator::make($input, [
-                'title' => 'required|string|max:50|min:3',
+                'title' => ['required', 'string', 'max:50', 'min:3', 'not_regex:/[\/\\\\?#%]/'],
                 'course-url' => 'required|string|regex:/^[^\s]+$/|max:255|unique:courses,url,'.$course->id,
                 'level' => 'nullable|string|in:beginner,intermediate,professional,all',
                 'language' => 'nullable|string|max:50',

@@ -127,7 +127,7 @@
                           <div class="modal-header">
                             <h5 class="modal-title content-title">{{ __('Create content') }}</h5>
                             <h5 class="modal-title section-title" style="display: none;">{{ __('Create Section') }}</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                           </div>
                           <div class="modal-body">
                             <label class="form-label">{{ __('Content Type') }}</label>

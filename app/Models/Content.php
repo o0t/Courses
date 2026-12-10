@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,15 @@ use Illuminate\Support\Str;
 
 class Content extends Model
 {
+    use HasTranslations;
+
+    /**
+     * Text shown in the visitor's language.
+     *
+     * @var list<string>
+     */
+    protected array $translatable = ['title', 'content', 'description'];
+
     use HasFactory;
 
     /** Minimum score, in percent, that completes a quiz lesson. */

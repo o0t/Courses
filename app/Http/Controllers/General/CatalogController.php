@@ -55,7 +55,7 @@ class CatalogController extends Controller
 
         $courses = Courses::published()
             ->with(['tags', 'User'])
-            ->when($filters['q'] ?? null, fn ($query, string $search) => $query->where('title', 'like', '%'.$search.'%'))
+            ->when($filters['q'] ?? null, fn ($query, string $search) => $query->titleLike($search))
             ->when($filters['level'] ?? null, fn ($query, string $level) => $query->where('level', $level))
             ->when($filters['language'] ?? null, fn ($query, string $language) => $query->where('language', $language))
             ->when($filters['price'] ?? null, fn ($query, string $price) => $query->where('subscribers_status', $price))

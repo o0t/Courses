@@ -23,7 +23,7 @@ class SubscribeController extends Controller
      */
     public function subscribe(string $title): RedirectResponse
     {
-        $course = Courses::where('title', $title)->firstOrFail();
+        $course = Courses::titled($title)->firstOrFail();
         $user = Auth::user();
 
         if ($course->isStaff($user)) {

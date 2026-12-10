@@ -14,7 +14,7 @@
                         'private' => ['Draft', 'bg-secondary'],
                         'customized' => ['Draft', 'bg-secondary'],
                         'waiting' => ['In review', 'bg-yellow text-dark'],
-                        'general' => ['Published', 'bg-green'],
+                        'general' => ['Live', 'bg-green'],
                         'closed' => ['Closed', 'bg-red'],
                     ];
                     [$statusLabel, $statusClass] = $statusLabels[$Course->status] ?? [$Course->status, 'bg-secondary'];

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Courses\ContentFileController;
 use App\Http\Controllers\Courses\SubscribeController;
 use App\Http\Controllers\Courses\ViewCoursesController;
@@ -62,6 +63,8 @@ Route::get('lan/{locale}', function (string $locale) {
     return redirect()->back();
 })->name('lan');
 
-Auth::routes();
+Auth::routes(['register' => false, 'reset' => false, 'confirm' => false, 'verify' => false]);
+
+Route::post('demo/{account}', DemoLoginController::class)->middleware('throttle:30,1')->name('demo.login');
 
 Route::get('/home', [HomeController::class, 'index'])->name('home');

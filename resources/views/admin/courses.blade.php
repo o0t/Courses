@@ -2,10 +2,13 @@
 @section('title', __('Courses'))
 @section('admin-title', __('Courses'))
 @section('admin-content')
+@php
+    $statusLabels = ['private' => 'Draft', 'customized' => 'Draft (custom)', 'waiting' => 'In review', 'general' => 'Live', 'closed' => 'Closed'];
+@endphp
 <div class="mb-3 d-flex flex-wrap gap-2">
     <a href="{{ route('admin.courses.index') }}" @class(['btn btn-sm', 'btn-primary' => ! $status, 'btn-outline-secondary' => $status])>{{ __('All') }}</a>
     @foreach ($statuses as $option)
-        <a href="{{ route('admin.courses.index', ['status' => $option]) }}" @class(['btn btn-sm', 'btn-primary' => $status === $option, 'btn-outline-secondary' => $status !== $option])>{{ __($option) }}</a>
+        <a href="{{ route('admin.courses.index', ['status' => $option]) }}" @class(['btn btn-sm', 'btn-primary' => $status === $option, 'btn-outline-secondary' => $status !== $option])>{{ __($statusLabels[$option] ?? $option) }}</a>
     @endforeach
 </div>
 
@@ -52,7 +55,7 @@
                                 @method('PUT')
                                 <select name="status" class="form-select form-select-sm" aria-label="{{ __('Status') }}">
                                     @foreach ($statuses as $option)
-                                        <option value="{{ $option }}" @selected($course->status === $option)>{{ __($option) }}</option>
+                                        <option value="{{ $option }}" @selected($course->status === $option)>{{ __($statusLabels[$option] ?? $option) }}</option>
                                     @endforeach
                                 </select>
                                 <button class="btn btn-sm btn-outline-primary">{{ __('Save') }}</button>

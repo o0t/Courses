@@ -44,7 +44,7 @@ class ProjectController extends Controller
             return back()->withErrors($validator)->withInput();
         }
 
-        $course = Courses::where('title', $request->courses)->first();
+        $course = Courses::titled($request->courses)->first();
         $uploadedFiles = [];
 
         // Process images

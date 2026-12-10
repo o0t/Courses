@@ -61,7 +61,7 @@
                                             <div class="col">
                                                 <a href="{{ route('teacher.course.info', $Course->url) }}" class="fw-medium text-reset">{{ $Course->title }}</a>
                                                 <div class="text-secondary small d-flex flex-wrap gap-3 mt-1">
-                                                    <span class="badge {{ $badge }}" title="{{ __($hint) }}" data-bs-toggle="tooltip">{{ __(['private' => 'Draft', 'customized' => 'Draft', 'waiting' => 'In review', 'general' => 'Published', 'closed' => 'Closed'][$Course->status] ?? $Course->status) }}</span>
+                                                    <span class="badge {{ $badge }}" title="{{ __($hint) }}" data-bs-toggle="tooltip">{{ __(['private' => 'Draft', 'customized' => 'Draft', 'waiting' => 'In review', 'general' => 'Live', 'closed' => 'Closed'][$Course->status] ?? $Course->status) }}</span>
                                                     <span><i class="bx bx-group"></i> {{ $Course->subscribers }}</span>
                                                     <span><i class="bx bx-book-open"></i> {{ $Course->count_lessons }}</span>
                                                     <span><i class="bx bx-show"></i> {{ number_format($Course->views) }}</span>
@@ -114,7 +114,7 @@
           <div class="modal-content">
             <div class="modal-header">
               <h5 class="modal-title">{{ __('Create a Course') }}</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
             </div>
             <div class="modal-body">
                 <form action="{{ route('teacher.course.create') }}" method="POST">

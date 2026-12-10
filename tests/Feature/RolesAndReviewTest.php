@@ -97,6 +97,7 @@ class RolesAndReviewTest extends TestCase
         $this->actingAs($student->fresh())->get(route('account.settings'))->assertRedirect(route('login'));
         $this->assertGuest();
 
+        config(['app.demo_accounts' => false]);
         $this->post(route('login'), ['email_username' => 'blocked@example.com', 'password' => 'password'])
             ->assertSessionHasErrors('email_username');
         $this->assertGuest();

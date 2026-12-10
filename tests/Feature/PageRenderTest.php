@@ -25,8 +25,6 @@ class PageRenderTest extends TestCase
             'projects' => ['/projects'],
             'articles' => ['/articles'],
             'login' => ['/login'],
-            'register' => ['/register'],
-            'password reset' => ['/password/reset'],
         ];
     }
 

@@ -4,7 +4,7 @@
 @section('admin-content')
 <div class="row row-cards mb-4">
     @foreach ($stats as $label => $value)
-        <div class="col-sm-6 col-lg">
+        <div class="col-6 col-lg">
             <div class="card card-sm">
                 <div class="card-body">
                     <div class="text-secondary">{{ __($label) }}</div>

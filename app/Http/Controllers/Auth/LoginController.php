@@ -23,7 +23,10 @@ class LoginController extends Controller
     |
     */
 
-    use AuthenticatesUsers;
+    use AuthenticatesUsers {
+        login as traitLogin;
+        logout as traitLogout;
+    }
 
     /**
      * Where to redirect users after login.
@@ -40,6 +43,31 @@ class LoginController extends Controller
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
+    }
+
+    /**
+     * Signing out keeps the language the visitor chose.
+     */
+    public function logout(Request $request): mixed
+    {
+        $locale = $request->session()->get('locale');
+        $response = $this->traitLogout($request);
+
+        if ($locale) {
+            $request->session()->put('locale', $locale);
+        }
+
+        return $response;
+    }
+
+    /**
+     * While demo mode is on, visitors sign in only through the demo accounts.
+     */
+    public function login(Request $request): mixed
+    {
+        abort_if(config('app.demo_accounts'), 404);
+
+        return $this->traitLogin($request);
     }
 
     /**

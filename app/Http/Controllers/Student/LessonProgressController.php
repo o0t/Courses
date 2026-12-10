@@ -96,7 +96,7 @@ class LessonProgressController extends Controller
      */
     private function findLesson(string $title, string $token): array
     {
-        $course = Courses::where('title', $title)->firstOrFail();
+        $course = Courses::titled($title)->firstOrFail();
         abort_unless($course->canBeLearnedBy(Auth::user()), 403);
 
         $lesson = Content::lessons()->where('courses_id', $course->id)->where('token', $token)->firstOrFail();

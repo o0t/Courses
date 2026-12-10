@@ -42,7 +42,7 @@ class DemoSeeder extends Seeder
         'Laravel From Zero' => 'PHP', 'React.js Crash Course' => 'JavaScript', 'Flutter Mobile Apps' => 'Dart',
         'Android with Kotlin' => 'Kotlin', 'SwiftUI for iOS' => 'Swift', 'Ethical Hacking Basics' => 'Bash',
         'Network Security' => 'Bash', 'Python for Data Science' => 'Python', 'Machine Learning Introduction' => 'Python',
-        'Linux Command Line' => 'Bash', 'Docker and CI/CD' => 'YAML', 'Python Programming' => 'Python',
+        'Linux Command Line' => 'Bash', 'Docker and CI-CD' => 'YAML', 'Python Programming' => 'Python',
         'Advanced Flutter Animations' => 'Dart', 'Vue.js 3 Essentials' => 'JavaScript',
     ];
 
@@ -513,7 +513,7 @@ class DemoSeeder extends Seeder
                 ],
             ],
             [
-                'title' => 'Docker and CI/CD', 'photo' => 'docker.png', 'tag' => 'DevOps', 'level' => 'intermediate', 'teacher' => 0,
+                'title' => 'Docker and CI-CD', 'photo' => 'docker.png', 'tag' => 'DevOps', 'level' => 'intermediate', 'teacher' => 0,
                 'summary' => 'Package apps in containers and ship them automatically with CI/CD pipelines.',
                 'learn' => ['Write Dockerfiles', 'Run multi-container apps', 'Build CI pipelines', 'Deploy automatically'],
                 'sections' => [
@@ -586,7 +586,7 @@ class DemoSeeder extends Seeder
     {
         $paths = [
             ['Front-end developer', 'bx-code-alt', 'blue', 'beginner', 'Go from your first HTML page to interactive React apps.', 'Learn the three languages of the web, then build modern interfaces with React. Every course ends with a project for your portfolio.', ['HTML Basics', 'CSS Fundamentals', 'JavaScript Essentials', 'React.js Crash Course']],
-            ['Back-end developer', 'bx-server', 'green', 'intermediate', 'Build and deploy web applications with PHP and Laravel.', 'Start with the command line, build full applications with Laravel, then ship them with Docker and CI/CD.', ['Linux Command Line', 'Laravel From Zero', 'Docker and CI/CD']],
+            ['Back-end developer', 'bx-server', 'green', 'intermediate', 'Build and deploy web applications with PHP and Laravel.', 'Start with the command line, build full applications with Laravel, then ship them with Docker and CI-CD.', ['Linux Command Line', 'Laravel From Zero', 'Docker and CI-CD']],
             ['Mobile app developer', 'bx-mobile-alt', 'orange', 'beginner', 'Publish apps for Android and iOS.', 'Begin with cross-platform apps in Flutter, then learn the native tools for Android and iOS.', ['Flutter Mobile Apps', 'Android with Kotlin', 'SwiftUI for iOS']],
             ['Cybersecurity analyst', 'bx-shield-quarter', 'red', 'beginner', 'Understand networks and learn how attackers think.', 'Learn how networks work, get comfortable on Linux, then practice ethical hacking and network defence.', ['Computer Networks Basics', 'Linux Command Line', 'Ethical Hacking Basics', 'Network Security']],
             ['Data scientist', 'bx-line-chart', 'purple', 'beginner', 'Analyse data and build your first machine learning models.', 'Learn Python properly, use it to explore real data, then train and evaluate machine learning models.', ['Python Programming', 'Python for Data Science', 'Machine Learning Introduction']],

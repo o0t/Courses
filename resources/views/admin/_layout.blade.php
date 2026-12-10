@@ -16,7 +16,7 @@
                     'admin.coupons.index' => 'Coupons',
                     'admin.reports.index' => 'Support tickets',
                     'admin.settings.edit' => 'Settings',
-                    'activity' => 'Activity log',
+                    'admin.activity' => 'Activity log',
                 ] as $routeName => $label)
                     <li class="nav-item">
                         <a href="{{ route($routeName) }}" @class(['nav-link', 'active' => request()->routeIs($section = preg_replace('/\.(index|edit)$/', '.*', $routeName))]) @if (! request()->routeIs($section)) style="color: rgba(255,255,255,.75)" @endif>{{ __($label) }}</a>

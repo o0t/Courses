@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FinanceController;
@@ -37,6 +38,7 @@ Route::middleware(['auth', 'activity', 'role:admin'])->prefix('activity')->group
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('activity-log', ActivityLogController::class)->name('activity');
 
     Route::get('users', [UserController::class, 'index'])->name('users.index');
     Route::put('users/{user}/role', [UserController::class, 'updateRole'])->name('users.role');

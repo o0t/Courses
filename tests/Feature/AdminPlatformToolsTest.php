@@ -124,4 +124,21 @@ class AdminPlatformToolsTest extends TestCase
 
         $this->actingAs(User::factory()->create()->assignRole('teacher'))->get(route('teacher.course.analytics', $course->url))->assertNotFound();
     }
+
+    public function test_demo_activity_log_shows_sample_events_and_filters_them(): void
+    {
+        User::factory()->count(3)->create();
+
+        $this->actingAs($this->admin)->get(route('admin.activity'))
+            ->assertOk()
+            ->assertSee('Sample entries for the demo')
+            ->assertSee('Signed in');
+
+        $this->actingAs($this->admin)->get(route('admin.activity', ['type' => 'refund']))
+            ->assertOk()
+            ->assertDontSee('Failed sign-in</span>', false);
+
+        $this->actingAs($this->admin)->get(route('admin.activity', ['type' => 'nonsense']))->assertSessionHasErrors('type');
+        $this->actingAs(User::factory()->create()->assignRole('member'))->get(route('admin.activity'))->assertForbidden();
+    }
 }

@@ -94,21 +94,25 @@ class ViewContentController extends Controller
     public function index($title)
     {
 
-        $course = Courses::where('title', $title)->first();
+        $course = Courses::where('title', $title)->firstOrFail();
 
-        $check = Subscribers::where('user_id', Auth::user()->id)->where('courses_id', $course->id)->exists();
+        $isOwner = $course->user_id === Auth::id();
+        $isSubscribed = Subscribers::where('user_id', Auth::id())->where('courses_id', $course->id)->exists();
 
-        if (! $course && ! $check) {
-            return back();
+        if (! $isOwner && ! $isSubscribed) {
+            return redirect()->route('course.view', ['title' => $course->url]);
         }
 
         $categories = Tag::get();
 
         $contents = Content::where('courses_id', $course->id)->get();
 
-        $user_activities = user_activities::where('user_id', Auth::user()->id)->where('courses_id', $course->id)->get()->last();
+        $lastActivity = user_activities::where('user_id', Auth::id())->where('courses_id', $course->id)->latest('id')->first();
 
-        $content = Content::where('courses_id', $course->id)->where('serial', $user_activities->serial)->first();
+        $content = Content::where('courses_id', $course->id)
+            ->when($lastActivity, fn ($query) => $query->where('serial', $lastActivity->serial))
+            ->orderBy('serial')
+            ->first();
 
         return view('course.course-content', compact('course', 'categories', 'contents', 'content'));
 
@@ -116,63 +120,56 @@ class ViewContentController extends Controller
 
     public function Get_Content_From_Token($title, $token)
     {
+        [$course, $content] = $this->findCourseContent($title, $token);
 
-        $course = Courses::where('title', $title)->first();
-
-        $content = Content::where('token', $token)->first();
-
-        $CreateActivities = user_activities::create([
-            'user_id' => Auth::user()->id,
-            'courses_id' => $course->id,
-            'serial' => $content->serial,
-        ]);
+        $this->recordPosition($course, $content->serial);
 
         return redirect()->route('course.content', compact('title'));
     }
 
     public function NextPage($title, $token)
     {
+        [$course, $content] = $this->findCourseContent($title, $token);
 
-        $course = Courses::where('title', $title)->first();
+        $next = Content::where('courses_id', $course->id)->where('serial', '>', $content->serial)->orderBy('serial')->first();
 
-        $user_activities = user_activities::where('user_id', Auth::user()->id)->where('courses_id', $course->id)->get()->last();
-
-        $content = Content::where('token', $token)->first();
-
-        $NextPage = $user_activities->serial + 1;
-
-        $CreateActivities = user_activities::create([
-            'user_id' => Auth::user()->id,
-            'courses_id' => $course->id,
-            'serial' => $NextPage,
-        ]);
+        if ($next) {
+            $this->recordPosition($course, $next->serial);
+        }
 
         return redirect()->route('course.content', compact('title'));
-
     }
 
     public function PreviousPage($title, $token)
     {
+        [$course, $content] = $this->findCourseContent($title, $token);
 
-        $course = Courses::where('title', $title)->first();
+        $previous = Content::where('courses_id', $course->id)->where('serial', '<', $content->serial)->orderByDesc('serial')->first();
 
-        $user_activities = user_activities::where('user_id', Auth::user()->id)->where('courses_id', $course->id)->get()->last();
-
-        $content = Content::where('token', $token)->first();
-
-        if ($user_activities->serial != 1) {
-            $PreviousPage = $user_activities->serial - 1;
-
-            $CreateActivities = user_activities::create([
-                'user_id' => Auth::user()->id,
-                'courses_id' => $course->id,
-                'serial' => $PreviousPage,
-            ]);
-
-            return redirect()->route('course.content', compact('title'));
-        } else {
-            return back();
+        if ($previous) {
+            $this->recordPosition($course, $previous->serial);
         }
 
+        return redirect()->route('course.content', compact('title'));
+    }
+
+    /**
+     * @return array{0: Courses, 1: Content}
+     */
+    private function findCourseContent(string $title, string $token): array
+    {
+        $course = Courses::where('title', $title)->firstOrFail();
+        $content = Content::where('courses_id', $course->id)->where('token', $token)->firstOrFail();
+
+        return [$course, $content];
+    }
+
+    private function recordPosition(Courses $course, int $serial): void
+    {
+        user_activities::create([
+            'user_id' => Auth::id(),
+            'courses_id' => $course->id,
+            'serial' => $serial,
+        ]);
     }
 }

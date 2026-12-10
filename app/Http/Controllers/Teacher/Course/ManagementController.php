@@ -131,26 +131,18 @@ class ManagementController extends Controller
                 }
             }
 
-            // if ($request->hasFile('image')) {
-            //     $uniqueName = Str::random(10) . '.' . $request->file('image')->getClientOriginalExtension();
-            //     $path = Storage::disk('public')->putFileAs('course_img', $request->file('image'), $uniqueName);
-            // }else{
-            //     $path =  $course->photo;
-            // }
+            $photo = $course->photo;
 
             if ($request->hasFile('image')) {
                 $uniqueName = Str::random(10).'.'.$request->file('image')->getClientOriginalExtension();
-                $path = Storage::disk('public')->putFileAs('course_img', $request->file('image'), $uniqueName);
-                $course->photo = $path; // Update the course's photo path
-            } else {
-                $path = $course->photo; // Keep the existing photo path
+                $photo = 'storage/'.Storage::disk('public')->putFileAs('course_img', $request->file('image'), $uniqueName);
             }
 
             $course->update([
                 'title' => $request->title,
                 'level' => $request->level,
-                'url' => $request->input('course-url'), // Use input method for the key with a hyphen
-                'photo' => 'storage/'.$path,
+                'url' => $request->input('course-url'),
+                'photo' => $photo,
             ]);
 
             toast(__('The course was updated successfully'), 'success');

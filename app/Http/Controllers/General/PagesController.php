@@ -4,9 +4,11 @@ namespace App\Http\Controllers\General;
 
 use App\Http\Controllers\Controller;
 use App\Models\Articles;
+use App\Models\Content;
 use App\Models\Courses;
 use App\Models\Information;
 use App\Models\Projects;
+use App\Models\User;
 use finfo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,7 +21,12 @@ class PagesController extends Controller
     public function index()
     {
         $categories = Tag::get();
-        $Information = Information::find(1);
+        $Information = new Information([
+            'courses' => Courses::count(),
+            'students' => User::whereHas('roles', fn ($query) => $query->where('name', 'student'))->count(),
+            'teachers' => User::whereHas('roles', fn ($query) => $query->where('name', 'teacher'))->count(),
+            'Lessons' => Content::count(),
+        ]);
 
         return view('welcom', compact('categories', 'Information'));
     }

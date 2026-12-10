@@ -105,18 +105,10 @@ class ViewCoursesController extends Controller
             $btn_subscriber = null;
         }
 
-        if ($course->introductory_video != null) {
-            // Assuming introductory_video is a string path in the database
-            $videoPath = 'public/introductory_video/'.$course->introductory_video;
+        $extension = null;
 
-            // Check if the file exists
-            if (Storage::exists($videoPath)) {
-                $extension = pathinfo($videoPath, PATHINFO_EXTENSION);
-            } else {
-                $extension = null;
-            }
-        } else {
-            $extension = null;
+        if ($course->introductory_video && Storage::disk('introductory_video')->exists($course->introductory_video)) {
+            $extension = pathinfo($course->introductory_video, PATHINFO_EXTENSION);
         }
 
         return view('course.home', compact('categories', 'course', 'btn_subscriber', 'extension'));

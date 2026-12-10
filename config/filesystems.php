@@ -60,6 +60,45 @@ return [
             'report' => false,
         ],
 
+        'videos' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/videos'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage/videos',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
+        'texts' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/texts'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage/texts',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
+        'introductory_video' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/introductory_video'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage/introductory_video',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
+        'minio' => [
+            'driver' => 's3',
+            'key' => env('MINIO_ACCESS_KEY_ID'),
+            'secret' => env('MINIO_SECRET_ACCESS_KEY'),
+            'region' => env('MINIO_DEFAULT_REGION', 'us-east-1'),
+            'bucket' => env('MINIO_BUCKET', 'raqeeb'),
+            'endpoint' => env('MINIO_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
 
     /*

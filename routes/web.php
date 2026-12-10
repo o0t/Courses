@@ -1,7 +1,57 @@
 <?php
 
+use App\Http\Controllers\Courses\SubscribeController;
+use App\Http\Controllers\Courses\ViewCoursesController;
+use App\Http\Controllers\General\PagesController;
+use App\Http\Controllers\HomeController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Public pages. Student, teacher, account, report and admin routes live in
+| their own files and are registered in bootstrap/app.php.
+|
+*/
+
+Route::get('/', [PagesController::class, 'index'])->name('index');
+
+Route::prefix('category')->group(function (): void {
+    Route::get('{category}', [PagesController::class, 'category'])->name('category');
+    Route::get('{category}/courses/latest', [PagesController::class, 'LatestCategoryCourses'])->name('category.courses.latest');
+    Route::get('{category}/courses/oldest', [PagesController::class, 'OldestCategoryCourses'])->name('category.courses.oldest');
 });
+
+Route::prefix('course')->group(function (): void {
+    Route::get('{title}', [ViewCoursesController::class, 'index'])->name('course.view');
+    Route::get('{title}/subscribe', [SubscribeController::class, 'subscribe'])->name('course.subscribe');
+    Route::post('search', [PagesController::class, 'FormSearchCourses'])->name('course.search');
+    Route::get('introductory_video/{name}', [ViewCoursesController::class, 'Get_Introductory_Video'])->name('get.introductory_video');
+});
+
+Route::prefix('projects')->group(function (): void {
+    Route::get('/', [PagesController::class, 'Projects'])->name('projects.home');
+    Route::get('images/{name}', [PagesController::class, 'ProjectImages'])->name('projects.images');
+    Route::get('{token}/details', [PagesController::class, 'ProjectDetails'])->name('projects.details');
+});
+
+Route::prefix('articles')->group(function (): void {
+    Route::get('/', [PagesController::class, 'Articles'])->name('articles.home');
+    Route::get('images/{name}', [PagesController::class, 'ArticleImages'])->name('articles.images');
+    Route::get('{token}details', [PagesController::class, 'ArticleDetails'])->name('articles.details');
+});
+
+Route::get('lan/{locale}', function (string $locale) {
+    if (in_array($locale, ['ar', 'en'], true)) {
+        session()->put('locale', $locale);
+    }
+
+    return redirect()->back();
+})->name('lan');
+
+Auth::routes();
+
+Route::get('/home', [HomeController::class, 'index'])->name('home');

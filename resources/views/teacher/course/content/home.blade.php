@@ -18,7 +18,11 @@
     <div class="container-xl mt-4">
             {{-- Nav / End --}}
             <br>
-            <div class="d-flex justify-content-end mb-3"><button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-report"><i class="bx bx-plus me-1"></i>{{ __('Add lesson or section') }}</button></div>
+            <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+                <a href="{{ route('teacher.course.interactive.create', [$Course->url, 'quiz']) }}" class="btn btn-outline-primary"><i class="bx bx-list-check me-1"></i>{{ __('Add quiz') }}</a>
+                <a href="{{ route('teacher.course.interactive.create', [$Course->url, 'exercise']) }}" class="btn btn-outline-primary"><i class="bx bx-code-block me-1"></i>{{ __('Add coding exercise') }}</a>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-report"><i class="bx bx-plus me-1"></i>{{ __('Add lesson or section') }}</button>
+            </div>
 
 
             <br><br><br>
@@ -61,7 +65,7 @@
                                 <tr @class(['table-active fw-bold' => $content->isSection()])>
                                     <td>{{ $content->serial }}</td>
                                     <td>{{ $content->title }}</td>
-                                    <td>@if ($content->isSection())<span class="badge bg-dark-lt">{{ __('Section') }}</span>@else<span class="badge bg-blue-lt"><i class="bx {{ ['video' => 'bx-play-circle', 'file' => 'bx-file', 'txt' => 'bx-text'][$content->type] ?? 'bx-book' }} me-1"></i>{{ __($content->type) }}</span>@endif</td>
+                                    <td>@if ($content->isSection())<span class="badge bg-dark-lt">{{ __('Section') }}</span>@else<span class="badge bg-blue-lt"><i class="bx {{ \App\Models\Content::TYPE_ICONS[$content->type] ?? 'bx-book' }} me-1"></i>{{ __($content->type) }}</span>@endif</td>
                                     <td><span class="badge {{ $content->status === 'general' ? 'bg-green-lt' : 'bg-secondary-lt' }}">{{ __($content->status) }}</span></td>
                                     <td class="text-nowrap">
                                         <form action="{{ route('teacher.course.contents.move', [$content, 'up']) }}" method="POST" class="d-inline">
@@ -85,7 +89,7 @@
                                         @endunless
                                     </td>
                                     <td>
-                                        <a href="{{ route('teacher.course.contents.edit', $content) }}" class="btn btn-success w-100" title="{{ __('Edit') }}">
+                                        <a href="{{ ($content->isQuiz() || $content->isExercise()) ? route('teacher.course.interactive.edit', $content) : route('teacher.course.contents.edit', $content) }}" class="btn btn-success w-100" title="{{ __('Edit') }}">
                                             <i class='bx bxs-edit'></i>
                                         </a>
                                     </td>

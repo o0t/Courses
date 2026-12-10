@@ -5,8 +5,12 @@ namespace App\Http\Controllers\Courses;
 use App\Http\Controllers\Controller;
 use App\Models\Content;
 use App\Models\Courses;
+use App\Models\QuizAttempt;
 use App\Models\user_activities;
+use App\Services\LearningProgress;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 use Spatie\Tags\Tag;
 
 class ViewContentController extends Controller
@@ -16,7 +20,7 @@ class ViewContentController extends Controller
         $this->middleware('auth');
     }
 
-    public function index($title)
+    public function index(string $title, LearningProgress $progress): View|RedirectResponse
     {
 
         $course = Courses::where('title', $title)->firstOrFail();
@@ -35,7 +39,12 @@ class ViewContentController extends Controller
 
         $content = ($lastActivity ? $lessons->firstWhere('serial', $lastActivity->serial) : null) ?? $lessons->first();
 
-        return view('course.course-content', compact('course', 'categories', 'contents', 'content'));
+        $completedIds = $progress->completedLessonIds(Auth::user(), $course);
+        $lastAttempt = $content?->isQuiz()
+            ? QuizAttempt::where('user_id', Auth::id())->where('content_id', $content->id)->latest('id')->first()
+            : null;
+
+        return view('course.course-content', compact('course', 'categories', 'contents', 'content', 'completedIds', 'lastAttempt'));
 
     }
 

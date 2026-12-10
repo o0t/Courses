@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Teacher\Content\ContentController;
 use App\Http\Controllers\Teacher\Content\ContentManagementController;
+use App\Http\Controllers\Teacher\Content\InteractiveLessonController;
 use App\Http\Controllers\Teacher\Course\AssistantController;
 use App\Http\Controllers\Teacher\Course\CourseInfoController;
 use App\Http\Controllers\Teacher\Course\ManagementController;
@@ -32,6 +33,10 @@ Route::middleware(['auth', 'role_or_permission:teacher|admin'])->prefix('teacher
             Route::get('/{url}/content', [ContentManagementController::class, 'index'])->name('teacher.course.contents.home');
             Route::post('/{url}/content/create', [ContentController::class, 'store'])->name('teacher.course.contents.create');
             Route::get('/{content}/content/edit', [ContentController::class, 'edit'])->name('teacher.course.contents.edit');
+            Route::get('/{url}/interactive/{type}/create', [InteractiveLessonController::class, 'create'])->whereIn('type', ['quiz', 'exercise'])->name('teacher.course.interactive.create');
+            Route::post('/{url}/interactive/{type}', [InteractiveLessonController::class, 'store'])->whereIn('type', ['quiz', 'exercise'])->name('teacher.course.interactive.store');
+            Route::get('/{content}/interactive/edit', [InteractiveLessonController::class, 'edit'])->name('teacher.course.interactive.edit');
+            Route::put('/{content}/interactive', [InteractiveLessonController::class, 'update'])->name('teacher.course.interactive.update');
             Route::put('/{content}/content', [ContentController::class, 'update'])->name('teacher.course.contents.update');
             Route::delete('/{content}/content', [ContentController::class, 'destroy'])->name('teacher.course.contents.delete');
             Route::post('/{content}/content/move/{direction}', [ContentController::class, 'move'])

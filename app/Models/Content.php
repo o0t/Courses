@@ -6,11 +6,24 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Content extends Model
 {
     use HasFactory;
+
+    /** Minimum score, in percent, that completes a quiz lesson. */
+    public const QUIZ_PASS_PERCENT = 70;
+
+    /** Lesson types and their icons. */
+    public const TYPE_ICONS = [
+        'video' => 'bx-play-circle',
+        'file' => 'bx-file',
+        'txt' => 'bx-text',
+        'quiz' => 'bx-list-check',
+        'exercise' => 'bx-code-block',
+    ];
 
     protected $guarded = [];
 
@@ -55,6 +68,49 @@ class Content extends Model
     public function scopeLessons(Builder $query): void
     {
         $query->where(fn (Builder $query) => $query->whereNull('is_section')->orWhere('is_section', '!=', 'yes'));
+    }
+
+    public function isQuiz(): bool
+    {
+        return $this->type === 'quiz';
+    }
+
+    public function isExercise(): bool
+    {
+        return $this->type === 'exercise';
+    }
+
+    /**
+     * Quiz questions stored as JSON in the content column.
+     *
+     * @return list<array{question: string, options: list<string>, answer: int}>
+     */
+    public function quizQuestions(): array
+    {
+        $data = $this->isQuiz() ? json_decode((string) $this->content, true) : null;
+
+        return is_array($data['questions'] ?? null) ? $data['questions'] : [];
+    }
+
+    /**
+     * Coding exercise stored as JSON in the content column.
+     *
+     * @return array{instructions: string, starter: string, tests: list<array{name: string, code: string}>}
+     */
+    public function exercise(): array
+    {
+        $data = $this->isExercise() ? json_decode((string) $this->content, true) : null;
+
+        return [
+            'instructions' => (string) ($data['instructions'] ?? ''),
+            'starter' => (string) ($data['starter'] ?? ''),
+            'tests' => is_array($data['tests'] ?? null) ? $data['tests'] : [],
+        ];
+    }
+
+    public function completions(): HasMany
+    {
+        return $this->hasMany(LessonCompletion::class);
     }
 
     protected static function booted(): void

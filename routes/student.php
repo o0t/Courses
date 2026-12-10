@@ -4,6 +4,7 @@ use App\Http\Controllers\Courses\ContentFileController;
 use App\Http\Controllers\Courses\ViewContentController;
 use App\Http\Controllers\Student\ArticleController;
 use App\Http\Controllers\Student\CommentsController;
+use App\Http\Controllers\Student\LessonProgressController;
 use App\Http\Controllers\Student\ProjectController;
 use App\Http\Controllers\Student\StudentInteractions;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,9 @@ Route::group(['prefix' => 'course'], function () {
     Route::get('{title}/content/{token}/next', [ViewContentController::class, 'NextPage'])->name('course.content.next');
     Route::get('{title}/content/{token}/previous', [ViewContentController::class, 'PreviousPage'])->name('course.content.previous');
     Route::get('{title}/content/{token}/file', [ContentFileController::class, 'lesson'])->middleware('auth')->name('course.content.file');
+    Route::post('{title}/content/{token}/complete', [LessonProgressController::class, 'toggle'])->name('course.content.complete');
+    Route::post('{title}/content/{token}/quiz', [LessonProgressController::class, 'submitQuiz'])->middleware('throttle:20,1')->name('course.content.quiz');
+    Route::post('{title}/content/{token}/exercise', [LessonProgressController::class, 'solveExercise'])->middleware('throttle:30,1')->name('course.content.exercise');
 
 });
 

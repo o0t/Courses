@@ -8,6 +8,7 @@ use App\Models\Comments;
 use App\Models\Content;
 use App\Models\Courses;
 use App\Models\LearningPath;
+use App\Models\LessonCompletion;
 use App\Models\Likes;
 use App\Models\Note;
 use App\Models\Projects;
@@ -62,7 +63,9 @@ class DemoSeeder extends Seeder
 
         $courses = collect($this->catalog())->map(fn (array $data, int $index) => $this->course($data, $teachers[$data['teacher']], $index));
 
+        $this->interactiveLessons($courses);
         $this->subscribe($students, $courses, $demoStudent);
+        $this->completions($students, $courses, $demoStudent);
         $this->comments($courses);
         $this->studentWork($students, $courses);
         $this->reports($students);
@@ -626,6 +629,141 @@ class DemoSeeder extends Seeder
                 'is_featured' => $index < 6,
                 'created_at' => now()->subDays($index * 3),
             ]);
+        }
+    }
+
+    /**
+     * A quiz in five courses and coding exercises in the JavaScript courses.
+     *
+     * @param  Collection<int, Courses>  $courses
+     */
+    private function interactiveLessons(Collection $courses): void
+    {
+        $quizzes = [
+            'HTML Basics' => [
+                ['Which tag creates a link?', ['<link>', '<a>', '<href>', '<url>'], 1],
+                ['Which element is best for the main navigation?', ['<div>', '<nav>', '<menu>', '<section>'], 1],
+                ['Which attribute gives an image alternative text?', ['title', 'src', 'alt', 'desc'], 2],
+            ],
+            'CSS Fundamentals' => [
+                ['Which property makes a flex container?', ['display: flex', 'position: flex', 'flex: 1', 'float: flex'], 0],
+                ['What does the box model include?', ['Only width and height', 'Content, padding, border and margin', 'Margin and color', 'Font and line height'], 1],
+                ['Which selector targets an element with id "menu"?', ['.menu', 'menu', '#menu', '*menu'], 2],
+            ],
+            'JavaScript Essentials' => [
+                ['Which keyword declares a value that cannot be reassigned?', ['var', 'let', 'const', 'static'], 2],
+                ['What does [1, 2, 3].map(n => n * 2) return?', ['[2, 4, 6]', '[1, 2, 3]', '6', 'undefined'], 0],
+                ['What is the type of null in JavaScript?', ['"null"', '"undefined"', '"object"', '"number"'], 2],
+                ['Which method adds an item to the end of an array?', ['shift()', 'push()', 'pop()', 'concat()'], 1],
+            ],
+            'Python Programming' => [
+                ['How do you start a function in Python?', ['function f():', 'def f():', 'fn f():', 'func f():'], 1],
+                ['What does len([1, 2, 3]) return?', ['2', '3', '4', 'An error'], 1],
+                ['Which type is immutable?', ['list', 'dict', 'set', 'tuple'], 3],
+            ],
+            'Laravel From Zero' => [
+                ['Which command creates a model?', ['php artisan make:model', 'php artisan new:model', 'composer model', 'php make model'], 0],
+                ['Where are web routes defined?', ['app/routes.php', 'routes/web.php', 'config/routes.php', 'public/web.php'], 1],
+                ['What is Eloquent?', ['A template engine', 'The ORM', 'A queue driver', 'A test runner'], 1],
+            ],
+        ];
+
+        $exercises = [
+            'JavaScript Essentials' => [
+                [
+                    'title' => 'Exercise: sum of two numbers',
+                    'instructions' => "Write a function sum(a, b) that returns the sum of a and b.\nUse console.log to try it.",
+                    'starter' => "function sum(a, b) {\n    // your code here\n}\n\nconsole.log(sum(2, 3));\n",
+                    'tests' => [['name' => 'sum(2, 3) is 5', 'code' => 'sum(2, 3) === 5'], ['name' => 'Works with negatives', 'code' => 'sum(-4, 1) === -3'], ['name' => 'Works with zero', 'code' => 'sum(0, 0) === 0']],
+                ],
+                [
+                    'title' => 'Exercise: filter even numbers',
+                    'instructions' => 'Write a function evens(numbers) that returns a new array with only the even numbers.',
+                    'starter' => "function evens(numbers) {\n    // your code here\n}\n",
+                    'tests' => [['name' => 'Keeps even numbers', 'code' => 'JSON.stringify(evens([1, 2, 3, 4])) === "[2,4]"'], ['name' => 'Empty array stays empty', 'code' => 'evens([]).length === 0'], ['name' => 'Does not change the input', 'code' => '(() => { const list = [1, 2]; evens(list); return list.length === 2; })()']],
+                ],
+            ],
+            'React.js Crash Course' => [
+                [
+                    'title' => 'Exercise: update state immutably',
+                    'instructions' => "Write a function addTodo(todos, text) that returns a NEW array with { text, done: false } added at the end.\nDo not change the original array — React needs a new reference.",
+                    'starter' => "function addTodo(todos, text) {\n    // your code here\n}\n",
+                    'tests' => [['name' => 'Adds the todo', 'code' => 'addTodo([], "Learn").length === 1'], ['name' => 'New todo is not done', 'code' => 'addTodo([], "Learn")[0].done === false'], ['name' => 'Returns a new array', 'code' => '(() => { const list = []; return addTodo(list, "x") !== list && list.length === 0; })()']],
+                ],
+            ],
+        ];
+
+        foreach ($courses as $course) {
+            $added = 0;
+
+            foreach ($exercises[$course->title] ?? [] as $exercise) {
+                Content::create([
+                    'courses_id' => $course->id,
+                    'title' => $exercise['title'],
+                    'type' => 'exercise',
+                    'content' => json_encode(['language' => 'javascript'] + $exercise, JSON_UNESCAPED_UNICODE),
+                ]);
+                $added++;
+            }
+
+            if (isset($quizzes[$course->title])) {
+                Content::create([
+                    'courses_id' => $course->id,
+                    'title' => 'Final quiz',
+                    'type' => 'quiz',
+                    'content' => json_encode(['questions' => array_map(
+                        fn (array $question) => ['question' => $question[0], 'options' => $question[1], 'answer' => $question[2]],
+                        $quizzes[$course->title],
+                    )], JSON_UNESCAPED_UNICODE),
+                ]);
+                $added++;
+                $course->increment('count_tests');
+            }
+
+            if ($added > 0) {
+                $course->increment('count_lessons', $added);
+            }
+        }
+    }
+
+    /**
+     * Finished lessons, so progress bars and the demo student's streak have data.
+     *
+     * @param  Collection<int, User>  $students
+     * @param  Collection<int, Courses>  $courses
+     */
+    private function completions(Collection $students, Collection $courses, User $demoStudent): void
+    {
+        $demoShare = ['HTML Basics' => 1.0, 'CSS Fundamentals' => 0.6, 'JavaScript Essentials' => 0.3, 'Laravel From Zero' => 0.1];
+        $day = 0;
+
+        foreach ($courses->whereIn('title', array_keys($demoShare)) as $course) {
+            $lessons = Content::lessons()->where('courses_id', $course->id)->orderBy('serial')->get();
+            $done = $lessons->take((int) round($lessons->count() * $demoShare[$course->title]));
+
+            foreach ($done as $lesson) {
+                LessonCompletion::create([
+                    'user_id' => $demoStudent->id, 'content_id' => $lesson->id, 'course_id' => $course->id,
+                    'created_at' => ($daysAgo = max(0, 6 - intdiv($day++, 3))) === 0 ? now()->subMinutes($day * 5) : now()->subDays($daysAgo)->setTime(18, 0),
+                ]);
+            }
+
+            $next = $lessons->get($done->count()) ?? $lessons->last();
+            user_activities::create(['user_id' => $demoStudent->id, 'courses_id' => $course->id, 'serial' => $next->serial]);
+        }
+
+        $javascript = $courses->firstWhere('title', 'JavaScript Essentials');
+        $next = Content::lessons()->where('courses_id', $javascript->id)->whereNotIn('id', LessonCompletion::where('user_id', $demoStudent->id)->pluck('content_id'))->orderBy('serial')->first();
+        user_activities::create(['user_id' => $demoStudent->id, 'courses_id' => $javascript->id, 'serial' => $next->serial]);
+
+        foreach ($students->reject(fn (User $student) => $student->is($demoStudent)) as $student) {
+            Subscribers::where('user_id', $student->id)->pluck('courses_id')->each(function (int $courseId) use ($student): void {
+                Content::lessons()->where('courses_id', $courseId)->orderBy('serial')->limit(fake()->numberBetween(0, 8))->get()
+                    ->each(fn (Content $lesson) => LessonCompletion::create([
+                        'user_id' => $student->id, 'content_id' => $lesson->id, 'course_id' => $courseId,
+                        'created_at' => now()->subDays(fake()->numberBetween(0, 40)),
+                    ]));
+            });
         }
     }
 }

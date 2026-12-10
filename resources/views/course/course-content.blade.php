@@ -1,176 +1,93 @@
 @extends('layouts.app')
-@section('title',__($course->title))
+@section('title', $content?->title ?? $course->title)
 @section('content')
-
-
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-
-        {{-- Content --}}
-        <div class="page-wrapper">
-            <!-- Page header -->
-            <div class="page-header d-print-none">
-              <div class="container-xl">
-                <div class="row g-2 align-items-center">
-                  <div class="col">
-                    @if (app()->getLocale() == 'ar')
-                        <h2 class="page-title text-light">
-                            {{ $content?->title ?? __('Course Contents') }} / {{ $course->title }}
-                        </h2>
-                    @elseif(app()->getLocale() == 'en')
-                        <h2 class="page-title text-light" dir="ltr">
-                            {{ $content?->title ?? __('Course Contents') }} / {{ $course->title }}
-                        </h2>
-                    @endif
-                  </div>
+@php
+    $lessonIcons = ['video' => 'bx-play-circle', 'file' => 'bx-file', 'txt' => 'bx-text'];
+    $lessons = $contents->reject(fn ($item) => $item->isSection())->values();
+    $position = $content ? $lessons->search(fn ($item) => $item->id === $content->id) : false;
+@endphp
+<div class="page-wrapper">
+    <div class="page-header d-print-none" data-bs-theme="dark">
+        <div class="container-xl">
+            <div class="row align-items-center g-2">
+                <div class="col">
+                    <div class="page-pretitle">
+                        <a href="{{ route('course.view', $course->url) }}" style="color: rgba(255,255,255,.7)"><i class="bx bx-arrow-back"></i> {{ $course->title }}</a>
+                    </div>
+                    <h2 class="page-title text-white">{{ $content?->title ?? __('Course Contents') }}</h2>
                 </div>
-              </div>
+                @if ($position !== false)
+                    <div class="col-auto" style="color: rgba(255,255,255,.7)">
+                        {{ __('Lesson :current of :total', ['current' => $position + 1, 'total' => $lessons->count()]) }}
+                        <div class="progress progress-sm mt-1" style="width: 160px">
+                            <div class="progress-bar" style="width: {{ round(($position + 1) / max($lessons->count(), 1) * 100) }}%"></div>
+                        </div>
+                    </div>
+                @endif
             </div>
-            <!-- Page body -->
-            <div class="page-body">
-              <div class="container-xl">
-                <div class="row row-cards">
-                  <div class="col-lg-8">
-                    <div class="card card-lg">
-                      <div class="card-body">
-                        <div class="markdown">
-                          @if ($content)
-                            <h1>{{ $content->title }}</h1>
-                            <br>
+        </div>
+    </div>
 
-
+    <div class="page-body">
+        <div class="container-xl">
+            <div class="row row-cards">
+                <div class="col-lg-8">
+                    @if ($content)
+                        <div class="card mb-3">
                             @include('course._content')
-
-                            @include('course._user-action')
-
-                            <div class="hr-text">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(114, 126, 140, 1);transform: ;msFilter:;"><path d="M18 7c0-1.103-.897-2-2-2H4c-1.103 0-2 .897-2 2v10c0 1.103.897 2 2 2h12c1.103 0 2-.897 2-2v-3.333L22 17V7l-4 3.333V7zm-1.998 10H4V7h12l.001 4.999L16 12l.001.001.001 4.999z"></path></svg>
-                            </div>
-
-
-                            {{-- Buttons Next --}}
-                              @if (app()->getLocale() == 'en')
-                                    <div class="d-flex">
-                                        <a href="{{ route('course.content.previous',['title'=> $course->title,'token'=> $content->token]) }}" class="btn btn-outline-dark ms-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(114, 126, 140, 1);transform: ;msFilter:;"><path d="M12.707 17.293 8.414 13H18v-2H8.414l4.293-4.293-1.414-1.414L4.586 12l6.707 6.707z"></path></svg>
-                                            {{ __('Previous page') }}
-                                        </a>
-                                        <a href="{{ route('course.content.next',['title'=> $course->title,'token'=> $content->token]) }}" class="btn btn-outline-dark ms-auto">
-                                            {{ __('Next Page') }}
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(114, 126, 140, 1);transform: ;msFilter:;"><path d="m11.293 17.293 1.414 1.414L19.414 12l-6.707-6.707-1.414 1.414L15.586 11H6v2h9.586z"></path></svg>
-                                        </a>
-                                    </div>
-                                @elseif (app()->getLocale() == 'ar')
-                                    <div class="d-flex">
-                                        <a href="{{ route('course.content.previous',['title'=> $course->title,'token'=> $content->token]) }}" class="btn btn-outline-dark ms-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(114, 126, 140, 1);transform: ;msFilter:;"><path d="m11.293 17.293 1.414 1.414L19.414 12l-6.707-6.707-1.414 1.414L15.586 11H6v2h9.586z"></path></svg>
-                                            {{ __('Previous page') }}
-                                        </a>
-                                        <a href="{{ route('course.content.next',['title'=> $course->title,'token'=> $content->token]) }}" class="btn btn-outline-dark ms-auto">
-                                            {{ __('Next Page') }}
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(114, 126, 140, 1);transform: ;msFilter:;"><path d="M12.707 17.293 8.414 13H18v-2H8.414l4.293-4.293-1.414-1.414L4.586 12l6.707 6.707z"></path></svg>
-                                        </a>
-                                    </div>
-                              @endif
-
-                            {{-- Buttons Next / End --}}
-
-
-
-                                {{-- Description --}}
-                                    <br>
-                                    @if ($content->description != null)
-                                      <div class="hr-text">{{__('Description')}}</div>
-                                      <div class="container card">
-                                          <div class="card-body">
-                                              {!! clean($content->description) !!}
-                                          </div>
-                                      </div>
-                                    @endif
-                                {{-- Description / End --}}
-
-
-                                @include('course._user-comments')
-                          @else
-                            <p class="text-secondary">{{ __('This course has no lessons yet.') }}</p>
-                          @endif
-
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="col-lg-4">
-                    <div class="card">
-                      <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                          <div class="me-3">
-                            <img src="{{ asset('images/logo.png') }}" width="24" height="24" class="icon icon-md" >
-                          </div>
-                          <div>
-                            <small class="text-secondary"> -- </small>
-                            <h3 class="lh-1">{{ $course->title }}</h3>
-                          </div>
-                        </div>
-
-
-                        <div class="col-12">
-                            <div class="card">
-                              <div class="card-header">
-                                <h3 class="card-title">{{ __('Course Contents') }}</h3>
-                              </div>
-                              <div class="list-group list-group-flush">
-                                @if ($contents != null)
-                                @foreach ($contents as $item)
-                                    @if ($item->isSection())
-                                        <div class="list-group-header sticky-top fw-bold">{{ $item->title }}</div>
-                                    @elseif ($content?->id == $item->id)
-                                        <a href="{{ route('course.content.get', ['title' => $course->title, 'token' => $item->token]) }}" class="list-group-item list-group-item-action active" aria-current="true">
-                                            {{ $item->title }}
-                                        </a>
-                                    @else
-                                        <a href="{{ route('course.content.get', ['title' => $course->title, 'token' => $item->token]) }}" class="list-group-item list-group-item-action">
-                                            {{ $item->title }}
-                                        </a>
-                                    @endif
-                                @endforeach
-                            @endif
-
-                              </div>
+                            <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+                                @include('course._user-action')
+                                <div class="ms-auto btn-list">
+                                    <a href="{{ route('course.content.previous', ['title' => $course->title, 'token' => $content->token]) }}" @class(['btn', 'disabled' => $position === 0])>
+                                        <i class="bx bx-chevron-left"></i> {{ __('Previous page') }}
+                                    </a>
+                                    <a href="{{ route('course.content.next', ['title' => $course->title, 'token' => $content->token]) }}" @class(['btn btn-primary', 'disabled' => $position === $lessons->count() - 1])>
+                                        {{ __('Next Page') }} <i class="bx bx-chevron-right"></i>
+                                    </a>
+                                </div>
                             </div>
                         </div>
 
+                        @if ($content->description)
+                            <div class="card mb-3">
+                                <div class="card-header"><h3 class="card-title">{{ __('Description') }}</h3></div>
+                                <div class="card-body markdown">{!! clean($content->description) !!}</div>
+                            </div>
+                        @endif
 
-
-
-                      </div>
-                    </div>
-                  </div>
+                        @include('course._user-comments')
+                    @else
+                        <div class="card">
+                            <div class="empty">
+                                <div class="empty-icon"><i class="bx bx-book-open fs-1"></i></div>
+                                <p class="empty-title">{{ __('This course has no lessons yet.') }}</p>
+                            </div>
+                        </div>
+                    @endif
                 </div>
-              </div>
+
+                <div class="col-lg-4">
+                    <div class="card sticky-top" style="top: 1rem; z-index: 1;">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ __('Course Contents') }}</h3>
+                        </div>
+                        <div class="list-group list-group-flush overflow-auto" style="max-height: 70vh">
+                            @foreach ($contents as $item)
+                                @if ($item->isSection())
+                                    <div class="list-group-header fw-bold">{{ $item->title }}</div>
+                                @else
+                                    <a href="{{ route('course.content.get', ['title' => $course->title, 'token' => $item->token]) }}"
+                                       @class(['list-group-item list-group-item-action d-flex align-items-center gap-2', 'active' => $content?->id === $item->id])>
+                                        <i class="bx {{ $lessonIcons[$item->type] ?? 'bx-book' }} fs-2 text-secondary"></i>
+                                        <span>{{ $item->title }}</span>
+                                    </a>
+                                @endif
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-
-
-
-
-
-
-
-
-          <script>
-            // @formatter:off
-            document.addEventListener("DOMContentLoaded", function () {
-              window.Plyr && (new Plyr('#player-youtube'));
-            });
-            // @formatter:on
-          </script>
-          <script>
-            // @formatter:off
-            document.addEventListener("DOMContentLoaded", function () {
-              window.Plyr && (new Plyr('#player-charlotte'));
-            });
-            // @formatter:on
-          </script>
-        {{-- Content / End --}}
-
+        </div>
+    </div>
+</div>
 @endsection

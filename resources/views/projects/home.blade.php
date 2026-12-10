@@ -1,148 +1,55 @@
 @extends('layouts.app')
 @section('title', __('Projects'))
-@section('link.projects','active')
+@section('link.projects', 'active')
 @section('content')
+<div class="page-wrapper">
+    <x-page-header :title="__('Projects')" :subtitle="__('What students built while learning on Raqeeb')">
+        <x-slot:actions>
+            <form method="GET" class="d-flex gap-2">
+                <input type="search" name="search" value="{{ $search }}" class="form-control" placeholder="{{ __('Search projects') }}" aria-label="{{ __('Search projects') }}">
+                <button class="btn btn-icon" aria-label="{{ __('Search') }}"><i class="bx bx-search"></i></button>
+            </form>
+            @can('create-projects')
+                <a href="{{ route('project.create.get') }}" class="btn btn-primary"><i class="bx bx-plus me-1"></i>{{ __('Upload a project') }}</a>
+            @endcan
+        </x-slot:actions>
+    </x-page-header>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-    {{-- Content  --}}
-    <div class="page-wrapper">
-        <!-- Page header -->
-        <div class="page-header d-print-none">
-          <div class="container-xl">
-            <div class="row g-2 align-items-center">
-              <div class="col">
-                <h2 class="page-title text-light">
-                  {{ __('Projects') }}
-                </h2>
-                <div class="text-secondary mt-1">1-12 {{ __('of') }} 241 {{ __('Projects') }}</div>
-              </div>
-              <!-- Page title actions -->
-              <div class="col-auto ms-auto d-print-none">
-                <br>
-                <div class="d-flex">
-
-
-                    {{-- <div class="input-icon">
-                      <input type="text" value="" class="form-control" placeholder="Search…">
-                      <span class="input-icon-addon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg>
-                      </span>
-                    </div> --}}
-
-                    {{-- Search… --}}
-
-                    <div class="mb-3">
-                        <div class="row g-2">
-                          <div class="col">
-                            <input type="text" class="form-control" placeholder="Search for…">
-                          </div>
-                          <div class="col-auto">
-                            <a href="#" class="btn btn-icon" aria-label="Button">
-                              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg>
-                            </a>
-                          </div>
-                        </div>
-                    </div>
-                    {{-- Search… / End --}}
-
-
-                  </div>
-                  @auth
-                    @can('create-projects')
-                        <a href="{{ route('project.create.get') }}" class="btn btn-primary">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg>
-                            {{ __('Upload a project') }}
-                        </a>
-                    @endcan
-                  @endauth
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Page body -->
-        <div class="page-body">
-          <div class="container-xl">
+    <div class="page-body">
+        <div class="container-xl">
             <div class="row row-cards">
-            {{-- Projects --}}
-            @foreach ($Projects as $Project)
-                <div class="col-sm-6 col-lg-4">
-                    <div class="card card-sm">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center">
-                                <span class="avatar me-3 rounded" style="background-image: url({{ asset('user_avatar/' . $Project->user->avatar) }})"></span>
-                                <div>
-                                    <div>{{ $Project->name }}</div>
-                                    <div class="text-secondary">{{ $Project->created_at->diffForHumans() }}</div>
-                                </div>
-                                <div class="ms-auto">
-                                    <a href="#" class="text-secondary">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                            <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"></path>
-                                            <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"></path>
-                                        </svg>
-                                        {{ $Project->views }}
-                                    </a>
-                                    <a href="#" class="ms-3 text-secondary">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                            <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"></path>
-                                        </svg>
-                                        {{ $Project->likes }}
-                                    </a>
+                @forelse ($Projects as $Project)
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="card card-link-pop h-100">
+                            <a href="{{ route('projects.details', $Project->token) }}" class="d-block bg-body-tertiary text-center p-3">
+                                <img src="{{ asset('projects_img/'.($Project->image_out ?: 'projects.png')) }}" alt="{{ $Project->name }}" style="height: 150px; width: 100%; object-fit: contain;" loading="lazy">
+                            </a>
+                            <div class="card-body d-flex flex-column">
+                                <h3 class="card-title mb-1"><a href="{{ route('projects.details', $Project->token) }}" class="text-reset">{{ $Project->name }}</a></h3>
+                                @if ($Project->technologies)
+                                    <div class="text-secondary small mb-2">{{ $Project->technologies }}</div>
+                                @endif
+                                <div class="text-secondary line-clamp-2 mb-3">{{ strip_tags($Project->description) }}</div>
+                                <div class="mt-auto d-flex align-items-center gap-2">
+                                    <x-avatar :user="$Project->user" size="xs" />
+                                    <span class="small">{{ $Project->user?->first_name }} {{ $Project->user?->last_name }}</span>
+                                    <span class="ms-auto text-secondary small"><i class="bx bx-show"></i> {{ $Project->views }}</span>
+                                    <span class="text-secondary small"><i class="bx bx-heart"></i> {{ $Project->likes }}</span>
                                 </div>
                             </div>
-                            <br>
-
-                            <a href="{{ route('projects.details',$Project->token) }}">
-                                <img src="{{ asset('projects_img/projects.png') }}" class="card-img-top" alt="" style="max-height: 289px;max-width: 384px;">
-                            </a>
-
                         </div>
                     </div>
-                </div>
-
-                <script>
-
-                    // $(document).ready(function() {
-                    //     const ImageName = '{{ $Project->image_out }}';
-                    //     const url = '{{ route('projects.images', ['name' => '__name__']) }}'.replace('__name__', encodeURIComponent(ImageName));
-                    //     const loadingMessage = $('#loading-{{ $Project->id }}');
-                    //     loadingMessage.show();
-
-                    //     $.get(url, function(data) {
-                    //         loadingMessage.hide();
-                    //         if (data.status === 'success') {
-                    //             $('#response-{{ $Project->id }}').html(`
-                    //             <a href="{{ route('projects.details',$Project->token) }}">
-                    //                 <img src="data:${data.mime_type};base64,${data.file_content}" class="card-img-top" alt="" style="max-height: 289px;max-width: 384px;">
-                    //             </a>
-                    //             `);
-                    //         } else {
-                    //             $('#response-{{ $Project->id }}').html(`<p>${data.message}</p>`);
-                    //         }
-                    //     })
-                    //     .fail(function(jqXHR, textStatus, errorThrown) {
-                    //         loadingMessage.hide();
-                    //         $('#response-{{ $Project->id }}').html('<p>Error fetching image: ' + errorThrown + '</p>');
-                    //     });
-                    // });
-
-                </script>
-
-            @endforeach
-
-            {{-- Projects / End --}}
-            <br>
-            <div class="d-flex">
-              <ul class="pagination ms-auto">
-                {{ $Projects->links('vendor.pagination.bootstrap-4') }}
-              </ul>
+                @empty
+                    <div class="col-12">
+                        <div class="empty">
+                            <div class="empty-icon"><i class="bx bx-rocket fs-1"></i></div>
+                            <p class="empty-title">{{ __('No projects found') }}</p>
+                        </div>
+                    </div>
+                @endforelse
             </div>
-          </div>
+            <div class="mt-4">{{ $Projects->links() }}</div>
         </div>
-      </div>
-    {{-- Content / End --}}
+    </div>
+</div>
 @endsection

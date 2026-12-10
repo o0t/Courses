@@ -1,75 +1,38 @@
 @extends('layouts.app')
-@section('title', __('Article Details'))
-@section('link.articles','active')
+@section('title', $Article->title)
+@section('link.articles', 'active')
 @section('content')
+<div class="page-wrapper">
+    <x-page-header :pretitle="__('Articles')" :title="$Article->title" />
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-    {{-- Content  --}}
-    <div class="page-wrapper">
-        <!-- Page header -->
-        <div class="page-header d-print-none">
-          <div class="container-xl">
-            <div class="row g-2 align-items-center">
-              <div class="col">
-                <h2 class="page-title text-light">
-                    {{ $Article->name }}
-                </h2>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Page body -->
-        <div class="page-body">
-          <div class="container-xl">
+    <div class="page-body">
+        <div class="container-xl">
             <div class="row justify-content-center">
-              <div class="col-lg-10 col-xl-9">
-                <div class="card card-lg">
-                  <div class="card-body markdown">
-                    <img src="{{ asset('projects_img/'.$Article->image) }}" height="400" class="card-img-top">
-                    <div id="response"></div>
-                    <br>
-                    <h1 id="whos-that-then">{{ $Article->title }}</h1>
-                    <div>
-                        {!! clean($Article->article) !!}
+                <div class="col-lg-9">
+                    <div class="card">
+                        <div class="card-body border-bottom d-flex align-items-center gap-3">
+                            <x-avatar :user="$Article->user" size="md" />
+                            <div>
+                                <div class="fw-medium">{{ $Article->user?->first_name }} {{ $Article->user?->last_name }}</div>
+                                <div class="text-secondary small">{{ $Article->created_at?->format('M j, Y') }} · {{ __(':count views', ['count' => number_format($Article->views)]) }}</div>
+                            </div>
+                            @if ($Article->courses)
+                                <a href="{{ route('course.view', $Article->courses->url) }}" class="badge bg-blue-lt ms-auto">{{ $Article->courses->title }}</a>
+                            @endif
+                        </div>
+                        @if ($Article->image && $Article->image !== 'articles.png')
+                            <img src="{{ \App\Models\Articles::imageUrl($Article->image) }}" class="card-img-top" style="max-height: 420px; object-fit: cover;" alt="">
+                        @endif
+                        <div class="card-body markdown fs-3 lh-lg">
+                            {!! clean($Article->article) !!}
+                        </div>
                     </div>
-                  </div>
-                  <div class="card-footer">
-                    {{ $Article->created_at->diffForHumans() }}
-                  </div>
+                    <div class="mt-3">
+                        <a href="{{ route('articles.home') }}" class="btn btn-ghost-secondary"><i class="bx bx-arrow-back me-1"></i>{{ __('All articles') }}</a>
+                    </div>
                 </div>
-              </div>
             </div>
-          </div>
         </div>
-      </div>
-    {{-- Content / End --}}
-
-
-       @if (config('app.storage_type_data') == 'S3')
-            <script>
-                $(document).ready(function() {
-                    const ImageName = '{{ $Article->image }}';
-                    const url = '{{ route('articles.images', ['name' => '__name__']) }}'.replace('__name__', encodeURIComponent(ImageName));
-                    const loadingMessage = $('#loading');
-                    loadingMessage.show();
-
-                    $.get(url, function(data) {
-                        loadingMessage.hide();
-                        if (data.status === 'success') {
-                            $('#response').html(`
-                                <img src="data:${data.mime_type};base64,${data.file_content}" class="card-img-top">
-                            `);
-                        } else {
-                            $('#response').html(`<p>${data.message}</p>`);
-                        }
-                    })
-                    .fail(function(jqXHR, textStatus, errorThrown) {
-                        loadingMessage.hide();
-                        $('#response').html('<p>Error fetching image: ' + errorThrown + '</p>');
-                    });
-                });
-            </script>
-       @endif
-
+    </div>
+</div>
 @endsection

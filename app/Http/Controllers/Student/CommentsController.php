@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Comments;
 use App\Models\Content;
+use App\Models\Subscribers;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class CommentsController extends Controller
 {
@@ -16,38 +18,33 @@ class CommentsController extends Controller
         $this->middleware('auth');
     }
 
-    public function CreateComment(Request $request, $token)
+    /**
+     * Add a comment to a lesson. Only the course owner and its subscribers may comment.
+     */
+    public function CreateComment(Request $request, string $token): RedirectResponse
     {
+        $content = Content::with('course')->where('token', $token)->firstOrFail();
+        $course = $content->course;
 
-        $content = Content::with('Comments.user')->where('token', $token)->first();
+        abort_unless(
+            $course && ($course->user_id === Auth::id() || Subscribers::where('user_id', Auth::id())->where('courses_id', $course->id)->exists()),
+            403
+        );
+        abort_if($content->allow_comments !== 'yes', 403);
 
-        if ($content && $content->courses->isNotEmpty()) {
-            $courseTitle = $content->courses[0]->title; // Access the title of the first course
-            $title = $courseTitle;
-        } else {
-            return back();
-        }
+        $validated = $request->validate(['comment' => ['required', 'string', 'max:5000']]);
 
-        $validator = Validator::make($request->all(), [
-            'comment' => 'required|max:5000',
-        ]);
-
-        if ($validator->fails()) {
-            toast(__('Data entry error'), 'error');
-
-            return back()->withErrors($validator)->withInput();
-        } else {
-            toast(__('Data updated successfully'), 'success');
-        }
-
-        $CreateComment = Comments::create([
-            'user_id' => Auth::user()->id,
+        Comments::create([
+            'user_id' => Auth::id(),
             'content_id' => $content->id,
-            'comment' => $request->comment,
-            'token' => $request->_token,
+            'comment' => $validated['comment'],
+            'token' => Str::uuid()->toString(),
         ]);
 
-        return redirect()->route('course.content', compact('title'));
+        $content->increment('comments');
 
+        toast(__('Comment added'), 'success');
+
+        return redirect()->to(route('course.content.get', ['title' => $course->title, 'token' => $content->token]).'#comments');
     }
 }

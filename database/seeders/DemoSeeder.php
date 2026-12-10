@@ -1,0 +1,506 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\AboutCourse;
+use App\Models\Articles;
+use App\Models\Comments;
+use App\Models\Content;
+use App\Models\Courses;
+use App\Models\Likes;
+use App\Models\Note;
+use App\Models\Projects;
+use App\Models\Report;
+use App\Models\Subscribers;
+use App\Models\User;
+use App\Models\user_activities;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/**
+ * Realistic showcase data for the demo site: named teachers, real course outlines,
+ * students with subscriptions, and comments, projects, articles and reports.
+ */
+class DemoSeeder extends Seeder
+{
+    private const SEED_VIDEO = 'd195194e-d9fe-44d9-b4f6-7a83c438d41a-1725947301.mp4';
+
+    private const SEED_PDF = 'd195194e-d9fe-44d9-b4f6-7a83c438d41a-1725947301.pdf';
+
+    public function run(): void
+    {
+        fake()->seed(2026);
+
+        $admin = $this->user('Rayan', 'Admin', 'admin', 'admin@admin.com', 'admin', 'Platform administrator.');
+
+        $teachers = collect([
+            $this->user('Omar', 'Haddad', 'test', 'test@test.com', 'teacher', 'Full-stack developer with 10 years of experience building web apps with Laravel and Vue.'),
+            $this->user('Lina', 'Saleh', 'lina', 'lina@raqeeb.test', 'teacher', 'Mobile engineer and Flutter trainer. I love turning ideas into apps.'),
+            $this->user('Khalid', 'Nasser', 'khalid', 'khalid@raqeeb.test', 'teacher', 'Security analyst and CTF player. I teach how attackers think so you can defend.'),
+            $this->user('Maya', 'Fares', 'maya', 'maya@raqeeb.test', 'teacher', 'Data scientist working on machine learning products in healthcare.'),
+        ]);
+
+        $demoStudent = $this->user('Sara', 'Ahmed', 'student', 'student@student.com', 'student', 'Computer science student learning web development.');
+        $students = User::factory(40)->create()->each(fn (User $user) => $user->assignRole('student'))->prepend($demoStudent);
+
+        $courses = collect($this->catalog())->map(fn (array $data, int $index) => $this->course($data, $teachers[$data['teacher']], $index));
+
+        $this->subscribe($students, $courses, $demoStudent);
+        $this->comments($courses);
+        $this->studentWork($students, $courses);
+        $this->reports($students);
+
+        $admin->touch();
+    }
+
+    private function user(string $firstName, string $lastName, string $username, string $email, string $role, string $about): User
+    {
+        $user = User::create([
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'username' => $username,
+            'email' => $email,
+            'about' => $about,
+            'password' => $email,
+            'email_verified_at' => now(),
+        ]);
+
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    /**
+     * @param  array{title: string, photo: string, tag: string, level: string, teacher: int, summary: string, learn: list<string>, sections: array<string, list<string>>}  $data
+     */
+    private function course(array $data, User $teacher, int $index): Courses
+    {
+        $course = Courses::create([
+            'user_id' => $teacher->id,
+            'title' => $data['title'],
+            'url' => $data['title'],
+            'photo' => 'images/Seeder/'.$data['photo'],
+            'status' => 'general',
+            'level' => $data['level'],
+            'subscribers_status' => 'free',
+            'introductory_video' => self::SEED_VIDEO,
+            'rating' => fake()->randomFloat(1, 4.2, 5),
+            'views' => fake()->numberBetween(300, 6000),
+            'token' => Str::uuid()->toString(),
+            'created_at' => now()->subDays(120 - $index * 6),
+        ]);
+
+        $course->attachTag($data['tag']);
+
+        AboutCourse::create([
+            'course_id' => $course->id,
+            'course_information' => '<p>'.e($data['summary']).'</p>',
+            'learn_course' => '<ul>'.collect($data['learn'])->map(fn (string $item) => '<li>'.e($item).'</li>')->implode('').'</ul>',
+            'benefits_course' => '<ul><li>Short, focused lessons you can finish in one sitting</li><li>Downloadable notes and exercises</li><li>Ask questions under every lesson</li><li>Build a project you can add to your portfolio</li></ul>',
+            'recommended_course' => '<p>Basic computer skills. No previous experience with '.e($data['title']).' is needed.</p>',
+        ]);
+
+        $videos = 0;
+        $lessons = 0;
+        $sectionNumber = 0;
+
+        foreach ($data['sections'] as $sectionTitle => $lessonTitles) {
+            $sectionNumber++;
+            $course->content()->create(['courses_id' => $course->id, 'title' => $sectionTitle, 'is_section' => 'yes']);
+
+            foreach ($lessonTitles as $position => $lessonTitle) {
+                $type = match (true) {
+                    $position === 0 => 'video',
+                    $position === count($lessonTitles) - 1 && $sectionNumber === count($data['sections']) => 'file',
+                    default => fake()->randomElement(['video', 'txt']),
+                };
+
+                $course->content()->create([
+                    'courses_id' => $course->id,
+                    'title' => $lessonTitle,
+                    'type' => $type,
+                    'file_name' => match ($type) {
+                        'video' => self::SEED_VIDEO,
+                        'file' => self::SEED_PDF,
+                        default => null,
+                    },
+                    'extension' => match ($type) {
+                        'video' => 'mp4',
+                        'file' => 'pdf',
+                        default => null,
+                    },
+                    'content' => $type === 'txt' ? $this->lessonText($lessonTitle, $data['title']) : null,
+                    'description' => '<p>In this lesson: '.e($lessonTitle).'. Take notes as you go and try the exercise at the end.</p>',
+                    'views' => fake()->numberBetween(40, 900),
+                ]);
+
+                $lessons++;
+                $videos += $type === 'video' ? 1 : 0;
+            }
+        }
+
+        $course->update(['count_lessons' => $lessons, 'count_videos' => $videos]);
+
+        return $course;
+    }
+
+    private function lessonText(string $lessonTitle, string $courseTitle): string
+    {
+        return '<h3>'.e($lessonTitle).'</h3>'
+            .'<p>This lesson is part of <strong>'.e($courseTitle).'</strong>. Read it once from start to finish, then go back and try every example yourself.</p>'
+            .'<h4>Key ideas</h4>'
+            .'<ul><li>What the concept is and the problem it solves</li><li>When to use it, and when a simpler option is better</li><li>The mistakes beginners make most often</li></ul>'
+            .'<h4>Example</h4>'
+            .'<pre><code>// Try this example, then change one thing at a time
+// and predict the result before you run it.</code></pre>'
+            .'<blockquote>Tip: write a short summary in your notes. Explaining it in your own words is the fastest way to remember it.</blockquote>'
+            .'<h4>Exercise</h4>'
+            .'<p>Apply what you learned to a small example of your own and share it in the comments below.</p>';
+    }
+
+    /**
+     * @param  Collection<int, User>  $students
+     * @param  Collection<int, Courses>  $courses
+     */
+    private function subscribe(Collection $students, Collection $courses, User $demoStudent): void
+    {
+        foreach ($students as $student) {
+            $picked = $student->is($demoStudent) ? $courses->take(4) : $courses->random(fake()->numberBetween(2, 5));
+
+            foreach ($picked as $course) {
+                Subscribers::create(['user_id' => $student->id, 'courses_id' => $course->id, 'created_at' => now()->subDays(fake()->numberBetween(0, 55))]);
+                user_activities::create(['user_id' => $student->id, 'courses_id' => $course->id, 'serial' => fake()->numberBetween(1, 6)]);
+            }
+        }
+
+        $courses->each(fn (Courses $course) => $course->update(['subscribers' => Subscribers::where('courses_id', $course->id)->count()]));
+    }
+
+    /**
+     * @param  Collection<int, Courses>  $courses
+     */
+    private function comments(Collection $courses): void
+    {
+        $comments = [
+            'Very clear explanation, thank you!',
+            'This finally made sense to me after this lesson.',
+            'Could you add more examples on this part?',
+            'Great lesson. The exercise at the end was really helpful.',
+            'I got an error when I tried the example, but I fixed it by re-reading the second step.',
+            'Short and to the point, I like this style.',
+            'Is there a way to do this without the extra library?',
+            'Thanks! I used this in my graduation project.',
+            'The pace is perfect for beginners.',
+            'Please make a follow-up lesson on the advanced part.',
+            'I watched it twice and took notes, excellent content.',
+            'The real-world example helped a lot.',
+        ];
+
+        foreach ($courses as $course) {
+            $subscriberIds = Subscribers::where('courses_id', $course->id)->pluck('user_id');
+
+            if ($subscriberIds->isEmpty()) {
+                continue;
+            }
+
+            $course->content()->where('is_section', 'no')->orderBy('serial')->take(5)->get()
+                ->each(function (Content $lesson) use ($subscriberIds, $comments): void {
+                    $count = fake()->numberBetween(1, 4);
+
+                    for ($i = 0; $i < $count; $i++) {
+                        Comments::create([
+                            'user_id' => $subscriberIds->random(),
+                            'content_id' => $lesson->id,
+                            'comment' => '<p>'.fake()->randomElement($comments).'</p>',
+                            'token' => Str::uuid()->toString(),
+                            'created_at' => now()->subDays(fake()->numberBetween(0, 60)),
+                        ]);
+                    }
+
+                    foreach ($subscriberIds->random(min(3, $subscriberIds->count())) as $userId) {
+                        Likes::create(['user_id' => $userId, 'content_id' => $lesson->id]);
+                    }
+
+                    $lesson->update(['comments' => $count, 'likes' => Likes::where('content_id', $lesson->id)->count()]);
+                });
+        }
+    }
+
+    /**
+     * @param  Collection<int, User>  $students
+     * @param  Collection<int, Courses>  $courses
+     */
+    private function studentWork(Collection $students, Collection $courses): void
+    {
+        $projects = [
+            ['Personal Portfolio Website', 'A responsive portfolio with a projects gallery, contact form and dark mode.', 'HTML, CSS, JavaScript'],
+            ['Task Manager App', 'A to-do app with categories, due dates and drag-and-drop ordering.', 'Vue.js, Laravel API'],
+            ['Online Bookstore', 'An e-commerce store with a cart, checkout and an admin dashboard.', 'Laravel, MySQL, Tailwind'],
+            ['Weather Dashboard', 'Shows the forecast for any city with charts for temperature and rain.', 'React, OpenWeather API'],
+            ['Expense Tracker', 'Track income and expenses with monthly reports and charts.', 'Flutter, SQLite'],
+            ['Recipe Finder', 'Search recipes by the ingredients you already have at home.', 'JavaScript, REST API'],
+            ['Chat Application', 'Real-time chat rooms with typing indicators and online status.', 'Node.js, Socket.io'],
+            ['Network Scanner', 'A command-line tool that finds devices on a local network.', 'Python, Scapy'],
+            ['Movie Recommender', 'Suggests movies based on what you rated before.', 'Python, scikit-learn'],
+            ['Fitness Tracker', 'Log workouts and see your progress week by week.', 'Flutter, Firebase'],
+            ['Blog Platform', 'Multi-author blog with tags, comments and search.', 'Laravel, Livewire'],
+            ['Password Strength Checker', 'Rates passwords and explains how to make them stronger.', 'JavaScript'],
+        ];
+
+        foreach ($projects as $index => [$name, $description, $technologies]) {
+            Projects::create([
+                'courses_id' => $courses->random()->id,
+                'user_id' => $students->random()->id,
+                'name' => $name,
+                'description' => '<p>'.e($description).'</p><p>Built while following the course. Feedback is welcome!</p>',
+                'technologies' => $technologies,
+                'image_out' => 'projects.png',
+                'image1' => 'projects.png',
+                'likes' => fake()->numberBetween(3, 120),
+                'views' => fake()->numberBetween(30, 900),
+                'token' => Str::random(10),
+                'created_at' => now()->subDays($index * 4),
+            ]);
+        }
+
+        $articles = [
+            '10 CSS Tricks Every Beginner Should Know',
+            'How I Built My First Laravel API',
+            'Understanding JavaScript Promises in Plain English',
+            'Flutter vs React Native: My Experience',
+            'Why Every Developer Should Learn Git',
+            'A Gentle Introduction to Machine Learning',
+            'Protecting Your Web App from XSS',
+            'Linux Commands I Use Every Day',
+            'Docker for Absolute Beginners',
+            'How to Stay Motivated While Learning to Code',
+        ];
+
+        foreach ($articles as $index => $title) {
+            $author = $students->random();
+
+            Articles::create([
+                'courses_id' => $courses->random()->id,
+                'user_id' => $author->id,
+                'name' => $author->first_name.' '.$author->last_name,
+                'title' => $title,
+                'article' => '<p>'.e($title).' — in this article I share what I learned and the mistakes I made along the way.</p>'
+                    .'<h3>The problem</h3><p>When I started, I could not find a simple explanation, so I wrote the one I wish I had.</p>'
+                    .'<h3>What worked for me</h3><ul><li>Start with a small example</li><li>Change one thing at a time</li><li>Write down what you learn</li></ul>'
+                    .'<h3>Conclusion</h3><p>Practice a little every day. Consistency beats intensity.</p>',
+                'image' => 'articles.png',
+                'url' => Str::slug($title),
+                'likes' => fake()->numberBetween(2, 80),
+                'views' => fake()->numberBetween(20, 700),
+                'token' => Str::random(10),
+                'created_at' => now()->subDays($index * 5 + 1),
+            ]);
+        }
+
+        $demoStudent = $students->first();
+        $firstLesson = Content::where('is_section', 'no')->whereIn('courses_id', Subscribers::where('user_id', $demoStudent->id)->pluck('courses_id'))->orderBy('serial')->first();
+
+        if ($firstLesson) {
+            Note::create([
+                'user_id' => $demoStudent->id,
+                'content_id' => $firstLesson->id,
+                'note' => 'Review this lesson again before the project. Practice the example with my own data.',
+                'token' => Str::random(20),
+            ]);
+        }
+    }
+
+    /**
+     * @param  Collection<int, User>  $students
+     */
+    private function reports(Collection $students): void
+    {
+        $reports = [
+            ['The video in the second lesson does not load on my phone', 'open'],
+            ['Typo in the CSS Fundamentals course description', 'resolved'],
+            ['Please add Arabic subtitles to the videos', 'open'],
+        ];
+
+        foreach ($reports as [$title, $status]) {
+            Report::create([
+                'user_id' => $students->random()->id,
+                'title' => $title,
+                'description' => $title.'. I tried refreshing the page and using another browser.',
+                'status' => $status,
+            ]);
+        }
+    }
+
+    /**
+     * Course outlines. "teacher" is the index in the teachers list.
+     *
+     * @return list<array{title: string, photo: string, tag: string, level: string, teacher: int, summary: string, learn: list<string>, sections: array<string, list<string>>}>
+     */
+    private function catalog(): array
+    {
+        return [
+            [
+                'title' => 'HTML Basics', 'photo' => 'html.png', 'tag' => 'Web development', 'level' => 'beginner', 'teacher' => 0,
+                'summary' => 'Build your first web pages from scratch and understand how the web is structured.',
+                'learn' => ['Write clean, semantic HTML', 'Add links, images, lists and tables', 'Build accessible forms', 'Publish a simple website'],
+                'sections' => [
+                    'Getting started' => ['How the web works', 'Your first HTML page', 'Headings, paragraphs and text'],
+                    'Content and media' => ['Links and navigation', 'Images and video', 'Lists and tables'],
+                    'Forms and semantics' => ['Building forms', 'Semantic layout elements', 'HTML cheat sheet'],
+                ],
+            ],
+            [
+                'title' => 'CSS Fundamentals', 'photo' => 'css.png', 'tag' => 'Web development', 'level' => 'beginner', 'teacher' => 0,
+                'summary' => 'Style beautiful, responsive pages with modern CSS: selectors, the box model, Flexbox and Grid.',
+                'learn' => ['Use selectors and the cascade', 'Master the box model', 'Build layouts with Flexbox and Grid', 'Make pages responsive'],
+                'sections' => [
+                    'CSS basics' => ['Adding CSS to a page', 'Selectors and specificity', 'Colors, fonts and units'],
+                    'Layout' => ['The box model', 'Flexbox in practice', 'CSS Grid layouts'],
+                    'Responsive design' => ['Media queries', 'Mobile-first design', 'CSS reference sheet'],
+                ],
+            ],
+            [
+                'title' => 'JavaScript Essentials', 'photo' => 'javascript-essentials.png', 'tag' => 'Web development', 'level' => 'beginner', 'teacher' => 0,
+                'summary' => 'Learn the language of the web: variables, functions, the DOM and asynchronous code.',
+                'learn' => ['Write variables, conditions and loops', 'Use functions and arrays', 'Change pages with the DOM', 'Fetch data from an API'],
+                'sections' => [
+                    'Language basics' => ['Variables and types', 'Conditions and loops', 'Functions'],
+                    'Working with the page' => ['Selecting elements', 'Events', 'Building a to-do list'],
+                    'Async JavaScript' => ['Promises', 'async and await', 'JavaScript summary notes'],
+                ],
+            ],
+            [
+                'title' => 'Laravel From Zero', 'photo' => 'laravel.png', 'tag' => 'Web development', 'level' => 'intermediate', 'teacher' => 0,
+                'summary' => 'Build a complete web application with Laravel: routing, Blade, Eloquent, authentication and deployment.',
+                'learn' => ['Structure a Laravel project', 'Work with Eloquent models and relations', 'Validate forms and protect routes', 'Deploy your app'],
+                'sections' => [
+                    'Foundations' => ['Installing Laravel', 'Routes and controllers', 'Blade templates'],
+                    'Database' => ['Migrations', 'Eloquent models', 'Relationships'],
+                    'Real app features' => ['Authentication', 'Validation', 'File uploads'],
+                    'Going live' => ['Testing your app', 'Deployment checklist', 'Laravel cheat sheet'],
+                ],
+            ],
+            [
+                'title' => 'React.js Crash Course', 'photo' => 'react.png', 'tag' => 'Web development', 'level' => 'intermediate', 'teacher' => 0,
+                'summary' => 'Build interactive user interfaces with React components, state and hooks.',
+                'learn' => ['Think in components', 'Manage state with hooks', 'Fetch and display data', 'Build a complete mini app'],
+                'sections' => [
+                    'React basics' => ['Why React?', 'Components and JSX', 'Props'],
+                    'State and effects' => ['useState', 'useEffect', 'Forms in React'],
+                    'Project' => ['Planning the app', 'Building the app', 'React hooks reference'],
+                ],
+            ],
+            [
+                'title' => 'Flutter Mobile Apps', 'photo' => 'flutter.png', 'tag' => 'Mobile app development', 'level' => 'beginner', 'teacher' => 1,
+                'summary' => 'Create beautiful Android and iOS apps from one codebase with Flutter and Dart.',
+                'learn' => ['Write Dart code', 'Build layouts with widgets', 'Navigate between screens', 'Store data locally'],
+                'sections' => [
+                    'Dart and Flutter' => ['Setting up Flutter', 'Dart in one hour', 'Your first app'],
+                    'Widgets and layout' => ['Rows, columns and stacks', 'Lists and grids', 'Navigation'],
+                    'Data' => ['State management basics', 'Saving data with SQLite', 'Flutter widget catalog'],
+                ],
+            ],
+            [
+                'title' => 'Android with Kotlin', 'photo' => 'kotlin.png', 'tag' => 'Mobile app development', 'level' => 'intermediate', 'teacher' => 1,
+                'summary' => 'Develop modern Android apps with Kotlin and Jetpack Compose.',
+                'learn' => ['Write idiomatic Kotlin', 'Build UIs with Jetpack Compose', 'Use ViewModel and state', 'Call web APIs with Retrofit'],
+                'sections' => [
+                    'Kotlin' => ['Kotlin basics', 'Classes and null safety', 'Collections'],
+                    'Jetpack Compose' => ['Composable functions', 'Layouts and modifiers', 'State in Compose'],
+                    'Networking' => ['Retrofit setup', 'Showing API data', 'Android Studio shortcuts'],
+                ],
+            ],
+            [
+                'title' => 'SwiftUI for iOS', 'photo' => 'iOS_App_Development_SwiftUI.png', 'tag' => 'Mobile app development', 'level' => 'intermediate', 'teacher' => 1,
+                'summary' => 'Design and build iPhone apps with Swift and SwiftUI.',
+                'learn' => ['Write Swift', 'Compose SwiftUI views', 'Handle navigation and lists', 'Publish to the App Store'],
+                'sections' => [
+                    'Swift' => ['Swift basics', 'Optionals', 'Structs and classes'],
+                    'SwiftUI' => ['Views and modifiers', 'Lists and navigation', 'Data flow'],
+                    'Shipping' => ['Testing on a device', 'App Store submission', 'SwiftUI reference'],
+                ],
+            ],
+            [
+                'title' => 'Ethical Hacking Basics', 'photo' => 'ethical_hacking.png', 'tag' => 'Cybersecurity', 'level' => 'beginner', 'teacher' => 2,
+                'summary' => 'Learn how attackers think and how to test systems safely and legally.',
+                'learn' => ['Understand the phases of a penetration test', 'Use common scanning tools', 'Find web vulnerabilities', 'Write a clear security report'],
+                'sections' => [
+                    'Introduction' => ['What is ethical hacking?', 'Setting up a safe lab', 'Laws and ethics'],
+                    'Reconnaissance' => ['Information gathering', 'Port scanning with Nmap', 'Finding services'],
+                    'Web security' => ['OWASP Top 10', 'SQL injection and XSS', 'Report template'],
+                ],
+            ],
+            [
+                'title' => 'Network Security', 'photo' => 'network_security.png', 'tag' => 'Cybersecurity', 'level' => 'intermediate', 'teacher' => 2,
+                'summary' => 'Protect networks with firewalls, VPNs, monitoring and incident response.',
+                'learn' => ['Design secure networks', 'Configure firewalls and VPNs', 'Detect intrusions', 'Respond to incidents'],
+                'sections' => [
+                    'Fundamentals' => ['Threats and attacks', 'Firewalls', 'VPNs'],
+                    'Monitoring' => ['Logs and SIEM', 'Intrusion detection', 'Wireshark basics'],
+                    'Response' => ['Incident response plan', 'Case study', 'Security checklist'],
+                ],
+            ],
+            [
+                'title' => 'Python for Data Science', 'photo' => 'data_science.png', 'tag' => 'Data science', 'level' => 'beginner', 'teacher' => 3,
+                'summary' => 'Analyze and visualize data with Python, pandas and Matplotlib.',
+                'learn' => ['Write Python for data work', 'Clean data with pandas', 'Create clear charts', 'Tell a story with data'],
+                'sections' => [
+                    'Python' => ['Python setup with Jupyter', 'Python basics', 'Working with files'],
+                    'pandas' => ['DataFrames', 'Cleaning data', 'Grouping and joining'],
+                    'Visualization' => ['Charts with Matplotlib', 'Building a report', 'pandas cheat sheet'],
+                ],
+            ],
+            [
+                'title' => 'Machine Learning Introduction', 'photo' => 'machine-learning.png', 'tag' => 'Artificial Intelligence', 'level' => 'intermediate', 'teacher' => 3,
+                'summary' => 'Understand how machines learn and train your first models with scikit-learn.',
+                'learn' => ['Explain supervised and unsupervised learning', 'Train and evaluate models', 'Avoid overfitting', 'Build a small prediction app'],
+                'sections' => [
+                    'Concepts' => ['What is machine learning?', 'Types of learning', 'Preparing data'],
+                    'Models' => ['Linear regression', 'Classification', 'Model evaluation'],
+                    'Practice' => ['Project: price prediction', 'Next steps in AI', 'ML glossary'],
+                ],
+            ],
+            [
+                'title' => 'Linux Command Line', 'photo' => 'linux_command_line.png', 'tag' => 'Operating Systems', 'level' => 'beginner', 'teacher' => 2,
+                'summary' => 'Become comfortable in the terminal and manage Linux systems with confidence.',
+                'learn' => ['Navigate the file system', 'Manage users and permissions', 'Install software', 'Write shell scripts'],
+                'sections' => [
+                    'The terminal' => ['Why the command line?', 'Moving around', 'Working with files'],
+                    'System administration' => ['Users and permissions', 'Packages', 'Processes'],
+                    'Automation' => ['Shell scripting', 'Cron jobs', 'Command reference'],
+                ],
+            ],
+            [
+                'title' => 'Computer Networks Basics', 'photo' => 'network_intro.png', 'tag' => 'Computer network', 'level' => 'beginner', 'teacher' => 2,
+                'summary' => 'Understand how data travels across networks and the internet.',
+                'learn' => ['Explain the OSI and TCP/IP models', 'Work with IP addresses and subnets', 'Understand DNS and HTTP', 'Troubleshoot connections'],
+                'sections' => [
+                    'Network models' => ['What is a network?', 'OSI model', 'TCP/IP'],
+                    'Addressing' => ['IP addresses', 'Subnetting', 'DNS'],
+                    'Troubleshooting' => ['ping and traceroute', 'Common problems', 'Networking cheat sheet'],
+                ],
+            ],
+            [
+                'title' => 'Docker and CI/CD', 'photo' => 'docker.png', 'tag' => 'DevOps', 'level' => 'intermediate', 'teacher' => 0,
+                'summary' => 'Package apps in containers and ship them automatically with CI/CD pipelines.',
+                'learn' => ['Write Dockerfiles', 'Run multi-container apps', 'Build CI pipelines', 'Deploy automatically'],
+                'sections' => [
+                    'Containers' => ['Why containers?', 'Images and containers', 'Writing a Dockerfile'],
+                    'Compose' => ['Docker Compose', 'Volumes and networks', 'A full stack with Compose'],
+                    'CI/CD' => ['What is CI/CD?', 'A GitHub Actions pipeline', 'Docker cheat sheet'],
+                ],
+            ],
+            [
+                'title' => 'Python Programming', 'photo' => 'python.png', 'tag' => 'Programming languages', 'level' => 'all', 'teacher' => 3,
+                'summary' => 'A friendly first programming course. Learn to think like a programmer with Python.',
+                'learn' => ['Write clean Python code', 'Use lists, dictionaries and functions', 'Handle files and errors', 'Write object-oriented code'],
+                'sections' => [
+                    'First steps' => ['Installing Python', 'Variables and input', 'Conditions'],
+                    'Core skills' => ['Loops', 'Functions', 'Lists and dictionaries'],
+                    'Going further' => ['Files and errors', 'Classes and objects', 'Python summary'],
+                ],
+            ],
+        ];
+    }
+}

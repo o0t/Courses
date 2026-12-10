@@ -2,52 +2,19 @@
 
 namespace Database\Seeders;
 
-use App\Models\Articles;
-use App\Models\Comments;
-use App\Models\Content;
-use App\Models\Courses;
-use App\Models\Information;
-use App\Models\Likes;
-use App\Models\Projects;
-use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
-     *
-     * @return void
+     * Seed the demo site.
      */
-    public function run()
+    public function run(): void
     {
-
         $this->call([
             RoleSeedr::class,
             TagsSeeder::class,
-            UsersSeeder::class,
-            // CoursesSeeder::class,
-            TestSeeder::class,
-            SubscribersSeeder::class,
-
+            DemoSeeder::class,
         ]);
-
-        Comments::factory(5000)->create();
-
-        Projects::factory(100)->create();
-        Articles::factory(100)->create();
-        Likes::factory(500)->create();
-
-        Information::create([
-            'courses' => Courses::count(),
-            'students' => User::whereHas('roles', function ($query) {
-                $query->where('name', 'student');
-            })->count(),
-            'teachers' => User::whereHas('roles', function ($query) {
-                $query->where('name', 'teacher');
-            })->count(),
-            'Lessons' => Content::count(),
-        ]);
-
     }
 }

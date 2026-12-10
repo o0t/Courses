@@ -1,179 +1,166 @@
 @extends('layouts.app')
-@section('title',__($course->title))
+@section('title', $course->title)
 @section('content')
-
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-        {{-- Content --}}
-        <div class="page-wrapper">
-            <!-- Page header -->
-            <div class="page-header d-print-none">
-              <div class="container-xl">
-                <div class="row g-2 align-items-center">
-                  <div class="col">
-                    <h2 class="page-title text-light">
-                         {{ $course->title }}
-                    </h2>
-                  </div>
-                </div>
-              </div>
+@php($lessonIcons = ['video' => 'bx-play-circle', 'file' => 'bx-file', 'txt' => 'bx-text'])
+<div class="page-wrapper">
+    <div class="page-header d-print-none" data-bs-theme="dark">
+        <div class="container-xl">
+            <div class="d-flex gap-1 mb-2 flex-wrap">
+                @foreach ($course->tags as $tag)
+                    <a href="{{ route('category', $tag->name) }}" class="badge bg-blue text-white">{{ __($tag->name) }}</a>
+                @endforeach
+                <span class="badge bg-secondary-lt">{{ __(ucfirst($course->level)) }}</span>
             </div>
-            <!-- Page body -->
-            <div class="page-body">
-              <div class="container-xl">
-                <div class="row row-cards">
-                  <div class="col-lg-8">
-                    <div class="card card-lg">
-                      <div class="card-body">
-                        <div class="markdown">
-                            <h4>{{ __('It is recommended to be familiar with these topics before starting the course') }}</h4>
-                            <div class="text-secondary mb-3">
-                                {!! clean($course->AboutCourse?->recommended_course) !!}
+            <h2 class="page-title fs-1 text-white">{{ $course->title }}</h2>
+            <div class="mt-2 d-flex flex-wrap gap-3 align-items-center" style="color: rgba(255,255,255,.7)">
+                @if ($course->User)
+                    <span class="d-flex align-items-center gap-2"><x-avatar :user="$course->User" size="xs" /> {{ $course->User->first_name }} {{ $course->User->last_name }}</span>
+                @endif
+                @if ($course->rating)
+                    <span class="text-yellow"><i class="bx bxs-star"></i> {{ number_format($course->rating, 1) }}</span>
+                @endif
+                <span><i class="bx bx-group"></i> {{ trans_choice(':count student|:count students', $course->subscribers) }}</span>
+                <span><i class="bx bx-book-open"></i> {{ trans_choice(':count lesson|:count lessons', $course->count_lessons) }}</span>
+                <span><i class="bx bx-show"></i> {{ number_format($course->views) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-body">
+        <div class="container-xl">
+            <div class="row row-cards">
+                <div class="col-lg-8 order-2 order-lg-1">
+                    @if ($course->AboutCourse?->course_information)
+                        <div class="card mb-3">
+                            <div class="card-header"><h3 class="card-title">{{ __('Course information') }}</h3></div>
+                            <div class="card-body markdown">{!! clean($course->AboutCourse->course_information) !!}</div>
+                        </div>
+                    @endif
+
+                    @if ($course->AboutCourse?->learn_course)
+                        <div class="card mb-3">
+                            <div class="card-header"><h3 class="card-title">{{ __('You will learn in this course') }}</h3></div>
+                            <div class="card-body markdown">{!! clean($course->AboutCourse->learn_course) !!}</div>
+                        </div>
+                    @endif
+
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ __('Course content') }}</h3>
+                            <div class="card-actions text-secondary small">{{ trans_choice(':count lesson|:count lessons', $outline->sum(fn ($part) => $part['lessons']->count())) }}</div>
+                        </div>
+                        @if ($outline->isEmpty())
+                            <div class="card-body text-secondary">{{ __('No lessons yet') }}</div>
+                        @else
+                            <div class="accordion accordion-flush" id="course-outline">
+                                @foreach ($outline as $index => $part)
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button @class(['accordion-button', 'collapsed' => $index > 0]) type="button" data-bs-toggle="collapse" data-bs-target="#outline-{{ $index }}" aria-expanded="{{ $index === 0 ? 'true' : 'false' }}">
+                                                <span class="fw-medium">{{ $part['section'] ?? __('Lessons') }}</span>
+                                                <span class="text-secondary small ms-auto me-3">{{ $part['lessons']->count() }}</span>
+                                            </button>
+                                        </h2>
+                                        <div id="outline-{{ $index }}" @class(['accordion-collapse collapse', 'show' => $index === 0]) data-bs-parent="#course-outline">
+                                            <div class="list-group list-group-flush">
+                                                @foreach ($part['lessons'] as $lesson)
+                                                    <div class="list-group-item d-flex align-items-center gap-2">
+                                                        <i class="bx {{ $lessonIcons[$lesson->type] ?? 'bx-book' }} text-secondary fs-2"></i>
+                                                        @if ($btn_subscriber)
+                                                            <a href="{{ route('course.content.get', [$course->title, $lesson->token]) }}" class="text-reset">{{ $lesson->title }}</a>
+                                                        @else
+                                                            <span>{{ $lesson->title }}</span>
+                                                            <i class="bx bx-lock-alt text-secondary ms-auto"></i>
+                                                        @endif
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="row row-cards">
+                        @if ($course->AboutCourse?->recommended_course)
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-header"><h3 class="card-title">{{ __('Requirements') }}</h3></div>
+                                    <div class="card-body markdown">{!! clean($course->AboutCourse->recommended_course) !!}</div>
+                                </div>
+                            </div>
+                        @endif
+                        @if ($course->AboutCourse?->benefits_course)
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-header"><h3 class="card-title">{{ __('Who benefits from this course') }}</h3></div>
+                                    <div class="card-body markdown">{!! clean($course->AboutCourse->benefits_course) !!}</div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
+                    @if ($course->User)
+                        <div class="card mt-3">
+                            <div class="card-body d-flex gap-3">
+                                <x-avatar :user="$course->User" size="lg" />
+                                <div>
+                                    <div class="text-secondary small">{{ __('Your teacher') }}</div>
+                                    <h3 class="mb-1">{{ $course->User->first_name }} {{ $course->User->last_name }}</h3>
+                                    <p class="text-secondary mb-0">{{ $course->User->about }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="col-lg-4 order-1 order-lg-2">
+                    <div class="card sticky-top" style="top: 1rem; z-index: 1;">
+                        @if ($course->introductory_video)
+                            <video controls preload="metadata" class="card-img-top bg-dark" controlsList="nodownload" poster="{{ asset($course->photo) }}">
+                                <source src="{{ route('course.introductory_video', $course->url) }}" type="video/{{ $extension === 'mov' ? 'quicktime' : ($extension ?: 'mp4') }}">
+                            </video>
+                        @else
+                            <div class="card-img-top bg-body-tertiary text-center p-4">
+                                <img src="{{ asset($course->photo) }}" alt="" style="max-height: 180px; object-fit: contain;">
+                            </div>
+                        @endif
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="h2 mb-0">{{ __($course->subscribers_status === 'paid' ? 'Paid' : 'Free') }}</span>
+                                <span class="text-secondary small">{{ __('Full lifetime access') }}</span>
                             </div>
 
-                            <br><br>
-                            <div class="hr-text">{{ __('Course content') }}</div>
+                            @if ($btn_subscriber)
+                                <a href="{{ route('course.content', $course->title) }}" class="btn btn-primary btn-lg w-100">
+                                    <i class="bx bx-play-circle me-2"></i>{{ __('Watch the course') }}
+                                </a>
+                            @elseif ($course->subscribers_status === 'paid')
+                                <button class="btn btn-secondary btn-lg w-100" disabled>{{ __('Paid courses are coming soon') }}</button>
+                            @else
+                                <form action="{{ route('course.subscribe', $course->title) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                                        <i class="bx bx-log-in-circle me-2"></i>{{ __('Join the course now') }}
+                                    </button>
+                                </form>
+                                @guest
+                                    <div class="text-secondary small text-center mt-2">{{ __('You will be asked to sign in first.') }}</div>
+                                @endguest
+                            @endif
 
-                            <ul>
-                                @foreach ($course->content as $content)
-                                    <li>{{ $content->title }}</li>
-                                @endforeach
+                            <ul class="list-unstyled mt-4 mb-0 d-grid gap-2 text-secondary">
+                                <li><i class="bx bx-video me-2"></i>{{ trans_choice(':count video|:count videos', $course->count_videos) }}</li>
+                                <li><i class="bx bx-book-open me-2"></i>{{ trans_choice(':count lesson|:count lessons', $course->count_lessons) }}</li>
+                                <li><i class="bx bx-signal-3 me-2"></i>{{ __('Level') }}: {{ __(ucfirst($course->level)) }}</li>
+                                <li><i class="bx bx-message-dots me-2"></i>{{ __('Ask questions under every lesson') }}</li>
                             </ul>
                         </div>
-
-                        <br><br>
-                        {{-- a --}}
-                        <div class="accordion" id="accordion-example">
-                            <ul class="list-unstyled space-y-1">
-                            @foreach ($course->content as $content)
-                                    @if ($content->name != NULL)
-                                      <li>
-                                        @if (app()->getLocale() == 'en')
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon text-green" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(115, 127, 141, 1);transform: ;msFilter:;"><path d="M10.707 17.707 16.414 12l-5.707-5.707-1.414 1.414L13.586 12l-4.293 4.293z"></path></svg>
-                                        @elseif (app()->getLocale() == 'ar')
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon text-green" width="24" height="24" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(115, 127, 141, 1);transform: ;msFilter:;"><path d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z"></path></svg>
-                                        @endif
-                                        {{ $content->name }}
-                                      </li>
-                                    @endif
-                            @endforeach
-                                </ul>
-                          </div>
-                        {{-- a / end --}}
-                      </div>
                     </div>
-                  </div>
-                  <div class="col-lg-4">
-                    <div class="card">
-                      <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                          <div class="me-3">
-                            <img src="{{ asset('images/logo.png') }}" width="24" height="24" class="icon icon-md" >
-                          </div>
-                          <div>
-                            <small class="text-secondary">
-                                @foreach ($course->tags as $tag)
-                                    {{ $tag->name }}
-                                @endforeach
-                            </small>
-                            <br>
-                            <h3 class="lh-1">{{ $course->title }}</h3>
-                          </div>
-                        </div>
-
-
-                        <div class="row align-items-center">
-                                <div class="col-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Lessons') }}" class="icon" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(102, 102, 102, 1);transform: ;msFilter:;"><path d="M4 8H2v12a2 2 0 0 0 2 2h12v-2H4z"></path><path d="M20 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-9 12V6l7 4z"></path></svg>
-                                        {{ $course->count_lessons }}
-                                </div>
-                                <div class="col-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Like') }}" class="icon" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(102, 102, 102, 1);transform: ;msFilter:;"><path d="M12 4.595a5.904 5.904 0 0 0-3.996-1.558 5.942 5.942 0 0 0-4.213 1.758c-2.353 2.363-2.352 6.059.002 8.412l7.332 7.332c.17.299.498.492.875.492a.99.99 0 0 0 .792-.409l7.415-7.415c2.354-2.354 2.354-6.049-.002-8.416a5.938 5.938 0 0 0-4.209-1.754A5.906 5.906 0 0 0 12 4.595zm6.791 1.61c1.563 1.571 1.564 4.025.002 5.588L12 18.586l-6.793-6.793c-1.562-1.563-1.561-4.017-.002-5.584.76-.756 1.754-1.172 2.799-1.172s2.035.416 2.789 1.17l.5.5a.999.999 0 0 0 1.414 0l.5-.5c1.512-1.509 4.074-1.505 5.584-.002z"></path></svg>
-                                    {{ $course->likes }}
-                                </div>
-
-                            </div>
-                        <br>
-
-
-                        @if ($course->introductory_video)
-                            <video controls preload="metadata" class="container" controlsList="nodownload">
-                                <source src="{{ route('course.introductory_video', $course->url) }}" type="video/{{ $extension === 'mov' ? 'quicktime' : ($extension ?: 'mp4') }}">
-                                {{ __('Your browser does not support the video tag.') }}
-                            </video>
-                        @endif
-
-                        <br><br>
-                        @if ($btn_subscriber == '1')
-                            <a href="{{ route('course.content',$course->title) }}" class="btn btn-outline-dark w-100">
-                                @if (app()->getLocale() == 'en')
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-md" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(115, 127, 141, 1);transform: ;msFilter:;"><path d="M7 6v12l10-6z"></path></svg>
-                                    {{ __('Watch the course') }}
-                                @elseif (app()->getLocale() == 'ar')
-                                    {{ __('Watch the course') }}
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-md ms-2" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(115, 127, 141, 1);transform: ;msFilter:;"><path d="M7 6v12l10-6z"></path></svg>
-                                @endif
-                            </a>
-                        @else
-                            <form action="{{ route('course.subscribe', $course->title) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-dark w-100">
-                                @if (app()->getLocale() == 'en')
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="icon icon-md" viewBox="0 0 24 24" style="fill: rgba(115, 127, 141, 1);transform: ;msFilter:;"><path d="m10.998 16 5-4-5-4v3h-9v2h9z"></path><path d="M12.999 2.999a8.938 8.938 0 0 0-6.364 2.637L8.049 7.05c1.322-1.322 3.08-2.051 4.95-2.051s3.628.729 4.95 2.051S20 10.13 20 12s-.729 3.628-2.051 4.95-3.08 2.051-4.95 2.051-3.628-.729-4.95-2.051l-1.414 1.414c1.699 1.7 3.959 2.637 6.364 2.637s4.665-.937 6.364-2.637C21.063 16.665 22 14.405 22 12s-.937-4.665-2.637-6.364a8.938 8.938 0 0 0-6.364-2.637z"></path></svg>
-                                {{ __('Join the course now') }}
-                                @elseif (app()->getLocale() == 'ar')
-                                {{ __('Join the course now') }}
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="icon icon-md ms-2" viewBox="0 0 24 24" style="fill: rgba(115, 127, 141, 1);transform: ;msFilter:;"><path d="m10.998 16 5-4-5-4v3h-9v2h9z"></path><path d="M12.999 2.999a8.938 8.938 0 0 0-6.364 2.637L8.049 7.05c1.322-1.322 3.08-2.051 4.95-2.051s3.628.729 4.95 2.051S20 10.13 20 12s-.729 3.628-2.051 4.95-3.08 2.051-4.95 2.051-3.628-.729-4.95-2.051l-1.414 1.414c1.699 1.7 3.959 2.637 6.364 2.637s4.665-.937 6.364-2.637C21.063 16.665 22 14.405 22 12s-.937-4.665-2.637-6.364a8.938 8.938 0 0 0-6.364-2.637z"></path></svg>
-                                @endif
-                            </button>
-                            </form>
-                        @endif
-
-                        <br>
-                        <br>
-                        <h4>{{ __('Course information') }}</h4>
-                        <div class="text-secondary mb-3">
-                          {!! clean($course->AboutCourse?->course_information) !!}
-                        </div>
-                        <h4> {{ __('You will learn in this course') }} </h4>
-                        <div class="text-secondary mb-3">
-                            {!! clean($course->AboutCourse?->learn_course) !!}
-                        </div>
-                        <br>
-                        <h4>{{ __('Who benefits from this course') }}</h4>
-                        <div class="text-secondary mb-3">
-                            {!! clean($course->AboutCourse?->benefits_course) !!}
-                        </div>
-                      </div>
-                      <div class="card-footer">
-                        @foreach ($course->tags as $tag)
-                            <a href="{{ route('category',$tag->name) }}">{{ $tag->name }}</a>
-                        @endforeach
-                      </div>
-                    </div>
-                  </div>
                 </div>
-              </div>
             </div>
-          </div>
-
-
-
-
-          <script>
-            // @formatter:off
-            document.addEventListener("DOMContentLoaded", function () {
-              window.Plyr && (new Plyr('#player-youtube'));
-            });
-            // @formatter:on
-          </script>
-          <script>
-            // @formatter:off
-            document.addEventListener("DOMContentLoaded", function () {
-              window.Plyr && (new Plyr('#player-charlotte'));
-            });
-            // @formatter:on
-          </script>
-        {{-- Content / End --}}
-
+        </div>
+    </div>
+</div>
 @endsection

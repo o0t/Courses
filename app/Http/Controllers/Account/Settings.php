@@ -3,19 +3,43 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
-use App\Models\Main_categories;
+use App\Models\Content;
+use App\Models\Courses;
+use App\Models\Subscribers;
 use App\Models\User;
+use App\Models\user_activities;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\View\View;
 
 class Settings extends Controller
 {
-    public function MyAccount()
+    public function MyAccount(): View
     {
-        $categories = Main_categories::all();
+        return view('account._my_account');
+    }
 
-        return view('account._my_account', compact('categories'));
+    /**
+     * The courses the user joined, with how far they got in each.
+     */
+    public function MyCourses(): View
+    {
+        $courses = Courses::with(['tags', 'User'])
+            ->whereIn('id', Subscribers::where('user_id', Auth::id())->pluck('courses_id'))
+            ->get()
+            ->map(function (Courses $course): array {
+                $lessons = Content::where('courses_id', $course->id)->lessons()->orderBy('serial')->pluck('serial');
+                $lastSerial = user_activities::where('user_id', Auth::id())->where('courses_id', $course->id)->latest('id')->value('serial');
+                $done = $lastSerial ? $lessons->filter(fn ($serial) => $serial <= $lastSerial)->count() : 0;
+
+                return [
+                    'course' => $course,
+                    'progress' => $lessons->isEmpty() ? 0 : (int) round($done / $lessons->count() * 100),
+                ];
+            });
+
+        return view('account.my-courses', compact('courses'));
     }
 
     public function UpdateAccount(Request $request)

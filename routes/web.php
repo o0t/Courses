@@ -42,7 +42,7 @@ Route::prefix('projects')->group(function (): void {
 Route::prefix('articles')->group(function (): void {
     Route::get('/', [PagesController::class, 'Articles'])->name('articles.home');
     Route::get('images/{name}', [PagesController::class, 'ArticleImages'])->name('articles.images');
-    Route::get('{token}details', [PagesController::class, 'ArticleDetails'])->name('articles.details');
+    Route::get('{token}/details', [PagesController::class, 'ArticleDetails'])->name('articles.details');
 });
 
 Route::get('lan/{locale}', function (string $locale) {

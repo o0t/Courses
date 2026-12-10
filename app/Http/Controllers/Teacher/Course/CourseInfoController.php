@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Teacher\Course;
 
 use App\Http\Controllers\Controller;
+use App\Models\Comments;
+use App\Models\Content;
 use App\Models\Courses;
 use App\Models\Likes;
+use App\Models\Subscribers;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 use Spatie\Tags\Tag;
 
 class CourseInfoController extends Controller
@@ -17,16 +21,35 @@ class CourseInfoController extends Controller
         return view('teacher.course.home', compact('Courses'));
     }
 
-    public function CourseInfoPage($url)
+    public function CourseInfoPage(string $url): View
     {
+        $Course = Courses::where('url', $url)->where('user_id', Auth::id())->firstOrFail();
 
-        $Course = Courses::where('url', $url)->where('user_id', Auth::user()->id)->first();
+        $lessons = Content::where('courses_id', $Course->id)->lessons()->get();
+        $lessonIds = $lessons->pluck('id');
 
-        if (! $Course) {
-            return back();
-        }
+        $stats = [
+            ['label' => 'Students', 'value' => Subscribers::where('courses_id', $Course->id)->count(), 'icon' => 'bx-group', 'color' => 'green'],
+            ['label' => 'Views', 'value' => $Course->views, 'icon' => 'bx-show', 'color' => 'blue'],
+            ['label' => 'Comments', 'value' => Comments::whereIn('content_id', $lessonIds)->count(), 'icon' => 'bx-message-dots', 'color' => 'purple'],
+            ['label' => 'Likes', 'value' => Likes::whereIn('content_id', $lessonIds)->count(), 'icon' => 'bx-heart', 'color' => 'red'],
+        ];
 
-        return view('teacher.course.course_info', compact('Course'));
+        $weeks = collect(range(7, 0))->map(fn (int $weeksAgo) => now()->startOfWeek()->subWeeks($weeksAgo));
+        $signups = $weeks->map(fn ($start) => Subscribers::where('courses_id', $Course->id)
+            ->whereBetween('created_at', [$start, $start->copy()->endOfWeek()])
+            ->count());
+
+        $chart = [
+            'labels' => $weeks->map(fn ($start) => $start->format('M j'))->all(),
+            'values' => $signups->all(),
+        ];
+
+        $topLessons = $lessons->sortByDesc('views')->take(5);
+
+        $recentStudents = Subscribers::with('User')->where('courses_id', $Course->id)->latest()->limit(6)->get();
+
+        return view('teacher.course.course_info', compact('Course', 'stats', 'chart', 'topLessons', 'recentStudents'));
     }
 
     public function CourseSettings($url)

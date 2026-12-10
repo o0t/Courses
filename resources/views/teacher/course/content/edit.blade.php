@@ -5,20 +5,7 @@
 @section('content')
 
 <div class="page-wrapper">
-    <div class="page-header d-print-none">
-        <div class="container-xl">
-            <div class="row g-2 align-items-center">
-                <div class="col">
-                    <a href="{{ route('teacher.course.contents.home', $Course->url) }}" class="btn btn-icon btn-danger" title="{{ __('Back') }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(236, 236, 236, 1); {{ app()->getLocale() == 'ar' ? 'transform: rotate(180deg);' : '' }}"><path d="M21 11H6.414l5.293-5.293-1.414-1.414L2.586 12l7.707 7.707 1.414-1.414L6.414 13H21z"></path></svg>
-                    </a>
-                </div>
-                <div class="col-auto ms-auto">
-                    <h2 class="page-title">{{ $Course->title }}</h2>
-                </div>
-            </div>
-        </div>
-    </div>
+    @include('teacher.course._nav-course')
 
     <div class="page-body">
         <div class="container-xl">

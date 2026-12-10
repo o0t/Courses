@@ -5,24 +5,44 @@ namespace App\Http\Controllers\Teacher\Course;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FormCreateCourse;
 use App\Models\AboutCourse;
+use App\Models\Comments;
+use App\Models\Content;
 use App\Models\Courses;
+use App\Models\Subscribers;
 use App\Services\ContentStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 use Spatie\Tags\Tag;
 
 class ManagementController extends Controller
 {
     public function __construct() {}
 
-    public function index()
+    public function index(): View
     {
-        $Courses = Courses::where('user_id', Auth::user()->id)->get();
+        $Courses = Courses::with('tags')->where('user_id', Auth::id())->latest()->get();
+        $courseIds = $Courses->pluck('id');
+        $lessonIds = Content::whereIn('courses_id', $courseIds)->lessons()->pluck('id');
 
-        return view('teacher.course.home', compact('Courses'));
+        $stats = [
+            ['label' => 'Courses', 'value' => $Courses->count(), 'icon' => 'bx-book-content', 'color' => 'blue'],
+            ['label' => 'Students', 'value' => Subscribers::whereIn('courses_id', $courseIds)->distinct('user_id')->count('user_id'), 'icon' => 'bx-group', 'color' => 'green'],
+            ['label' => 'Lessons', 'value' => $lessonIds->count(), 'icon' => 'bx-play-circle', 'color' => 'orange'],
+            ['label' => 'Comments', 'value' => Comments::whereIn('content_id', $lessonIds)->count(), 'icon' => 'bx-message-dots', 'color' => 'purple'],
+        ];
+
+        $latestComments = Comments::with(['user', 'content.course'])
+            ->whereIn('content_id', $lessonIds)
+            ->where('user_id', '!=', Auth::id())
+            ->latest()
+            ->limit(6)
+            ->get();
+
+        return view('teacher.course.home', compact('Courses', 'stats', 'latestComments'));
     }
 
     /*

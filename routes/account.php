@@ -19,5 +19,6 @@ Route::group(['middleware' => ['auth'], 'prefix' => 'account'], function () {
     // Profile
     Route::get('/settings', [Settings::class, 'MyAccount'])->name('account.settings');
     Route::put('/settings', [Settings::class, 'UpdateAccount'])->name('account.settings.update');
+    Route::get('/courses', [Settings::class, 'MyCourses'])->name('account.courses');
 
 });

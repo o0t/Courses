@@ -4,24 +4,7 @@
 
     {{-- Content --}}
     <div class="page-wrapper">
-        <!-- Page header -->
-        <div class="page-header d-print-none">
-          <div class="container-xl">
-            <div class="row g-2 align-items-center">
-              <div class="col">
-                <h2 class="page-title">
-                  {{ __('Account Settings') }}
-                </h2>
-
-              </div>
-              <div class="col-auto ms-auto d-print-none">
-                <a href="{{ route('home') }}" class="btn btn-danger w-100">
-                    {{ __('Back') }}
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
+        <x-page-header :title="__('Account Settings')" />
         <!-- Page body -->
         <div class="page-body">
           <div class="container-xl">
@@ -47,10 +30,10 @@
                             <h3 class="card-title">{{ __('Profile Details') }}</h3>
                             <div class="row align-items-center">
                             <div class="col-auto">
-                                <span class="avatar avatar-xl" style="background-image: url({{ asset('user_avatar/'.Auth::user()->avatar) }})"></span>
+                                <x-avatar :user="Auth::user()" size="xl" />
                             </div>
                             <div class="col-auto">
-                                <input type="file" name="avatar" class="form-control">
+                                <input type="file" name="avatar" class="form-control" accept="image/png,image/jpeg">
                                 @error('avatar')
                                     <div class="form-text text-danger">{{ $errors->first('avatar') }}</div>
                                 @enderror
@@ -87,7 +70,7 @@
                             <div class="row g-3">
                                 <div class="col-md-6">
                                 <div class="form-label">{{ __('Phone') }}</div>
-                                <input type="number" class="form-control" name="phone" value="{{ Auth::user()->phone }}">
+                                <input type="tel" class="form-control" name="phone" value="{{ Auth::user()->phone }}">
                                 @error('phone')
                                     <div class="form-text text-danger">{{ $errors->first('phone') }}</div>
                                 @enderror
@@ -95,7 +78,7 @@
 
                                 <div class="col-md-6">
                                     <div class="form-label">{{ __('Email') }}</div>
-                                    <input type="text" class="form-control" name="email" value="{{ Auth::user()->email }}">
+                                    <input type="email" class="form-control" name="email" value="{{ Auth::user()->email }}">
                                     @error('email')
                                         <div class="form-text text-danger">{{ $errors->first('email') }}</div>
                                     @enderror
@@ -141,23 +124,9 @@
 
                         </div>
 
-                        @if (app()->getLocale() == 'ar')
-                            <div class="card-footer bg-transparent mt-auto" dir="ltr">
-                                <div class="btn-list justify-content-end">
-                                    <button type="submit" class="btn btn-primary">
-                                        {{ __('update') }}
-                                    </button>
-                                </div>
-                            </div>
-                        @elseif(app()->getLocale() == 'en')
-                            <div class="card-footer bg-transparent mt-auto" dir="rtl">
-                                <div class="btn-list justify-content-end">
-                                    <button type="submit" class="btn btn-primary">
-                                        {{ __('update') }}
-                                    </button>
-                                </div>
-                            </div>
-                        @endif
+                        <div class="card-footer bg-transparent mt-auto text-end">
+                            <button type="submit" class="btn btn-primary"><i class="bx bx-save me-1"></i>{{ __('Save changes') }}</button>
+                        </div>
                     </form>
                 </div>
               </div>

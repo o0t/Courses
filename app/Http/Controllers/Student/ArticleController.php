@@ -51,7 +51,11 @@ class ArticleController extends Controller
 
             $file = $request->file('image');
             $filename = Str::uuid().'-'.time().'.'.$file->getClientOriginalExtension();
-            Storage::disk('minio')->putFileAs('article_images/', $file, $filename);
+            if (config('app.storage_type_data') === 'S3') {
+                Storage::disk('minio')->putFileAs('article_images/', $file, $filename);
+            } else {
+                $file->move(public_path('projects_img'), $filename);
+            }
 
         }
 

@@ -14,46 +14,11 @@
  <div class="page-wrapper">
     <!-- Page header -->
 
-        <div class="page-header d-print-none">
-            <div class="container-xl">
-                    <div class="row g-2 align-items-center">
-                        <div class="col">
-                            <!-- Page pre-title -->
-                                <div class="page-pretitle">
-                                    @if (app()->getLocale() == 'en')
-                                        <a href="{{ URL::previous() }}" class="btn btn-icon btn-danger">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(236, 236, 236, 1);transform: ;msFilter:;"><path d="M21 11H6.414l5.293-5.293-1.414-1.414L2.586 12l7.707 7.707 1.414-1.414L6.414 13H21z"></path></svg>
-                                        </a>
-                                    @elseif (app()->getLocale() == 'ar')
-                                        <a href="{{ URL::previous() }}" class="btn btn-icon btn-danger">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(236, 236, 236, 1);transform: rotate(180deg);msFilter:progid:DXImageTransform.Microsoft.BasicImage(rotation=2);"><path d="M21 11H6.414l5.293-5.293-1.414-1.414L2.586 12l7.707 7.707 1.414-1.414L6.414 13H21z"></path></svg>
-                                        </a>
-                                    @endif
-                                </div>
-                        </div>
-                    <!-- Page title actions -->
-                        <div class="col-auto ms-auto d-print-none">
-                                <div class="btn-list">
-                                    <a href="#" class="btn btn-icon btn-primary">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(236, 236, 236, 1);transform: ;msFilter:;"><path d="M14 12c-1.095 0-2-.905-2-2 0-.354.103-.683.268-.973C12.178 9.02 12.092 9 12 9a3.02 3.02 0 0 0-3 3c0 1.642 1.358 3 3 3 1.641 0 3-1.358 3-3 0-.092-.02-.178-.027-.268-.29.165-.619.268-.973.268z"></path><path d="M12 5c-7.633 0-9.927 6.617-9.948 6.684L1.946 12l.105.316C2.073 12.383 4.367 19 12 19s9.927-6.617 9.948-6.684l.106-.316-.105-.316C21.927 11.617 19.633 5 12 5zm0 12c-5.351 0-7.424-3.846-7.926-5C4.578 10.842 6.652 7 12 7c5.351 0 7.424 3.846 7.926 5-.504 1.158-2.578 5-7.926 5z"></path></svg>
-                                        {{-- {{ __('Preview') }} --}}
-                                    </a>
-                                </div>
-                        </div>
-                    </div>
-            </div>
-        </div>
-        <!-- Page body -->
-        <br><br>
-        <div class="container col-12">
-            {{-- Nav --}}
-            @include('teacher.course._nav-course')
+    @include('teacher.course._nav-course')
+    <div class="container-xl mt-4">
             {{-- Nav / End --}}
             <br>
-            <a href="#" class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#modal-report">
-
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" style="fill: rgb(255, 255, 255);transform: ;msFilter:;"><path d="M19 11h-6V5h-2v6H5v2h6v6h2v-6h6z"></path></svg>
-            </a>
+            <div class="d-flex justify-content-end mb-3"><button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-report"><i class="bx bx-plus me-1"></i>{{ __('Add lesson or section') }}</button></div>
 
 
             <br><br><br>
@@ -84,10 +49,7 @@
                             <th> - </th>
                             <th>{{ __('Title') }}</th>
                             <th>{{ __('Type') }}</th>
-                            <th>{{ __('description') }}</th>
                             <th>{{ __('status') }}</th>
-                            <th>{{ __('created at') }}</th>
-                            <th>{{ __('updated at') }}</th>
                             <th class="w-1"></th>
                             <th class="w-1"></th>
                             <th class="w-1"></th>
@@ -99,11 +61,8 @@
                                 <tr @class(['table-active fw-bold' => $content->isSection()])>
                                     <td>{{ $content->serial }}</td>
                                     <td>{{ $content->title }}</td>
-                                    <td>{{ $content->isSection() ? __('Section') : $content->type }}</td>
-                                    <td>{{ Str::limit(strip_tags((string) $content->description), 60) }}</td>
-                                    <td>{{ $content->status }}</td>
-                                    <td>{{ $content->created_at->diffForHumans() }}</td>
-                                    <td>{{ $content->updated_at->diffForHumans() }}</td>
+                                    <td>@if ($content->isSection())<span class="badge bg-dark-lt">{{ __('Section') }}</span>@else<span class="badge bg-blue-lt"><i class="bx {{ ['video' => 'bx-play-circle', 'file' => 'bx-file', 'txt' => 'bx-text'][$content->type] ?? 'bx-book' }} me-1"></i>{{ __($content->type) }}</span>@endif</td>
+                                    <td><span class="badge {{ $content->status === 'general' ? 'bg-green-lt' : 'bg-secondary-lt' }}">{{ __($content->status) }}</span></td>
                                     <td class="text-nowrap">
                                         <form action="{{ route('teacher.course.contents.move', [$content, 'up']) }}" method="POST" class="d-inline">
                                             @csrf

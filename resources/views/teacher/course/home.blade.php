@@ -1,93 +1,112 @@
 @extends('layouts.app')
 @section('title', __('Course management'))
-@section('active.content.home','active')
 @section('content')
- {{-- content --}}
+@php
+    $statusBadges = [
+        'waiting' => ['bg-yellow-lt', 'Waiting for supervisor approval'],
+        'private' => ['bg-azure-lt', 'Invisible to anyone'],
+        'general' => ['bg-green-lt', 'Visible to everyone'],
+        'customized' => ['bg-orange-lt', 'Visible to specific people'],
+        'closed' => ['bg-red-lt', 'Closed by admin'],
+    ];
+@endphp
+<div class="page-wrapper">
+    <x-page-header :pretitle="__('Teacher dashboard')" :title="__('Welcome back, :name', ['name' => Auth::user()->first_name])">
+        <x-slot:actions>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-report">
+                <i class="bx bx-plus me-1"></i>{{ __('Create a Course') }}
+            </button>
+        </x-slot:actions>
+    </x-page-header>
 
- <div class="page-wrapper">
-    <!-- Page header -->
-    <div class="page-header d-print-none">
-      <div class="container-xl">
-        <div class="row g-2 align-items-center">
-          <div class="col">
-            <!-- Page pre-title -->
-            <div class="page-pretitle">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(146, 157, 171, 1);transform: ;msFilter:;"><path d="M4 8H2v12a2 2 0 0 0 2 2h12v-2H4z"></path><path d="M20 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-9 12V6l7 4z"></path></svg>
-            </div>
-            <h2 class="page-title">
-              {{ __('My Courses') }}
-            </h2>
-          </div>
-          <!-- Page title actions -->
-          <div class="col-auto ms-auto d-print-none">
-            <div class="btn-list">
-              <a href="#" class="btn btn-primary d-none d-sm-inline-block" data-bs-toggle="modal" data-bs-target="#modal-report">
-                <!-- Download SVG icon from http://tabler-icons.io/i/plus -->
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(168, 193, 221, 1);transform: ;msFilter:;"><path d="M11 8H9v3H6v2h3v3h2v-3h3v-2h-3z"></path><path d="M18 7c0-1.103-.897-2-2-2H4c-1.103 0-2 .897-2 2v10c0 1.103.897 2 2 2h12c1.103 0 2-.897 2-2v-3.333L22 17V7l-4 3.333V7zm-1.999 10H4V7h12v5l.001 5z"></path></svg>
-                {{ __('Create a Course') }}
-
-              </a>
-              <a href="#" class="btn btn-primary d-sm-none btn-icon" data-bs-toggle="modal" data-bs-target="#modal-report" aria-label="Create new report">
-                <!-- Download SVG icon from http://tabler-icons.io/i/plus -->
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" style="fill: rgba(168, 193, 221, 1);transform: ;msFilter:;"><path d="M11 8H9v3H6v2h3v3h2v-3h3v-2h-3z"></path><path d="M18 7c0-1.103-.897-2-2-2H4c-1.103 0-2 .897-2 2v10c0 1.103.897 2 2 2h12c1.103 0 2-.897 2-2v-3.333L22 17V7l-4 3.333V7zm-1.999 10H4V7h12v5l.001 5z"></path></svg>
-
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- Page body -->
-
-    <br><br>
-    <div class="container col-12">
-        <div class="card">
-          <div class="table-responsive">
-            <table class="table table-hover table-vcenter card-table table-striped">
-              <thead>
-                <tr>
-                  <th>{{ __('Course Title') }}</th>
-                  <th>{{ __('Course link') }}</th>
-                  <th>{{ __('Course status') }}</th>
-                  <th>{{ __('Date created') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-
-                @foreach ($Courses as $Course)
-                    <tr>
-                        <td><a href="{{ route('teacher.course.info',$Course->url) }}">{{ $Course->title }}</a></td>
-                        <td class="text-secondary">
-                            {{ 'https://www.example.com/'.$Course->url }}
-                        </td>
-                        <td class="text-secondary">
-                            @if ($Course->status == 'waiting')
-                                <span class="badge bg-yellow text-yellow-fg" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Waiting for supervisor approval') }}">{{ __('waiting') }}</span>
-                            @elseif ($Course->status == 'private')
-                                <span class="badge bg-azure text-azure-fg" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Invisible to anyone') }}">{{ __('private') }}</span>
-                            @elseif ($Course->status == 'general')
-                                <span class="badge bg-teal text-teal-fg" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Visible to everyone') }}">{{ __('general') }}</span>
-                            @elseif ($Course->status == 'customized')
-                                <span class="badge bg-orange text-orange-fg" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Visible to specific people') }}">{{ __('customized') }}</span>
-                            @elseif ($Course->status == 'closed')
-                                <span class="badge bg-red text-red-fg" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Closed by admin') }}">{{ __('closed') }}</span>
-                            @endif
-                        </td>
-                        <td class="text-secondary">
-                            {{ $Course->created_at->diffForHumans() }}
-                        </td>
-
-                    </tr>
+    <div class="page-body">
+        <div class="container-xl">
+            <div class="row row-cards mb-4">
+                @foreach ($stats as $stat)
+                    <div class="col-6 col-lg-3">
+                        <div class="card card-sm">
+                            <div class="card-body d-flex align-items-center gap-3">
+                                <span class="avatar avatar-md bg-{{ $stat['color'] }}-lt"><i class="bx {{ $stat['icon'] }} fs-1"></i></span>
+                                <div>
+                                    <div class="h2 mb-0">{{ number_format($stat['value']) }}</div>
+                                    <div class="text-secondary">{{ __($stat['label']) }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 @endforeach
+            </div>
 
-              </tbody>
-            </table>
-          </div>
+            <div class="row row-cards">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">{{ __('My Courses') }}</h3></div>
+                        @if ($Courses->isEmpty())
+                            <div class="empty">
+                                <div class="empty-icon"><i class="bx bx-book-add fs-1"></i></div>
+                                <p class="empty-title">{{ __('You have no courses yet') }}</p>
+                                <div class="empty-action">
+                                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-report">{{ __('Create your first course') }}</button>
+                                </div>
+                            </div>
+                        @else
+                            <div class="list-group list-group-flush">
+                                @foreach ($Courses as $Course)
+                                    @php([$badge, $hint] = $statusBadges[$Course->status] ?? ['bg-secondary-lt', ''])
+                                    <div class="list-group-item">
+                                        <div class="row align-items-center g-3">
+                                            <div class="col-auto">
+                                                <img src="{{ asset($Course->photo) }}" alt="" class="rounded bg-body-tertiary p-1" style="width: 56px; height: 56px; object-fit: contain;">
+                                            </div>
+                                            <div class="col">
+                                                <a href="{{ route('teacher.course.info', $Course->url) }}" class="fw-medium text-reset">{{ $Course->title }}</a>
+                                                <div class="text-secondary small d-flex flex-wrap gap-3 mt-1">
+                                                    <span class="badge {{ $badge }}" title="{{ __($hint) }}" data-bs-toggle="tooltip">{{ __($Course->status) }}</span>
+                                                    <span><i class="bx bx-group"></i> {{ $Course->subscribers }}</span>
+                                                    <span><i class="bx bx-book-open"></i> {{ $Course->count_lessons }}</span>
+                                                    <span><i class="bx bx-show"></i> {{ number_format($Course->views) }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="btn-list">
+                                                    <a href="{{ route('teacher.course.contents.home', $Course->url) }}" class="btn btn-sm btn-primary"><i class="bx bx-list-ul me-1"></i>{{ __('Lessons') }}</a>
+                                                    <a href="{{ route('teacher.course.settings', $Course->url) }}" class="btn btn-sm btn-icon" title="{{ __('Settings') }}" data-bs-toggle="tooltip"><i class="bx bx-cog"></i></a>
+                                                    <a href="{{ route('course.view', $Course->url) }}" class="btn btn-sm btn-icon" title="{{ __('View as student') }}" data-bs-toggle="tooltip"><i class="bx bx-show"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">{{ __('Latest student questions') }}</h3></div>
+                        <div class="list-group list-group-flush">
+                            @forelse ($latestComments as $comment)
+                                <a href="{{ $comment->content?->course ? route('course.content.get', [$comment->content->course->title, $comment->content->token]).'#comments' : '#' }}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex gap-2">
+                                        <x-avatar :user="$comment->user" size="xs" />
+                                        <div class="flex-fill">
+                                            <div class="small"><strong>{{ $comment->user?->first_name }}</strong> <span class="text-secondary">· {{ $comment->created_at?->diffForHumans() }}</span></div>
+                                            <div class="text-secondary small line-clamp-2">{{ strip_tags($comment->comment) }}</div>
+                                            <div class="text-secondary small">{{ $comment->content?->title }}</div>
+                                        </div>
+                                    </div>
+                                </a>
+                            @empty
+                                <div class="list-group-item text-secondary">{{ __('No comments yet') }}</div>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-    {{-- content / End --}}
-
-
+    </div>
+</div>
     {{-- Model --}}
 
     <div class="modal modal-blur fade" id="modal-report" tabindex="-1" role="dialog" aria-hidden="true">
@@ -171,7 +190,7 @@
                                 @if (app()->getLocale() == 'en')
                                     <div class="input-group input-group-flat">
                                     <span class="input-group-text">
-                                        https://www.example.com/course/
+                                        {{ url('course') }}/
                                     </span>
                                         <input type="text" class="form-control ps-0" name="course-url"  placeholder="{{ __('Your course link') }}" autocomplete="off">
                                     </div>
@@ -184,7 +203,7 @@
                                         <div class="input-group input-group-flat">
                                         <input type="text" class="form-control text-end pe-0" name="course-url" placeholder="{{ __('Your course link') }}" autocomplete="off">
                                         <span class="input-group-text">
-                                            /https://www.example.com/course
+                                            /{{ url('course') }}
                                         </span>
                                         </div>
                                     </div>

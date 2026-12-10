@@ -9,11 +9,12 @@ use App\Models\Courses;
 use App\Models\Information;
 use App\Models\Projects;
 use App\Models\User;
-use finfo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 use Spatie\Tags\Tag;
+use Symfony\Component\HttpFoundation\Response;
 
 class PagesController extends Controller
 {
@@ -21,87 +22,89 @@ class PagesController extends Controller
     {
         $categories = Tag::get();
         $Information = new Information([
-            'courses' => Courses::count(),
+            'courses' => Courses::where('status', 'general')->count(),
             'students' => User::whereHas('roles', fn ($query) => $query->where('name', 'student'))->count(),
             'teachers' => User::whereHas('roles', fn ($query) => $query->where('name', 'teacher'))->count(),
-            'Lessons' => Content::count(),
+            'Lessons' => Content::where('is_section', 'no')->count(),
         ]);
 
-        return view('welcom', compact('categories', 'Information'));
+        $courseCounts = $categories->mapWithKeys(fn (Tag $tag) => [$tag->id => Courses::withAnyTags([$tag])->count()]);
+
+        $popularCourses = Courses::with(['tags', 'User'])
+            ->where('status', 'general')
+            ->orderByDesc('subscribers')
+            ->limit(8)
+            ->get();
+
+        $latestProjects = Projects::with('user')->where('status', 'general')->latest()->limit(3)->get();
+        $latestArticles = Articles::with('user')->where('status', 'general')->latest()->limit(3)->get();
+
+        return view('welcom', compact('categories', 'Information', 'courseCounts', 'popularCourses', 'latestProjects', 'latestArticles'));
     }
 
-    public function category($category)
+    public function category(string $category): View
     {
-
-        $tag = Tag::where('name->en', $category)->first();
-
-        if ($tag) {
-            $Courses = Courses::withAnyTags([$tag->getTranslation('name', 'en')])->paginate(20);
-        } else {
-            return back();
-        }
-
-        $categories = Tag::get();
-        $status = null;
-
-        return view('category-courses', compact('status', 'Courses', 'categories', 'category'));
-
+        return $this->categoryPage($category, null);
     }
 
-    public function LatestCategoryCourses($category)
+    public function LatestCategoryCourses(string $category): View
     {
-
-        $tag = Tag::where('name->en', $category)->first();
-
-        if ($tag) {
-            $Courses = Courses::withAnyTags([$tag->getTranslation('name', 'en')])->latest()->paginate(20);
-        } else {
-            return back();
-        }
-
-        $categories = Tag::get();
-        $status = 'latest';
-
-        return view('category-courses', compact('status', 'Courses', 'categories', 'category'));
-
+        return $this->categoryPage($category, 'latest');
     }
 
-    public function OldestCategoryCourses($category)
+    public function OldestCategoryCourses(string $category): View
     {
-
-        $tag = Tag::where('name->en', $category)->first();
-
-        if ($tag) {
-            $Courses = Courses::withAnyTags([$tag->getTranslation('name', 'en')])->oldest()->paginate(20);
-        } else {
-            return back();
-        }
-
-        $categories = Tag::get();
-        $status = 'oldest';
-
-        return view('category-courses', compact('status', 'Courses', 'categories', 'category'));
-
+        return $this->categoryPage($category, 'oldest');
     }
 
-    public function Projects()
+    /**
+     * Public courses of one category, most popular first unless sorted by date.
+     */
+    private function categoryPage(string $category, ?string $status): View
     {
+        $tag = Tag::where('name->en', $category)->firstOrFail();
+
+        $Courses = Courses::with(['tags', 'User'])
+            ->withAnyTags([$tag])
+            ->where('status', 'general')
+            ->when($status === 'latest', fn ($query) => $query->latest())
+            ->when($status === 'oldest', fn ($query) => $query->oldest())
+            ->when($status === null, fn ($query) => $query->orderByDesc('subscribers'))
+            ->paginate(12);
 
         $categories = Tag::get();
 
-        $Projects = Projects::with('user')->orderBy('created_at', 'DESC')->paginate(15);
-
-        return view('projects.home', compact('categories', 'Projects'));
+        return view('category-courses', compact('status', 'Courses', 'categories', 'category', 'tag'));
     }
 
-    public function Articles()
+    public function Projects(Request $request): View
     {
-
         $categories = Tag::get();
+        $search = trim((string) $request->query('search'));
 
-        $Articles = Articles::with('user')->orderBy('created_at', 'DESC')->paginate(15);
+        $Projects = Projects::with(['user', 'courses'])
+            ->where('status', 'general')
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%'))
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('articles.home', compact('categories', 'Articles'));
+        return view('projects.home', compact('categories', 'Projects', 'search'));
+    }
+
+    public function Articles(Request $request): View
+    {
+        $categories = Tag::get();
+        $search = trim((string) $request->query('search'));
+
+        $Articles = Articles::with(['user', 'courses'])
+            ->where('status', 'general')
+            ->when($search !== '', fn ($query) => $query->where('title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%'))
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('articles.home', compact('categories', 'Articles', 'search'));
     }
 
     public function ArticleDetails($token)
@@ -109,7 +112,8 @@ class PagesController extends Controller
 
         $categories = Tag::get();
 
-        $Article = Articles::with('user')->where('token', $token)->firstOrFail();
+        $Article = Articles::with(['user', 'courses'])->where('token', $token)->firstOrFail();
+        $Article->increment('views');
 
         return view('articles.article-details', compact('categories', 'Article'));
 
@@ -118,7 +122,8 @@ class PagesController extends Controller
     public function ProjectDetails($token)
     {
 
-        $Project = Projects::where('token', $token)->firstOrFail();
+        $Project = Projects::with('user')->where('token', $token)->firstOrFail();
+        $Project->increment('views');
 
         $categories = Tag::get();
 
@@ -128,35 +133,26 @@ class PagesController extends Controller
 
     }
 
-    public function ArticleImages(string $name): JsonResponse
+    public function ArticleImages(string $name): Response
     {
         return $this->imageResponse('article_images/'.basename($name));
     }
 
-    public function ProjectImages(string $name): JsonResponse
+    public function ProjectImages(string $name): Response
     {
         return $this->imageResponse('project_images/'.basename($name));
     }
 
     /**
-     * Return an uploaded image as base64 JSON, the format the project and article pages read.
+     * Send an uploaded image kept on the S3/MinIO disk through a short-lived link.
      */
-    private function imageResponse(string $path): JsonResponse
+    private function imageResponse(string $path): Response
     {
         $disk = Storage::disk('minio');
 
-        if (! $disk->exists($path)) {
-            return response()->json(['status' => 'error', 'message' => 'File not found.'], 404);
-        }
+        abort_unless($disk->exists($path), 404);
 
-        $fileContent = $disk->get($path);
-
-        return response()->json([
-            'message' => 'File retrieved successfully.',
-            'mime_type' => (new finfo(FILEINFO_MIME_TYPE))->buffer($fileContent),
-            'status' => 'success',
-            'file_content' => base64_encode($fileContent),
-        ]);
+        return redirect()->away($disk->temporaryUrl($path, now()->addMinutes(30)));
     }
 
     public function FormSearchCourses(Request $request): JsonResponse

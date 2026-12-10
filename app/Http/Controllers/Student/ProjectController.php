@@ -63,7 +63,11 @@ class ProjectController extends Controller
                 $file = $request->file($imageKey);
                 $filename = sprintf('image%d.%s', $i === 1 ? 'out' : $i - 1, Str::uuid().'-'.time().'.'.$file->getClientOriginalExtension());
 
-                Storage::disk('minio')->putFileAs('project_images/', $file, $filename);
+                if (config('app.storage_type_data') === 'S3') {
+                    Storage::disk('minio')->putFileAs('project_images/', $file, $filename);
+                } else {
+                    $file->move(public_path('projects_img'), $filename);
+                }
                 $uploadedFiles[$i] = $filename;
             }
         }

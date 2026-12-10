@@ -60,6 +60,9 @@
                                     </div>
                                 @endforeach
                             </div>
+                            @if ($btn_subscriber)
+                                <div class="card-footer"><a href="{{ route('account.projects', ['course' => $course->id]) }}" class="btn btn-outline-primary"><i class="bx bx-upload me-1"></i>{{ __('Submit your project') }}</a></div>
+                            @endif
                         </div>
                     @endif
 

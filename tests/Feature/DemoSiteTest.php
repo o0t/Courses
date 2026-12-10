@@ -46,7 +46,7 @@ class DemoSiteTest extends TestCase
 
         $this->actingAs($student)->get(route('account.courses'))->assertOk()->assertSee('HTML Basics');
         $this->actingAs($student)->get(route('course.content.get', [$course->title, $lesson->token]))->assertRedirect(route('course.content', $course->title));
-        $this->actingAs($student)->get(route('course.content', $course->title))->assertOk()->assertSee($lesson->title)->assertSee('Comments');
+        $this->actingAs($student)->get(route('course.content', $course->title))->assertOk()->assertSee($lesson->title)->assertSee('Questions and discussion');
 
         $this->actingAs($student)
             ->post(route('course.comment.create', $lesson->token), ['comment' => 'Great lesson'])

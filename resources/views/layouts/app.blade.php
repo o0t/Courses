@@ -131,8 +131,16 @@
                             <span class="nav-link-title">{{ __('Articles') }}</span>
                         </a>
                     </li>
+                    @hasanyrole('teacher|assistant|admin')
+                        <li class="nav-item @if (request()->routeIs('teacher.reviews')) active @endif">
+                            <a class="nav-link" href="{{ route('teacher.reviews') }}">
+                                <span class="nav-link-icon"><i class="bx bx-task"></i></span>
+                                <span class="nav-link-title">{{ __('Reviews') }}</span>
+                            </a>
+                        </li>
+                    @endhasanyrole
                     @hasanyrole('teacher|admin')
-                        <li class="nav-item @if (request()->is('teacher*')) active @endif">
+                        <li class="nav-item @if (request()->is('teacher*') && ! request()->routeIs('teacher.reviews')) active @endif">
                             <a class="nav-link" href="{{ route('teacher.courses.home') }}">
                                 <span class="nav-link-icon"><i class="bx bx-chalkboard"></i></span>
                                 <span class="nav-link-title">{{ __('Course management') }}</span>

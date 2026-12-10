@@ -4,6 +4,7 @@ use App\Http\Controllers\Courses\ContentFileController;
 use App\Http\Controllers\Courses\SubscribeController;
 use App\Http\Controllers\Courses\ViewCoursesController;
 use App\Http\Controllers\General\CatalogController;
+use App\Http\Controllers\General\CertificateController;
 use App\Http\Controllers\General\PagesController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +25,9 @@ Route::get('/', [PagesController::class, 'index'])->name('index');
 Route::get('courses', [CatalogController::class, 'courses'])->name('courses.catalog');
 Route::get('paths', [CatalogController::class, 'paths'])->name('paths.index');
 Route::get('paths/{path}', [CatalogController::class, 'path'])->name('paths.show');
+
+Route::get('certificates/verify', [CertificateController::class, 'verify'])->middleware('throttle:30,1')->name('certificates.verify');
+Route::get('certificates/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');
 
 Route::prefix('category')->group(function (): void {
     Route::get('{category}', [PagesController::class, 'category'])->name('category');

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Certificate;
 use App\Models\Content;
 use App\Models\Courses;
 use App\Models\LessonCompletion;
@@ -15,12 +16,23 @@ use Illuminate\Support\Collection;
  */
 class LearningProgress
 {
+    /**
+     * Record a finished lesson. Finishing the last lesson of a course issues its certificate.
+     */
     public function complete(User $user, Content $lesson): LessonCompletion
     {
-        return LessonCompletion::firstOrCreate(
+        $completion = LessonCompletion::firstOrCreate(
             ['user_id' => $user->id, 'content_id' => $lesson->id],
             ['course_id' => $lesson->courses_id],
         );
+
+        $course = $lesson->course;
+
+        if ($completion->wasRecentlyCreated && $course && $course->hasSubscriber($user) && $this->courseProgress($user, $course)['percent'] === 100) {
+            Certificate::issueFor($user, $course);
+        }
+
+        return $completion;
     }
 
     public function uncomplete(User $user, Content $lesson): void

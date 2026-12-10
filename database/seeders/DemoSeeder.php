@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\AboutCourse;
 use App\Models\Articles;
+use App\Models\Certificate;
 use App\Models\Comments;
 use App\Models\Content;
 use App\Models\Courses;
@@ -12,11 +13,13 @@ use App\Models\LessonCompletion;
 use App\Models\Likes;
 use App\Models\Note;
 use App\Models\Projects;
+use App\Models\ProjectSubmission;
 use App\Models\Report;
 use App\Models\Subscribers;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Models\user_activities;
+use App\Services\LearningProgress;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -72,6 +75,7 @@ class DemoSeeder extends Seeder
         $this->workflowExamples($teachers, $courses);
         $this->learningPaths($courses);
         $this->testimonials($students, $courses);
+        $this->reviewsAndCertificates($students, $courses, $demoStudent);
 
         $admin->touch();
     }
@@ -765,5 +769,85 @@ class DemoSeeder extends Seeder
                     ]));
             });
         }
+    }
+
+    /**
+     * Project reviews in every state, staff replies to questions, and certificates for finished courses.
+     *
+     * @param  Collection<int, User>  $students
+     * @param  Collection<int, Courses>  $courses
+     */
+    private function reviewsAndCertificates(Collection $students, Collection $courses, User $demoStudent): void
+    {
+        $html = $courses->firstWhere('title', 'HTML Basics');
+        $css = $courses->firstWhere('title', 'CSS Fundamentals');
+        $javascript = $courses->firstWhere('title', 'JavaScript Essentials');
+
+        ProjectSubmission::create([
+            'user_id' => $demoStudent->id, 'course_id' => $html->id, 'title' => 'Personal portfolio page',
+            'repository_url' => 'https://github.com/sara-ahmed/portfolio', 'demo_url' => 'https://sara-ahmed.github.io/portfolio',
+            'notes' => 'My first full page. I used semantic elements for every section.',
+            'status' => ProjectSubmission::STATUS_APPROVED, 'grade' => 92, 'reviewer_id' => $html->user_id, 'reviewed_at' => now()->subDays(4),
+            'feedback' => "Great structure and clean semantic HTML.\nNext time add alt text to the gallery images.",
+            'created_at' => now()->subDays(6),
+        ]);
+        ProjectSubmission::create([
+            'user_id' => $demoStudent->id, 'course_id' => $css->id, 'title' => 'Responsive landing page',
+            'repository_url' => 'https://github.com/sara-ahmed/landing-page',
+            'status' => ProjectSubmission::STATUS_CHANGES, 'reviewer_id' => $css->user_id, 'reviewed_at' => now()->subDay(),
+            'feedback' => 'The layout breaks below 400px. Use flex-wrap on the feature cards and try again.',
+            'created_at' => now()->subDays(2),
+        ]);
+        ProjectSubmission::create([
+            'user_id' => $demoStudent->id, 'course_id' => $javascript->id, 'title' => 'To-do list app',
+            'repository_url' => 'https://github.com/sara-ahmed/todo-app', 'demo_url' => 'https://sara-ahmed.github.io/todo-app',
+            'notes' => 'Saves tasks in localStorage.', 'status' => ProjectSubmission::STATUS_PENDING, 'created_at' => now()->subHours(3),
+        ]);
+
+        foreach (Subscribers::where('user_id', '!=', $demoStudent->id)->inRandomOrder()->limit(14)->get() as $index => $subscription) {
+            $course = $courses->firstWhere('id', $subscription->courses_id);
+            if (! $course) {
+                continue;
+            }
+            $reviewed = $index % 3 === 0;
+            ProjectSubmission::create([
+                'user_id' => $subscription->user_id, 'course_id' => $course->id,
+                'title' => ($course->AboutCourse?->practical_projects[0]['title'] ?? $course->title.' project'),
+                'repository_url' => 'https://github.com/student-'.$subscription->user_id.'/'.Str::slug($course->title),
+                'status' => $reviewed ? ProjectSubmission::STATUS_APPROVED : ProjectSubmission::STATUS_PENDING,
+                'grade' => $reviewed ? fake()->numberBetween(70, 98) : null,
+                'feedback' => $reviewed ? 'Solid work. Clean code and a clear README.' : null,
+                'reviewer_id' => $reviewed ? $course->user_id : null,
+                'reviewed_at' => $reviewed ? now()->subDays(2) : null,
+                'created_at' => now()->subDays(fake()->numberBetween(0, 10)),
+            ]);
+        }
+
+        $answers = [
+            'Good question! Check the second half of the video, I explain it with an example there.',
+            'You are right — I will add another example to the lesson notes.',
+            'Make sure you saved the file and refreshed the page. If it still fails, share your code here.',
+        ];
+        Comments::whereNull('parent_id')->with('content.course.assistants')->inRandomOrder()->limit(40)->get()
+            ->each(function (Comments $question, int $index) use ($answers): void {
+                $course = $question->content?->course;
+                if (! $course || $index % 2 === 1) {
+                    return;
+                }
+                $answerer = $course->assistants->first() && $index % 4 === 0 ? $course->assistants->first()->id : $course->user_id;
+                Comments::create([
+                    'user_id' => $answerer, 'content_id' => $question->content_id, 'parent_id' => $question->id,
+                    'comment' => $answers[$index % count($answers)], 'token' => Str::uuid()->toString(),
+                    'created_at' => $question->created_at->addHours(3),
+                ]);
+            });
+
+        $progress = app(LearningProgress::class);
+        Subscribers::with(['User'])->get()->each(function (Subscribers $subscription) use ($courses, $progress): void {
+            $course = $courses->firstWhere('id', $subscription->courses_id);
+            if ($course && $subscription->User && $progress->courseProgress($subscription->User, $course)['percent'] === 100) {
+                Certificate::issueFor($subscription->User, $course)->update(['issued_at' => now()->subDays(3)]);
+            }
+        });
     }
 }

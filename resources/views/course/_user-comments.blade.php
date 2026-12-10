@@ -1,8 +1,17 @@
-@php($comments = $content->Comments()->with('user')->latest()->get())
-@php($assistantIds = $course->assistants()->pluck('users.id'))
+@php
+    $comments = $content->Comments()->whereNull('parent_id')->with(['user', 'replies.user'])->latest()->get();
+    $assistantIds = $course->assistants()->pluck('users.id');
+    $roleBadge = function ($userId) use ($course, $assistantIds) {
+        if ($userId === $course->user_id) {
+            return ['bg-green-lt', __('Teacher')];
+        }
+
+        return $assistantIds->contains($userId) ? ['bg-purple-lt', __('Assistant')] : null;
+    };
+@endphp
 <div class="card" id="comments">
     <div class="card-header">
-        <h3 class="card-title"><i class="bx bx-message-dots me-2"></i>{{ __('Comments') }} <span class="badge bg-secondary-lt ms-1">{{ $comments->count() }}</span></h3>
+        <h3 class="card-title"><i class="bx bx-message-dots me-2"></i>{{ __('Questions and discussion') }} <span class="badge bg-secondary-lt ms-1">{{ $comments->count() }}</span></h3>
     </div>
 
     @if ($content->allow_comments === 'yes')
@@ -24,24 +33,55 @@
 
         <div class="list-group list-group-flush">
             @forelse ($comments as $comment)
-                <div class="list-group-item">
+                <div class="list-group-item" id="comment-{{ $comment->id }}">
                     <div class="d-flex gap-3">
                         <x-avatar :user="$comment->user" />
                         <div class="flex-fill">
                             <div class="d-flex align-items-center gap-2">
                                 <strong>{{ $comment->user?->first_name }} {{ $comment->user?->last_name }}</strong>
-                                @if ($comment->user_id === $course->user_id)
-                                    <span class="badge bg-green-lt">{{ __('Teacher') }}</span>
-                                @elseif ($assistantIds->contains($comment->user_id))
-                                    <span class="badge bg-purple-lt">{{ __('Assistant') }}</span>
+                                @if ($badge = $roleBadge($comment->user_id))
+                                    <span class="badge {{ $badge[0] }}">{{ $badge[1] }}</span>
                                 @endif
                                 <span class="text-secondary small ms-auto">{{ $comment->created_at?->diffForHumans() }}</span>
                             </div>
                             <div class="markdown mt-1">{!! clean($comment->comment) !!}</div>
-                            @php($likedComment = Auth::user()->hasLikes_comments($content->id, $comment->id))
-                            <a href="{{ route('course.comment.like', ['content_token' => $content->token, 'id' => $comment->id]) }}" class="btn btn-sm btn-ghost-secondary mt-1 {{ $likedComment ? 'text-red' : '' }}">
-                                <i class="bx {{ $likedComment ? 'bxs-heart' : 'bx-heart' }} me-1"></i>{{ __('Like') }}
-                            </a>
+                            @php $likedComment = Auth::user()->hasLikes_comments($content->id, $comment->id); @endphp
+                            <div class="d-flex gap-1 mt-1">
+                                <a href="{{ route('course.comment.like', ['content_token' => $content->token, 'id' => $comment->id]) }}" class="btn btn-sm btn-ghost-secondary {{ $likedComment ? 'text-red' : '' }}">
+                                    <i class="bx {{ $likedComment ? 'bxs-heart' : 'bx-heart' }} me-1"></i>{{ __('Like') }}
+                                </a>
+                                <button type="button" class="btn btn-sm btn-ghost-secondary" data-bs-toggle="collapse" data-bs-target="#reply-form-{{ $comment->id }}" aria-expanded="false">
+                                    <i class="bx bx-reply me-1"></i>{{ __('Reply') }}
+                                </button>
+                            </div>
+
+                            @if ($comment->replies->isNotEmpty())
+                                <div class="mt-2 ps-3 border-start">
+                                    @foreach ($comment->replies as $reply)
+                                        <div class="d-flex gap-2 py-2" id="comment-{{ $reply->id }}">
+                                            <x-avatar :user="$reply->user" size="sm" />
+                                            <div class="flex-fill">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <strong class="small">{{ $reply->user?->first_name }} {{ $reply->user?->last_name }}</strong>
+                                                    @if ($badge = $roleBadge($reply->user_id))
+                                                        <span class="badge {{ $badge[0] }}">{{ $badge[1] }}</span>
+                                                    @endif
+                                                    <span class="text-secondary small ms-auto">{{ $reply->created_at?->diffForHumans() }}</span>
+                                                </div>
+                                                <div class="markdown">{!! clean($reply->comment) !!}</div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            <form action="{{ route('course.comment.reply', $comment->token) }}" method="POST" class="collapse mt-2" id="reply-form-{{ $comment->id }}">
+                                @csrf
+                                <div class="d-flex gap-2">
+                                    <textarea name="comment" rows="1" maxlength="5000" required class="form-control" placeholder="{{ __('Write a reply…') }}" aria-label="{{ __('Reply') }}"></textarea>
+                                    <button type="submit" class="btn btn-primary">{{ __('Reply') }}</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>

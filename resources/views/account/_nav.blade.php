@@ -8,6 +8,12 @@
             <a href="{{ route('account.courses') }}" @class(['list-group-item list-group-item-action d-flex align-items-center gap-2', 'active' => request()->routeIs('account.courses')])>
                 <i class="bx bx-book-reader"></i>{{ __('My courses') }}
             </a>
+            <a href="{{ route('account.projects') }}" @class(['list-group-item list-group-item-action d-flex align-items-center gap-2', 'active' => request()->routeIs('account.projects')])>
+                <i class="bx bx-rocket"></i>{{ __('My projects and reviews') }}
+            </a>
+            <a href="{{ route('account.certificates') }}" @class(['list-group-item list-group-item-action d-flex align-items-center gap-2', 'active' => request()->routeIs('account.certificates')])>
+                <i class="bx bx-certification"></i>{{ __('My certificates') }}
+            </a>
             <a href="{{ route('report') }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
                 <i class="bx bx-flag"></i>{{ __('Report a problem') }}
             </a>

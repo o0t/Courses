@@ -6,6 +6,7 @@ use App\Http\Controllers\Teacher\Content\InteractiveLessonController;
 use App\Http\Controllers\Teacher\Course\AssistantController;
 use App\Http\Controllers\Teacher\Course\CourseInfoController;
 use App\Http\Controllers\Teacher\Course\ManagementController;
+use App\Http\Controllers\Teacher\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,6 +14,11 @@ use Illuminate\Support\Facades\Route;
 | Teacher Routes
 |--------------------------------------------------------------------------
 */
+
+Route::middleware(['auth', 'role:teacher|assistant|admin'])->prefix('teacher')->group(function (): void {
+    Route::get('reviews', [ReviewController::class, 'index'])->name('teacher.reviews');
+    Route::put('reviews/projects/{submission}', [ReviewController::class, 'review'])->name('teacher.reviews.project');
+});
 
 Route::middleware(['auth', 'role_or_permission:teacher|admin'])->prefix('teacher')->group(function (): void {
     Route::get('courses/home', [ManagementController::class, 'index'])->name('teacher.courses.home');

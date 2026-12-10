@@ -37,6 +37,7 @@ Route::group(['prefix' => 'content'], function () {
 
     // Comment
     Route::post('{token}/comment/create', [CommentsController::class, 'CreateComment'])->name('course.comment.create');
+    Route::post('comment/{token}/reply', [CommentsController::class, 'reply'])->middleware(['auth', 'throttle:20,1'])->name('course.comment.reply');
     // Route::post('content/{token}/comment/{token}/reply', [CommentsController::class,'ReplyComment'])->name('course.comment.reply');
     // Like Comment
     Route::get('{content_token}/comment/{id}/like', [StudentInteractions::class, 'LikeComment'])->name('course.comment.like');

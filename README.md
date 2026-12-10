@@ -46,3 +46,15 @@ Seeded accounts (password equals the email): `admin@admin.com` (admin), `test@te
 ```bash
 php artisan test
 ```
+
+## License
+
+Raqeeb Courses is open-source software under the [MIT license](LICENSE).
+
+## Credits
+
+- Interface based on [Tabler](https://tabler.io) v1.0.0-beta19 (MIT), in `public/assets`
+- Icons: [Boxicons](https://boxicons.com) (MIT)
+- Alerts: [SweetAlert2](https://sweetalert2.github.io) (MIT)
+- Built with [Laravel](https://laravel.com) (MIT)
+- Technology names and logos in the demo course images belong to their owners and are used only to name each course's topic.

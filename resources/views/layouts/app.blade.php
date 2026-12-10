@@ -45,6 +45,7 @@
         }
         .site-navbar { background: #182433; border-bottom: 1px solid rgba(255,255,255,.08); }
         .site-navbar .navbar-nav .nav-link { padding-inline: .6rem; }
+        .site-navbar .navbar-brand { margin-inline-end: 1.25rem; }
         .site-navbar .navbar-collapse .navbar-nav { gap: .15rem; }
         @media (max-width: 1199.98px) { .site-navbar .navbar-collapse { padding-block: .5rem; } }
         .page-wrapper > .page-header, .page-header { background: #182433; margin: 0 !important; padding: 1.5rem 0; }

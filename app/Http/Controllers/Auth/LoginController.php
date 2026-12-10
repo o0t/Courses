@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
 
 class LoginController extends Controller
 {
@@ -35,5 +36,24 @@ class LoginController extends Controller
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
+    }
+
+    /**
+     * The login form has one field that takes an email address or a username.
+     */
+    public function username(): string
+    {
+        return 'email_username';
+    }
+
+    /**
+     * @return array{email?: string, username?: string, password: string}
+     */
+    protected function credentials(Request $request): array
+    {
+        $login = (string) $request->input('email_username');
+        $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        return [$field => $login, 'password' => (string) $request->input('password')];
     }
 }

@@ -216,32 +216,4 @@
     </script>
     {{-- Archive / End --}}
 </div>
-<script>
-    $(document).ready(function() {
-        const videoName = '{{ $content->file_name }}';
 
-    $('#loading').show();
-
-    const url = '{{ route('file.get', ['name' => '__name__']) }}'.replace('__name__', encodeURIComponent(videoName));
-
-    $.get(url, function(data) {
-
-                $('#loading').hide();
-
-                if (data.status === 'success') {
-                    // Display video information
-                    $('#response').html(`
-                        <video controls class="container" controlsList="nodownload">
-                            <source src="data:${data.mime_type};base64,${data.file_content}" type="${data.mime_type}" >
-                            Your browser does not support the video tag.
-                        </video>
-                    `);
-                } else {
-                    $('#response').html(`<p>${data.message}</p>`);
-                }
-            })
-            .fail(function() {
-                $('#response').html('<p>Error fetching video.</p>');
-            });
-    });
-</script>

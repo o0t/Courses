@@ -15,11 +15,11 @@
                   <div class="col">
                     @if (app()->getLocale() == 'ar')
                         <h2 class="page-title text-light">
-                            {{ $content->title }} / {{ $course->title }}
+                            {{ $content?->title ?? __('Course Contents') }} / {{ $course->title }}
                         </h2>
                     @elseif(app()->getLocale() == 'en')
                         <h2 class="page-title text-light" dir="ltr">
-                            {{ $content->title }} / {{ $content->title }}
+                            {{ $content?->title ?? __('Course Contents') }} / {{ $course->title }}
                         </h2>
                     @endif
                   </div>
@@ -34,6 +34,7 @@
                     <div class="card card-lg">
                       <div class="card-body">
                         <div class="markdown">
+                          @if ($content)
                             <h1>{{ $content->title }}</h1>
                             <br>
 
@@ -90,6 +91,9 @@
 
 
                                 @include('course._user-comments')
+                          @else
+                            <p class="text-secondary">{{ __('This course has no lessons yet.') }}</p>
+                          @endif
 
                         </div>
                       </div>
@@ -104,7 +108,7 @@
                           </div>
                           <div>
                             <small class="text-secondary"> -- </small>
-                            <h3 class="lh-1">{{ $course->name }}</h3>
+                            <h3 class="lh-1">{{ $course->title }}</h3>
                           </div>
                         </div>
 
@@ -117,7 +121,9 @@
                               <div class="list-group list-group-flush">
                                 @if ($contents != null)
                                 @foreach ($contents as $item)
-                                    @if ($content->id == $item->id)
+                                    @if ($item->isSection())
+                                        <div class="list-group-header sticky-top fw-bold">{{ $item->title }}</div>
+                                    @elseif ($content?->id == $item->id)
                                         <a href="{{ route('course.content.get', ['title' => $course->title, 'token' => $item->token]) }}" class="list-group-item list-group-item-action active" aria-current="true">
                                             {{ $item->title }}
                                         </a>
@@ -136,9 +142,6 @@
 
 
 
-                      </div>
-                      <div class="card-footer">
-                        =====
                       </div>
                     </div>
                   </div>

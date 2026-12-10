@@ -60,6 +60,14 @@ return [
             'report' => false,
         ],
 
+        'content' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/content'),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         'videos' => [
             'driver' => 'local',
             'root' => storage_path('app/public/videos'),

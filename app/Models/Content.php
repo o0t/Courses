@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Content extends Model
 {
@@ -16,8 +19,17 @@ class Content extends Model
         return $this->belongsToMany(Courses::class, 'courses_contents');
     }
 
-    public function Comments(){
-        return $this->hasMany(Comments::class,'content_id','id');
+    /**
+     * The course this content belongs to, through its courses_id column.
+     */
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Courses::class, 'courses_id');
+    }
+
+    public function Comments()
+    {
+        return $this->hasMany(Comments::class, 'content_id', 'id');
     }
 
     public function ContentSection()
@@ -25,18 +37,36 @@ class Content extends Model
         return $this->hasMany(ContentSection::class, 'content_id', 'id');
     }
 
-    protected static function booted()
+    public function isSection(): bool
     {
-        static::creating(function ($content) {
-            $content->serial = static::generateUniqueSerial($content->courses_id);
+        return $this->is_section === 'yes';
+    }
+
+    public function hasFile(): bool
+    {
+        return in_array($this->type, ['video', 'file'], true) && filled($this->file_name);
+    }
+
+    /**
+     * Lessons only, without section headers.
+     *
+     * @param  Builder<Content>  $query
+     */
+    public function scopeLessons(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query->whereNull('is_section')->orWhere('is_section', '!=', 'yes'));
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Content $content): void {
+            $content->serial ??= static::generateUniqueSerial($content->courses_id);
+            $content->token ??= (string) Str::uuid();
         });
     }
 
-    protected static function generateUniqueSerial($courseId)
+    protected static function generateUniqueSerial(int $courseId): int
     {
-        $maxSerial = static::where('courses_id', $courseId)->max('serial') ?: 0;
-        return $maxSerial + 1;
+        return (static::where('courses_id', $courseId)->max('serial') ?: 0) + 1;
     }
-
-
 }

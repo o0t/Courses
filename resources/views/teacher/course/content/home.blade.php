@@ -96,49 +96,49 @@
                         </thead>
                         <tbody>
                                 @foreach ($Course->content as $content)
-                                <tr>
+                                <tr @class(['table-active fw-bold' => $content->isSection()])>
                                     <td>{{ $content->serial }}</td>
                                     <td>{{ $content->title }}</td>
-                                    <td>{{ $content->type ?? __('Section')}} </td>
-                                    <td>{{ $content->description }}</td>
+                                    <td>{{ $content->isSection() ? __('Section') : $content->type }}</td>
+                                    <td>{{ Str::limit(strip_tags((string) $content->description), 60) }}</td>
                                     <td>{{ $content->status }}</td>
                                     <td>{{ $content->created_at->diffForHumans() }}</td>
                                     <td>{{ $content->updated_at->diffForHumans() }}</td>
+                                    <td class="text-nowrap">
+                                        <form action="{{ route('teacher.course.contents.move', [$content, 'up']) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-icon btn-outline-secondary" title="{{ __('Move up') }}" @disabled($loop->first)>
+                                                <i class='bx bx-chevron-up'></i>
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('teacher.course.contents.move', [$content, 'down']) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-icon btn-outline-secondary" title="{{ __('Move down') }}" @disabled($loop->last)>
+                                                <i class='bx bx-chevron-down'></i>
+                                            </button>
+                                        </form>
+                                    </td>
                                     <td>
-                                        @if ($content->is_section == 'yes')
-                                            <td></td>
-                                            <td>
-                                                <a href="#" class="btn btn-dark w-100">
-                                                    <i class='bx bx-label' ></i>
-                                                </a>
-                                            </td>
-                                            <td>
-                                                <a href="#" class="btn btn-danger w-100">
-                                                    <i class='bx bxs-trash'></i>
-                                                </a>
-                                            </td>
-                                        @else
-                                            <td>
-                                                <a href="#" class="btn btn-primary w-100"                                                 onclick="return confirm('{{ __('This is a trial version, you cannot perform this action') }}');"
-                                                >
-                                                    <i class='bx bx-show-alt'></i>
-                                                </a>
-                                            </td>
-                                            <td>
-                                                <a href="#" class="btn btn-success w-100"
-                                                onclick="return confirm('{{ __('This is a trial version, you cannot perform this action') }}');"
-                                                >
-                                                    <i class='bx bxs-edit'></i>
-                                                </a>
-                                            </td>
-                                            <td>
-                                                <a href="#"
-                                                    class="btn btn-danger w-100"
-                                                    onclick="return confirm('{{ __('This is a trial version, you cannot perform this action') }}');">
-                                                    <i class='bx bxs-trash'></i>
-                                                 </a>
-                                            </td>
-                                        @endif
+                                        @unless ($content->isSection())
+                                            <a href="{{ route('course.content.get', ['title' => $Course->title, 'token' => $content->token]) }}" class="btn btn-primary w-100" title="{{ __('View') }}">
+                                                <i class='bx bx-show-alt'></i>
+                                            </a>
+                                        @endunless
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('teacher.course.contents.edit', $content) }}" class="btn btn-success w-100" title="{{ __('Edit') }}">
+                                            <i class='bx bxs-edit'></i>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <form action="{{ route('teacher.course.contents.delete', $content) }}" method="POST"
+                                              onsubmit="return confirm('{{ __('Delete this content? This cannot be undone.') }}');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger w-100" title="{{ __('Delete') }}">
+                                                <i class='bx bxs-trash'></i>
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                                 @endforeach

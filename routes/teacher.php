@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Content\Server\ServerContentController;
+use App\Http\Controllers\Teacher\Content\ContentController;
 use App\Http\Controllers\Teacher\Content\ContentManagementController;
 use App\Http\Controllers\Teacher\Course\CourseInfoController;
 use App\Http\Controllers\Teacher\Course\ManagementController;
@@ -26,13 +26,13 @@ Route::middleware(['auth', 'role_or_permission:teacher'])->prefix('teacher')->gr
 
         Route::prefix('contents')->group(function (): void {
             Route::get('/{url}/content', [ContentManagementController::class, 'index'])->name('teacher.course.contents.home');
-
-            // S3 content routes are not written yet (phase 6); until then only SERVER storage has them.
-            if (config('app.storage_type_data') !== 'S3') {
-                Route::post('/{url}/content/create', [ServerContentController::class, 'CreateContent'])->name('teacher.course.contents.create');
-                Route::get('/{id}/content/edit', [ServerContentController::class, 'EditContent'])->name('teacher.course.contents.edit');
-                Route::get('/{id}/content/delete', [ServerContentController::class, 'DeleteContent'])->name('teacher.course.contents.delete');
-            }
+            Route::post('/{url}/content/create', [ContentController::class, 'store'])->name('teacher.course.contents.create');
+            Route::get('/{content}/content/edit', [ContentController::class, 'edit'])->name('teacher.course.contents.edit');
+            Route::put('/{content}/content', [ContentController::class, 'update'])->name('teacher.course.contents.update');
+            Route::delete('/{content}/content', [ContentController::class, 'destroy'])->name('teacher.course.contents.delete');
+            Route::post('/{content}/content/move/{direction}', [ContentController::class, 'move'])
+                ->whereIn('direction', ['up', 'down'])
+                ->name('teacher.course.contents.move');
         });
 
         Route::get('/{url}/home', [CourseInfoController::class, 'CourseInfoPage'])->name('teacher.course.info');

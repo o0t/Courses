@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Courses\ContentFileController;
 use App\Http\Controllers\Courses\SubscribeController;
 use App\Http\Controllers\Courses\ViewCoursesController;
 use App\Http\Controllers\General\PagesController;
@@ -29,7 +30,7 @@ Route::prefix('course')->group(function (): void {
     Route::get('{title}', [ViewCoursesController::class, 'index'])->name('course.view');
     Route::get('{title}/subscribe', [SubscribeController::class, 'subscribe'])->name('course.subscribe');
     Route::post('search', [PagesController::class, 'FormSearchCourses'])->name('course.search');
-    Route::get('introductory_video/{name}', [ViewCoursesController::class, 'Get_Introductory_Video'])->name('get.introductory_video');
+    Route::get('{url}/introductory-video', [ContentFileController::class, 'introVideo'])->name('course.introductory_video');
 });
 
 Route::prefix('projects')->group(function (): void {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Courses\ContentFileController;
 use App\Http\Controllers\Courses\ViewContentController;
 use App\Http\Controllers\Student\ArticleController;
 use App\Http\Controllers\Student\CommentsController;
@@ -24,6 +25,7 @@ Route::group(['prefix' => 'course'], function () {
 
     Route::get('{title}/content/{token}/next', [ViewContentController::class, 'NextPage'])->name('course.content.next');
     Route::get('{title}/content/{token}/previous', [ViewContentController::class, 'PreviousPage'])->name('course.content.previous');
+    Route::get('{title}/content/{token}/file', [ContentFileController::class, 'lesson'])->middleware('auth')->name('course.content.file');
 
 });
 
@@ -56,5 +58,3 @@ Route::group(['prefix' => 'article'], function () {
     Route::post('create', [ArticleController::class, 'CreateArticle'])->name('article.create.post');
 
 });
-
-Route::get('file_name/{name}', [ViewContentController::class, 'GetContentJquery'])->name('file.get');

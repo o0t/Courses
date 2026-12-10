@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\FormCreateCourse;
 use App\Models\AboutCourse;
 use App\Models\Courses;
+use App\Services\ContentStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Spatie\Tags\Tag; // Import Str facade
+use Spatie\Tags\Tag;
 
 class ManagementController extends Controller
 {
@@ -188,52 +189,40 @@ class ManagementController extends Controller
 
     }
 
-    public function CourseDisplayInformationUpdate(Request $request, $id)
+    public function CourseDisplayInformationUpdate(Request $request, ContentStorage $storage, $id)
     {
+        $course = Courses::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
 
         $validator = Validator::make($request->all(), [
-            'introductory_video' => 'nullable|file|mimes:mp4,avi,mov,mkv|max:10240', // Max 10MB
-            'course_information' => 'max:5000',
-            'recommended_course' => 'max:5000',
-            'learn_course' => 'max:5000',
-            'benefits_course' => 'max:5000',
+            'introductory_video' => ['nullable', 'file', 'extensions:'.implode(',', config('content.video_extensions')), 'max:'.config('content.max_video_kb')],
+            'course_information' => 'nullable|max:5000',
+            'recommended_course' => 'nullable|max:5000',
+            'learn_course' => 'nullable|max:5000',
+            'benefits_course' => 'nullable|max:5000',
         ]);
-
-        if ($request->hasFile('introductory_video')) {
-            $file = $request->file('introductory_video');
-            $extension = $file->getClientOriginalExtension();
-
-            if (($extension === 'mp4' || $extension === 'avi' || $extension === 'mov' || $extension === 'mkv')) {
-
-                // Store the video
-                $path = $file->store('', 'introductory_video');
-                $fileName = basename($path);
-
-            } else {
-                return back()->withErrors(__('Allowed upload format: mp4, avi, mov, mkv'))->withInput();
-            }
-
-            $course = Courses::find($id);
-
-            $course_update = $course->update([
-                'introductory_video' => $fileName,
-            ]);
-
-            // introductory_video
-        }
 
         if ($validator->fails()) {
             toast(__('Data entry error'), 'error');
 
             return back()->withErrors($validator)->withInput();
-        } else {
-            toast(__('Data updated successfully'), 'success');
         }
 
-        $AboutCourse = AboutCourse::findOrFail($id);
-        $AboutCourse->update($request->except('introductory_video'));
+        if ($request->hasFile('introductory_video')) {
+            $oldVideo = $course->introductory_video;
+            $course->update(['introductory_video' => $storage->storeIntroVideo($request->file('introductory_video'))]);
+
+            if ($oldVideo) {
+                $storage->deleteIntroVideo(str_contains($oldVideo, '/') ? $oldVideo : 'introductory_video/'.$oldVideo);
+            }
+        }
+
+        AboutCourse::updateOrCreate(
+            ['course_id' => $course->id],
+            $request->only(['course_information', 'recommended_course', 'learn_course', 'benefits_course']),
+        );
+
+        toast(__('Data updated successfully'), 'success');
 
         return back();
-
     }
 }

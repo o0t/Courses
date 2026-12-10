@@ -29,6 +29,12 @@ return [
     */
     'demo_accounts' => (bool) env('DEMO_ACCOUNTS', false),
 
+    /*
+     * In demo mode the data goes back to the starting point every few hours (1, 2, 3, 4, 6, 8, 12 or 24).
+     * The server needs the scheduler running: * * * * * php artisan schedule:run
+     */
+    'demo_reset_hours' => (int) env('DEMO_RESET_HOURS', 6),
+
     'storage_type_data' => env('STORAGE_TYPE_DATA', 'SERVER'),
 
     /*

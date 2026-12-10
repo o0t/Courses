@@ -193,6 +193,7 @@
             </div>
         </div>
     </header>
+    @include('layouts._demo-banner')
     @if ($siteNotice = \App\Models\Setting::text('announcement'))
         <div class="bg-azure-lt text-center small py-2 px-3 d-print-none" role="status"><i class="bx bx-info-circle me-1"></i>{{ $siteNotice }}</div>
     @endif

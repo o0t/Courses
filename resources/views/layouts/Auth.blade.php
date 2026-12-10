@@ -19,6 +19,7 @@
 <body class="d-flex flex-column">
 <script src="{{ asset('assets/js/demo-theme.min.js?1684106062') }}"></script>
 
+@include('layouts._demo-banner')
 <div class="page page-center">
     <div class="container container-tight py-4">
         <div class="text-center mb-4">

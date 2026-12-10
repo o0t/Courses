@@ -949,5 +949,9 @@
     "Next lesson": "الدرس التالي",
     "Starts in :seconds seconds": "يبدأ خلال :seconds ثوانٍ",
     "Go now": "انتقل الآن",
-    "Stay here": "ابقَ هنا"
+    "Stay here": "ابقَ هنا",
+    "Uploading files is turned off in the demo.": "رفع الملفات متوقف في النسخة التجريبية.",
+    "Resetting the demo data now…": "تتم الآن إعادة بيانات النسخة التجريبية…",
+    "This is a demo: all data goes back to the start every :hours hours, and uploading files is turned off.": "هذه نسخة تجريبية: تعود كل البيانات لحالتها الأصلية كل :hours ساعات، ورفع الملفات متوقف.",
+    "Next reset in": "التحديث القادم بعد"
 }

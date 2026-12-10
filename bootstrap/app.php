@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BlockDemoUploads;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\Localization;
 use Illuminate\Foundation\Application;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             Localization::class,
             EnsureAccountIsActive::class,
+            BlockDemoUploads::class,
         ]);
 
         $middleware->alias([

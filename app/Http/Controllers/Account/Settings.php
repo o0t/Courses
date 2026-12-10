@@ -87,15 +87,19 @@ class Settings extends Controller
         }
 
         if ($request->hasFile('avatar')) {
-
-            $image = $request->file('avatar');
-            $imageName = time().'.'.$image->getClientOriginalExtension();
-            $image->storeAs('public/user_avatar', $imageName);
-
-            $validatorData = Validator::make($request->all(), [
+            $validatorAvatar = Validator::make($request->all(), [
                 'avatar' => 'image|max:2048|mimes:jpeg,png,jpg',
             ]);
 
+            if ($validatorAvatar->fails()) {
+                toast($validatorAvatar->errors()->first('avatar'), 'error');
+
+                return back()->withErrors($validatorAvatar)->withInput();
+            }
+
+            $image = $request->file('avatar');
+            $imageName = $image->hashName();
+            $image->move(public_path('user_avatar'), $imageName);
         } else {
             $imageName = Auth::user()->avatar;
         }

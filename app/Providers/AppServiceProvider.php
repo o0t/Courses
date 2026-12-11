@@ -30,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(User::class, UserPermissions::class);
 
+        // Server logs hold paths and internals: admins only, and never in the public demo where anyone can sign in as admin.
+        Gate::define('viewLogViewer', fn (?User $user): bool => $user?->hasRole('admin') === true && ! config('app.demo_accounts'));
+
         Paginator::useBootstrapFive();
 
         // Behind Cloudflare or another proxy the app is reached over plain HTTP; keep every link and redirect on HTTPS.

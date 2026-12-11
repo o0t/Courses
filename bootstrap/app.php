@@ -38,6 +38,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
 
+        // Cloudflare and the web server in front of PHP tell Laravel the visitor used HTTPS.
+        $middleware->trustProxies(at: '*');
+
         $middleware->redirectUsersTo('/home');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

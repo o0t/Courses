@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Policies\UserPermissions;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as ViewInstance;
@@ -30,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPermissions::class);
 
         Paginator::useBootstrapFive();
+
+        // Behind Cloudflare or another proxy the app is reached over plain HTTP; keep every link and redirect on HTTPS.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
 
         $this->applyPlatformSettings();
 

@@ -25,3 +25,15 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# AI coding assistant files (kept locally only)
+/.claude
+/.agents
+/.ai
+/.cursor
+/.junie
+/.mcp.json
+/CLAUDE.md
+/AGENTS.md
+/GEMINI.md
+/boost.json

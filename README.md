@@ -10,7 +10,7 @@ Teachers publish courses with video, file, text, quiz and code-exercise lessons.
 
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-211%20passing-2fb344)
+![Tests](https://img.shields.io/badge/tests-224%20passing-2fb344)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 </div>
@@ -82,15 +82,15 @@ Teachers publish courses with video, file, text, quiz and code-exercise lessons.
 - **Back end:** Laravel 13, PHP 8.3+, MySQL, spatie/laravel-permission, spatie/laravel-tags, HTML Purifier
 - **Front end:** Blade, [Tabler](https://tabler.io) (Bootstrap 5), Boxicons, TinyMCE, small vanilla JavaScript modules
 - **Storage:** lesson files on the server, Amazon S3 or MinIO, chosen in `.env`
-- **Tests:** PHPUnit, 211 unit and feature tests
+- **Tests:** PHPUnit, 224 unit and feature tests
 
 ## Getting started
 
 Requirements: PHP 8.3+ (`pdo_mysql`, `fileinfo`, `gd`), Composer 2, Node 20+, MySQL 8 or MariaDB 10.6+.
 
 ```bash
-git clone https://github.com/o0t/Raqeeb_Courses.git
-cd Raqeeb_Courses
+git clone https://github.com/o0t/Courses.git
+cd Courses
 composer install
 npm install && npm run build
 cp .env.example .env

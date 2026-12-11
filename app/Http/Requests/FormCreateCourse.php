@@ -49,7 +49,7 @@ class FormCreateCourse extends FormRequest
 
     protected function failedValidation(Validator $validator)
     {
-        toast(__('Data entry error'), 'error');
+        toast($validator->errors()->first(), 'error');
         throw new ValidationException($validator, redirect()->back()->withErrors($validator)->withInput());
     }
 }

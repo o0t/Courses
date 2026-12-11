@@ -17,6 +17,8 @@ class TagController extends Controller
 {
     private const IMAGE_DIRECTORY = 'images/Tags';
 
+    private const DEFAULT_IMAGE = 'other.png';
+
     public function index(): View
     {
         $tags = Tag::ordered()->get();
@@ -28,11 +30,11 @@ class TagController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:100'],
-            'img' => ['required', 'image', 'max:2048'],
+            'img' => [config('app.demo_accounts') ? 'nullable' : 'required', 'image', 'max:2048'],
         ]);
 
         $tag = Tag::findOrCreate($validated['name']);
-        $tag->img = $this->saveImage($request->file('img'));
+        $tag->img = $request->hasFile('img') ? $this->saveImage($request->file('img')) : self::DEFAULT_IMAGE;
         $tag->save();
 
         toast(__('Category created'), 'success');
@@ -79,8 +81,15 @@ class TagController extends Controller
         return $name;
     }
 
+    /**
+     * Removes an uploaded category image. The shared default and the demo images stay, since a demo reset cannot bring files back.
+     */
     private function deleteImage(?string $name): void
     {
+        if (config('app.demo_accounts') || basename((string) $name) === self::DEFAULT_IMAGE) {
+            return;
+        }
+
         $path = public_path(self::IMAGE_DIRECTORY.'/'.basename((string) $name));
 
         if ($name && is_file($path)) {

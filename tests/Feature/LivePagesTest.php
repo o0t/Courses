@@ -30,7 +30,7 @@ class LivePagesTest extends TestCase
         $this->lesson = Content::create(['courses_id' => $this->course->id, 'title' => 'Intro', 'type' => 'txt', 'content' => '<p>Hi</p>']);
     }
 
-    public function test_flash_alert_is_rendered_as_json_that_sweetalert_can_read(): void
+    public function test_flash_message_is_rendered_as_json_for_the_toast_script(): void
     {
         $this->actingAs($this->student);
         toast('Saved!', 'success');
@@ -41,8 +41,8 @@ class LivePagesTest extends TestCase
         $this->assertNotEmpty($match, 'The flash alert holder is missing.');
 
         $alert = json_decode($match[1], true);
-        $this->assertSame('Saved!', ($alert['config'] ?? $alert)['title']);
-        $this->assertStringContainsString('window.showFlashAlert', $html);
+        $this->assertSame(['message' => 'Saved!', 'type' => 'success'], $alert);
+        $this->assertStringContainsString('js/toast.js', $html);
     }
 
     public function test_flash_alert_is_shown_only_once(): void

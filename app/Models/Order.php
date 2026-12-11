@@ -83,7 +83,7 @@ class Order extends Model
     {
         $price = (float) $course->price;
         $discount = $coupon ? $coupon->discountOn($price) : 0.0;
-        $total = max(0, round($price - $discount, 2));
+        $total = max(0.0, round($price - $discount, 2));
         $platformFee = round($total * self::PLATFORM_FEE_PERCENT / 100, 2);
 
         return [

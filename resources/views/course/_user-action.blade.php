@@ -56,10 +56,10 @@
                 .done(function (response) {
                     bootstrap.Modal.getInstance(document.getElementById('note-modal')).hide();
                     $('#note-button').addClass('text-yellow').find('i').removeClass('bx-note').addClass('bxs-note');
-                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: response.message, showConfirmButton: false, timer: 2000 });
+                    window.Toast.show(response.message, 'success', 2000);
                 })
                 .fail(function (xhr) {
-                    Swal.fire({ icon: 'error', title: xhr.responseJSON?.message ?? @json(__('Data entry error')) });
+                    window.Toast.show(xhr.responseJSON?.message ?? @json(__('Data entry error')), 'error');
                 });
         });
     });

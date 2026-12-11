@@ -43,6 +43,7 @@
                 ['teacher.course.contents.home', 'Course Content', 'bx-list-ul'],
                 ['teacher.course.settings', 'Course settings', 'bx-cog'],
                 ['teacher.course.display', 'Course display information', 'bx-detail'],
+                ['teacher.course.translations', 'Translations', 'bx-globe'],
             ] as [$routeName, $label, $icon])
                 <li class="nav-item">
                     <a href="{{ route($routeName, $Course->url) }}" @class(['nav-link', 'active' => request()->routeIs($routeName)]) @if (! request()->routeIs($routeName)) style="color: rgba(255,255,255,.75)" @endif>

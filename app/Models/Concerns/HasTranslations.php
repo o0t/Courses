@@ -89,6 +89,23 @@ trait HasTranslations
     }
 
     /**
+     * Removes one language's text for a column, so the original shows again.
+     */
+    public function forgetTranslation(string $locale, string $key): static
+    {
+        $translations = parent::getAttribute('translations') ?? [];
+        unset($translations[$locale][$key]);
+
+        if (($translations[$locale] ?? null) === []) {
+            unset($translations[$locale]);
+        }
+
+        parent::setAttribute('translations', $translations === [] ? null : $translations);
+
+        return $this;
+    }
+
+    /**
      * @param  array<string, mixed>  $values
      */
     public function setTranslations(string $locale, array $values): static

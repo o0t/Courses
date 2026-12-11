@@ -2,8 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Courses;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class ContentFactory extends Factory
@@ -16,8 +14,8 @@ class ContentFactory extends Factory
     public function definition()
     {
         $fileNames = [
-            'd195194e-d9fe-44d9-b4f6-7a83c438d41a-1725947301.mp4',
-            'd195194e-d9fe-44d9-b4f6-7a83c438d41a-1725947301.pdf',
+            'demo-lesson-5s.mp4',
+            'demo-lesson-handout.pdf',
         ];
 
         // Randomly select a file name
@@ -31,16 +29,15 @@ class ContentFactory extends Factory
 
         return [
             'courses_id' => $this->faker->randomDigitNotNull(),
-            'title'      => 'Default Title',
-            'url'        => $this->faker->word() . '-' . uniqid(),
-            'type'       => $type,
-            'file_name'   => $fileName,
+            'title' => 'Default Title',
+            'url' => $this->faker->word().'-'.uniqid(),
+            'type' => $type,
+            'file_name' => $fileName,
             'updated_at' => now(),
             'created_at' => now(),
-            'token'      => $this->faker->uuid(),
+            'token' => $this->faker->uuid(),
         ];
     }
-
 
     public function withDynamicTitle($courseTitle, $index)
     {
@@ -109,7 +106,7 @@ class ContentFactory extends Factory
 
         // Generate a unique title for each content instance using the index
         return $this->state([
-            'title' => $randomTitles[array_rand($randomTitles)] . " - Part " . ($index + 1),
+            'title' => $randomTitles[array_rand($randomTitles)].' - Part '.($index + 1),
         ]);
     }
 }

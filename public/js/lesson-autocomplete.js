@@ -57,11 +57,8 @@
                 return response.json();
             })
             .then(function (data) {
-                if (data.new && window.Swal) {
-                    window.Swal.fire({
-                        toast: true, position: 'top-end', icon: 'success', timer: 2500, showConfirmButton: false,
-                        title: document.documentElement.lang === 'ar' ? 'أكملت الدرس' : 'Lesson completed'
-                    });
+                if (data.new && window.Toast) {
+                    window.Toast.show(document.documentElement.lang === 'ar' ? 'أكملت الدرس' : 'Lesson completed', 'success', 2500);
                 }
                 return refreshRegions();
             })

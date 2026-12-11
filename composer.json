@@ -14,7 +14,6 @@
         "league/flysystem-aws-s3-v3": "^3.35",
         "mews/purifier": "^3.4",
         "opcodesio/log-viewer": "^3.24",
-        "realrashid/sweet-alert": "^8.0",
         "spatie/laravel-permission": "^8.6",
         "spatie/laravel-tags": "^4.12"
     },
@@ -30,6 +29,9 @@
         "phpunit/phpunit": "^12.5.12"
     },
     "autoload": {
+        "files": [
+            "app/helpers.php"
+        ],
         "psr-4": {
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",

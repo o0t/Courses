@@ -32,6 +32,10 @@ return [
     'unique' => ':attribute مستخدم من قبل.',
     'url' => 'يجب أن يكون :attribute رابطًا صحيحًا.',
 
+    'alpha_dash' => 'يجب أن يحتوي :attribute على حروف وأرقام وشرطات فقط.',
+    'regex' => 'صيغة :attribute غير صحيحة.',
+    'uploaded' => 'تعذّر رفع :attribute.',
+
     'attributes' => [
         'title' => 'العنوان',
         'description' => 'الوصف',
@@ -48,5 +52,8 @@ return [
         'grade' => 'الدرجة',
         'feedback' => 'الملاحظات',
         'search' => 'البحث',
+        'phone' => 'رقم الجوال',
+        'about' => 'نبذة عنك',
+        'avatar' => 'الصورة الشخصية',
     ],
 ];

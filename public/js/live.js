@@ -67,14 +67,14 @@
         alerts.forEach(function (json) {
             try {
                 const data = JSON.parse(json);
-                if (window.Swal) { window.Swal.fire(data.config || data); }
+                window.Toast && window.Toast.show(data.message, data.type);
             } catch (error) {}
         });
     }
 
     function showError(message) {
-        if (window.Swal) {
-            window.Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: message, timer: 5000, showConfirmButton: false, timerProgressBar: true });
+        if (window.Toast) {
+            window.Toast.show(message, 'error');
         } else {
             window.alert(message);
         }
@@ -91,7 +91,7 @@
             if (type.includes('application/json')) {
                 const body = await response.json();
                 if (!response.ok) { throw new Error(body.message || response.statusText); }
-                if (body.message && window.Swal) { window.Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: body.message, timer: 4000, showConfirmButton: false }); }
+                if (body.message && window.Toast) { window.Toast.show(body.message, 'success'); }
                 return;
             }
 

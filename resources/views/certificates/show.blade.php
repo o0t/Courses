@@ -33,7 +33,23 @@
                 <strong>{{ __('Verified certificate') }}</strong>
                 <div>{{ __('This certificate was issued by Raqeeb Courses. Code: :code', ['code' => $certificate->code]) }}</div>
             </div>
-            <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bx bx-download me-1"></i>{{ __('Download PDF') }}</button>
+            @php($teacherName = trim($certificate->course?->User?->first_name.' '.$certificate->course?->User?->last_name))
+            <button type="button" class="btn btn-primary" data-certificate-pdf="{{ json_encode([
+                'code' => $certificate->code,
+                'logo' => asset('images/logo.png'),
+                'heading' => __('Certificate of completion'),
+                'certifies' => __('This certifies that'),
+                'name' => trim($certificate->user?->first_name.' '.$certificate->user?->last_name),
+                'completed' => __('has successfully completed the course'),
+                'course' => (string) $certificate->course?->title,
+                'columns' => [
+                    ['label' => __('Teacher'), 'value' => $teacherName],
+                    ['label' => __('Date'), 'value' => $certificate->issued_at->translatedFormat('j F Y')],
+                    ['label' => __('Certificate ID'), 'value' => $certificate->code],
+                ],
+                'verify' => __('Verify at').' '.route('certificates.show', $certificate),
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}"><i class="bx bx-download me-1"></i>{{ __('Download PDF') }}</button>
+            <button type="button" class="btn" onclick="window.print()"><i class="bx bx-printer me-1"></i>{{ __('Print') }}</button>
             <a href="{{ route('index') }}" class="btn">{{ __('Raqeeb Courses') }}</a>
         </div>
     </div>
@@ -62,5 +78,6 @@
         <div class="text-secondary small mt-4" dir="ltr">{{ __('Verify at') }} {{ route('certificates.show', $certificate) }}</div>
         <div class="seal" aria-hidden="true"><i class="bx bxs-award"></i></div>
     </main>
+    <script src="{{ asset('js/certificate-pdf.js?v=1') }}"></script>
 </body>
 </html>

@@ -8,32 +8,18 @@ use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DemoModeTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @var list<string> */
-    private array $avatarsBefore = [];
-
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->avatarsBefore = File::files(public_path('user_avatar')) ? array_map(fn ($file) => $file->getFilename(), File::files(public_path('user_avatar'))) : [];
-    }
-
-    protected function tearDown(): void
-    {
-        foreach (File::files(public_path('user_avatar')) as $file) {
-            if (! in_array($file->getFilename(), $this->avatarsBefore, true)) {
-                File::delete($file->getPathname());
-            }
-        }
-
-        parent::tearDown();
+        Storage::fake('avatars');
     }
 
     /**
@@ -61,7 +47,7 @@ class DemoModeTest extends TestCase
             ->assertRedirect(route('account.settings'));
 
         $this->assertSame('user.png', $user->fresh()->avatar);
-        $this->assertCount(count($this->avatarsBefore), File::files(public_path('user_avatar')));
+        $this->assertSame([], Storage::disk('avatars')->allFiles());
 
         $this->actingAs($user)
             ->putJson(route('account.settings.update'), $this->profile($user, UploadedFile::fake()->image('me.png')))
@@ -78,7 +64,7 @@ class DemoModeTest extends TestCase
 
         $avatar = $user->fresh()->avatar;
         $this->assertNotSame('user.png', $avatar);
-        $this->assertFileExists(public_path('user_avatar/'.$avatar));
+        Storage::disk('avatars')->assertExists($avatar);
     }
 
     public function test_an_avatar_that_is_not_an_image_is_never_saved(): void
@@ -90,7 +76,7 @@ class DemoModeTest extends TestCase
             ->assertSessionHasErrors('avatar');
 
         $this->assertSame('user.png', $user->fresh()->avatar);
-        $this->assertCount(count($this->avatarsBefore), File::files(public_path('user_avatar')));
+        $this->assertSame([], Storage::disk('avatars')->allFiles());
     }
 
     public function test_the_demo_banner_counts_down_to_the_next_reset(): void

@@ -2,21 +2,24 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Controller;
 use App\Models\Courses;
 use App\Models\Subscribers;
 use App\Models\User;
 use App\Services\LearningProgress;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class Settings extends Controller
 {
     public function MyAccount(): View
     {
-        return view('account._my_account');
+        return view('account._my_account', ['identityLocked' => $this->identityLocked(Auth::user())]);
     }
 
     /**
@@ -40,85 +43,65 @@ class Settings extends Controller
         return view('account.my-courses', compact('courses', 'assisting'));
     }
 
-    public function UpdateAccount(Request $request)
+    public function UpdateAccount(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        $identityLocked = $this->identityLocked($user);
 
-        $valiUsername = $request->has('username') && $request->input('username') !== $request->user()->username
-            ? Validator::make($request->all(), [
-                'username' => 'required|string|unique:users',
-            ], [
-                'username.unique' => __('The username has already been taken.'),
-            ])
-            : null;
-
-        $valiemail = $request->has('email') && $request->input('email') !== $request->user()->email
-            ? Validator::make($request->all(), [
-                'email' => 'required|string|unique:users',
-            ], [
-                'email.unique' => __('The email has already been taken.'),
-            ])
-            : null;
-
-        $validator = Validator::make($request->all(), []);
-
-        if ($validator->fails() || ($valiUsername && $valiUsername->fails()) || ($valiemail && $valiemail->fails())) {
-            $firstError = $valiUsername?->errors()->first('username')
-                ?? $valiemail?->errors()->first('email')
-                ?? $validator->errors()->first();
-            toast($firstError, 'error');
-
-            return back()->withErrors($validator)->withInput();
-        } else {
-            $UserName = $request->input('username');
-            $Email = $request->input('email');
+        if ($request->filled('phone')) {
+            $request->merge(['phone' => preg_replace('/[\s\-().]/', '', (string) $request->input('phone'))]);
         }
 
-        $validatorData = Validator::make($request->all(), [
-            'first_name' => 'required|string|min:3|max:20',
-            'last_name' => 'required|string|min:3|max:20',
-            'phone' => 'required|min:10|max:11',
-            'about' => 'nullable|string|min:3|max:500',
+        $validator = Validator::make($request->all(), [
+            'first_name' => ['required', 'string', 'min:2', 'max:30'],
+            'last_name' => ['required', 'string', 'min:2', 'max:30'],
+            'username' => $identityLocked ? ['nullable'] : ['required', 'string', 'min:3', 'max:30', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users', 'username')->ignore($user->id)],
+            'email' => $identityLocked ? ['nullable'] : ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{9,15}$/'],
+            'about' => ['nullable', 'string', 'max:500'],
+            'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
+        ], [
+            'username.unique' => __('The username has already been taken.'),
+            'email.unique' => __('The email has already been taken.'),
+            'username.regex' => __('Use English letters, numbers, dots, dashes or underscores in the username.'),
+            'phone.regex' => __('Enter a phone number of 9 to 15 digits, optionally starting with +.'),
         ]);
 
-        if ($validatorData->fails()) {
-            toast(__('Data entry error'), 'error');
+        if ($validator->fails()) {
+            toast($validator->errors()->first(), 'error');
 
-            return back()->withErrors($validatorData)->withInput();
+            return back()->withErrors($validator)->withInput($request->except('avatar'));
+        }
+
+        $values = [
+            'first_name' => $request->input('first_name'),
+            'last_name' => $request->input('last_name'),
+            'phone' => $request->input('phone') ?: null,
+            'about' => $request->input('about'),
+            'public_profile' => $request->boolean('public_profile') ? 'on' : 'off',
+        ];
+
+        if (! $identityLocked) {
+            $values['username'] = $request->input('username');
+            $values['email'] = $request->input('email');
         }
 
         if ($request->hasFile('avatar')) {
-            $validatorAvatar = Validator::make($request->all(), [
-                'avatar' => 'image|max:2048|mimes:jpeg,png,jpg',
-            ]);
-
-            if ($validatorAvatar->fails()) {
-                toast($validatorAvatar->errors()->first('avatar'), 'error');
-
-                return back()->withErrors($validatorAvatar)->withInput();
-            }
-
-            $image = $request->file('avatar');
-            $imageName = $image->hashName();
-            $image->move(public_path('user_avatar'), $imageName);
-        } else {
-            $imageName = Auth::user()->avatar;
+            $values['avatar'] = basename($request->file('avatar')->store('', 'avatars'));
         }
 
-        $public_profile = $request->public_profile == 'on' ? 'on' : 'off';
-
-        User::find(Auth::user()->id)->update([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'phone' => $request->phone,
-            'about' => $request->about,
-            'username' => $UserName,
-            'email' => $Email,
-            'avatar' => $imageName,
-            'public_profile' => $public_profile,
-        ]);
+        $user->update($values);
 
         toast(__('Data updated successfully'), 'success');
 
         return back();
+    }
+
+    /**
+     * In the public demo the shared accounts keep their email and username, so one-click sign-in keeps working for everyone.
+     */
+    private function identityLocked(User $user): bool
+    {
+        return config('app.demo_accounts') && in_array($user->email, DemoLoginController::ACCOUNTS, true);
     }
 }

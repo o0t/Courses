@@ -224,8 +224,7 @@
 
 <script src="{{ asset('assets/libs/apexcharts/dist/apexcharts.min.js?1684106062') }}" defer></script>
 <script src="{{ asset('assets/js/tabler.min.js?1684106062') }}" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-@include('sweetalert::alert')
+@include('layouts._toasts')
 <script src="{{ asset('js/live.js') }}?v=1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta17/dist/libs/tinymce/tinymce.min.js" defer></script>
 @yield('js')

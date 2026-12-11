@@ -34,12 +34,12 @@ class ProjectController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:50|min:3',
             'description' => 'max:5000',
-            'image1' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image1' => [config('app.demo_accounts') ? 'nullable' : 'required', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
             'courses' => 'required|exists:courses,title',
         ]);
 
         if ($validator->fails()) {
-            toast(__('Data entry error'), 'error');
+            toast($validator->errors()->first(), 'error');
 
             return back()->withErrors($validator)->withInput();
         }
@@ -53,7 +53,7 @@ class ProjectController extends Controller
 
             if ($request->hasFile($imageKey)) {
                 $validatorImage = Validator::make($request->all(), [
-                    $imageKey => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+                    $imageKey => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
                 ]);
 
                 if ($validatorImage->fails()) {
@@ -76,13 +76,13 @@ class ProjectController extends Controller
             'user_id' => Auth::user()->id,
             'courses_id' => $course->id,
             'name' => $request->name,
-            'image_out' => $uploadedFiles[1] ?? null,
+            'image_out' => $uploadedFiles[1] ?? 'projects.png',
             'description' => $request->description,
             'image1' => $uploadedFiles[2] ?? null,
             'image2' => $uploadedFiles[3] ?? null,
             'image3' => $uploadedFiles[4] ?? null,
             'image4' => $uploadedFiles[5] ?? null,
-            'token' => $request->_token,
+            'token' => Str::random(10),
         ]);
 
         toast(__('The project has been created successfully'), 'success');

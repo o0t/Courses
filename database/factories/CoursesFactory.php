@@ -30,7 +30,7 @@ class CoursesFactory extends Factory
             'likes' => $this->faker->numberBetween(0, 1000),
             'count_lessons' => $this->faker->numberBetween(0, 1000),
             'photo' => $this->faker->imageUrl(640, 480, 'cats', true, 'Faker', true),
-            'introductory_video' => '5IzXWePzvh45BvKK2eUMlSo5gQIXfiI6zdfrtl1r.mp4',
+            'introductory_video' => 'demo-lesson-5s.mp4',
             'token' => '$2y$10$7Kz/N5p7px7dd0rqPUmB4uhlfN1aXG/R2w86ciAD7oWWpKarZklZO',
             'created_at' => $this->faker->dateTimeBetween('-1 years', 'now'),
             'updated_at' => $this->faker->dateTimeBetween('-1 years', 'now'),

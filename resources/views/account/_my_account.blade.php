@@ -44,21 +44,21 @@
                             <div class="row g-3">
                             <div class="col-md">
                                 <div class="form-label">{{ __('First Name') }}</div>
-                                <input type="text" class="form-control" name="first_name" value="{{ Auth::user()->first_name }}">
+                                <input type="text" class="form-control" name="first_name" value="{{ old('first_name', Auth::user()->first_name) }}">
                                 @error('first_name')
                                     <div class="form-text text-danger">{{ $errors->first('first_name') }}</div>
                                 @enderror
                             </div>
                             <div class="col-md">
                                 <div class="form-label">{{ __('Last Name') }}</div>
-                                <input type="text" class="form-control" name="last_name" value="{{ Auth::user()->last_name }}">
+                                <input type="text" class="form-control" name="last_name" value="{{ old('last_name', Auth::user()->last_name) }}">
                                 @error('last_name')
                                     <div class="form-text text-danger">{{ $errors->first('last_name') }}</div>
                                 @enderror
                             </div>
                             <div class="col-md">
                                 <div class="form-label">{{ __('username') }}</div>
-                                <input type="text" class="form-control" name="username" value="{{ Auth::user()->username }}">
+                                <input type="text" class="form-control" name="username" value="{{ old('username', Auth::user()->username) }}" @readonly($identityLocked)>
                                 @error('username')
                                     <div class="form-text text-danger">{{ $errors->first('username') }}</div>
                                 @enderror
@@ -69,8 +69,8 @@
 
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                <div class="form-label">{{ __('Phone') }}</div>
-                                <input type="tel" class="form-control" name="phone" value="{{ Auth::user()->phone }}">
+                                <div class="form-label">{{ __('Phone') }} <span class="text-secondary small">({{ __('optional') }})</span></div>
+                                <input type="tel" class="form-control" name="phone" placeholder="05xxxxxxxx" dir="ltr" value="{{ old('phone', Auth::user()->phone) }}">
                                 @error('phone')
                                     <div class="form-text text-danger">{{ $errors->first('phone') }}</div>
                                 @enderror
@@ -78,7 +78,10 @@
 
                                 <div class="col-md-6">
                                     <div class="form-label">{{ __('Email') }}</div>
-                                    <input type="email" class="form-control" name="email" value="{{ Auth::user()->email }}">
+                                    <input type="email" class="form-control" name="email" value="{{ old('email', Auth::user()->email) }}" @readonly($identityLocked)>
+                                    @if ($identityLocked)
+                                        <div class="form-text">{{ __('Demo accounts keep their email and username so everyone can sign in.') }}</div>
+                                    @endif
                                     @error('email')
                                         <div class="form-text text-danger">{{ $errors->first('email') }}</div>
                                     @enderror
@@ -91,7 +94,7 @@
                             <div class="col-md-12">
                                 <div class="mb-3 mb-0">
                                 <label class="form-label">{{ __('About Me') }}</label>
-                                <textarea rows="4" class="form-control" name="about" placeholder="....">{{ Auth::user()->about }}</textarea>
+                                <textarea rows="4" class="form-control" name="about" placeholder="....">{{ old('about', Auth::user()->about) }}</textarea>
                                 @error('about')
                                     <div class="form-text text-danger">{{ $errors->first('about') }}</div>
                                 @enderror

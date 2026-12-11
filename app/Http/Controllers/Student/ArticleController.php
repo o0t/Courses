@@ -35,17 +35,18 @@ class ArticleController extends Controller
             'name' => 'required|string|max:100|min:3',
             'title' => 'required|string|max:100|min:3',
             'article' => 'max:500000',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => [config('app.demo_accounts') ? 'nullable' : 'required', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
             'courses' => 'required|exists:courses,title',
         ]);
 
         if ($validator->fails()) {
-            toast(__('Data entry error'), 'error');
+            toast($validator->errors()->first(), 'error');
 
             return back()->withErrors($validator)->withInput();
         }
 
         $course = Courses::titled($request->courses)->first();
+        $filename = 'articles.png';
 
         if ($request->hasFile('image')) {
 
@@ -66,7 +67,7 @@ class ArticleController extends Controller
             'title' => $request->title,
             'image' => $filename,
             'article' => $request->article,
-            'token' => $request->_token,
+            'token' => Str::random(10),
             'url' => 'https://example.com/article/'.Str::uuid().'-'.time().$request->name,
         ]);
 

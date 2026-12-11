@@ -6,6 +6,7 @@ use App\Http\Controllers\Teacher\Content\InteractiveLessonController;
 use App\Http\Controllers\Teacher\Course\AssistantController;
 use App\Http\Controllers\Teacher\Course\CourseInfoController;
 use App\Http\Controllers\Teacher\Course\ManagementController;
+use App\Http\Controllers\Teacher\Course\TranslationController;
 use App\Http\Controllers\Teacher\EarningsController;
 use App\Http\Controllers\Teacher\ReviewController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,8 @@ Route::middleware(['auth', 'role_or_permission:teacher|admin'])->prefix('teacher
         });
 
         Route::get('/{url}/home', [CourseInfoController::class, 'CourseInfoPage'])->name('teacher.course.info');
+        Route::get('/{url}/translations', [TranslationController::class, 'edit'])->name('teacher.course.translations');
+        Route::put('/{url}/translations', [TranslationController::class, 'update'])->name('teacher.course.translations.update');
         Route::get('/{url}/analytics', [CourseInfoController::class, 'analytics'])->name('teacher.course.analytics');
         Route::get('/Student_Interaction/{url}', [CourseInfoController::class, 'StudentInteraction'])->name('StudentInteraction');
     });

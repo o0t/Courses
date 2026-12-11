@@ -60,7 +60,7 @@ class ManagementController extends Controller
             'title' => $request->input('course-title'),
             'level' => $request->input('level'),
             'url' => $request->input('course-url'),
-            'token' => $request->_token,
+            'token' => Str::random(40),
         ]);
 
         AboutCourse::create([
@@ -256,7 +256,7 @@ class ManagementController extends Controller
         ]);
 
         if ($validator->fails()) {
-            toast(__('Data entry error'), 'error');
+            toast($validator->errors()->first(), 'error');
 
             return back()->withErrors($validator)->withInput();
         }

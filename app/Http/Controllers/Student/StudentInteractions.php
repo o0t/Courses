@@ -13,6 +13,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class StudentInteractions extends Controller
 {
@@ -113,7 +114,7 @@ class StudentInteractions extends Controller
         // Handle validation failure
         if ($validator->fails()) {
             return response()->json([
-                'message' => __('Data entry error'),
+                'message' => $validator->errors()->first(),
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -131,7 +132,7 @@ class StudentInteractions extends Controller
                 'user_id' => Auth::user()->id,
                 'content_id' => $content->id,
                 'note' => $request->note,
-                'token' => $request->_token,
+                'token' => Str::random(40),
             ]);
         }
 

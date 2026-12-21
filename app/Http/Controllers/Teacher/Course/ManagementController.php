@@ -13,16 +13,14 @@ use App\Services\ContentStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Spatie\Tags\Tag;
 
 class ManagementController extends Controller
 {
-    public function __construct() {}
-
     public function index(): View
     {
         $Courses = Courses::with('tags')->where('user_id', Auth::id())->latest()->get();
@@ -133,113 +131,46 @@ class ManagementController extends Controller
         return back();
     }
 
-    public function CourseSettingsUpdate(Request $request, $url)
+    public function CourseSettingsUpdate(Request $request, string $url): RedirectResponse
     {
+        $course = Courses::where('url', $url)->where('user_id', Auth::id())->firstOrFail();
 
-        $course = Courses::where('url', $url)->where('user_id', Auth::user()->id)->first();
+        $validator = Validator::make($request->all(), [
+            'title' => ['required', 'string', 'max:50', 'min:3', 'not_regex:/[\/\\\\?#%]/'],
+            'course-url' => ['required', 'string', 'regex:/^[^\s]+$/', 'max:255', Rule::unique('courses', 'url')->ignore($course->id)],
+            'level' => ['nullable', 'string', 'in:beginner,intermediate,professional,all'],
+            'language' => ['nullable', 'string', 'max:50'],
+            'course_category' => ['nullable', 'integer', 'exists:tags,id'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+        ]);
 
-        if (! $course) {
-            return back()->with('error', __('Course not found.'));
+        if ($validator->fails()) {
+            toast($validator->errors()->first(), 'error');
+
+            return back()->withErrors($validator)->withInput($request->except('image'));
         }
 
-        // Prepare the input data
-        $input = $request->only('title', 'course-url', 'level', 'course_category', 'language');
+        $values = [
+            'title' => $request->input('title'),
+            'level' => $request->input('level') ?? $course->level,
+            'language' => $request->filled('language') ? trim($request->input('language')) : null,
+            'url' => $request->input('course-url'),
+        ];
 
-        // Check if the input values have changed
-        $hasChanged = $input['title'] !== $course->title ||
-                      $input['course-url'] !== $course->url ||
-                      $input['level'] !== $course->level ||
-                      ($input['language'] ?? null) !== $course->language ||
-                      $request->hasFile('image') ||
-                      $input['course_category'] !== optional($course->tags->first())->id;
-
-        // Validate only if values have changed
-        if ($hasChanged) {
-            $validator = Validator::make($input, [
-                'title' => ['required', 'string', 'max:50', 'min:3', 'not_regex:/[\/\\\\?#%]/'],
-                'course-url' => 'required|string|regex:/^[^\s]+$/|max:255|unique:courses,url,'.$course->id,
-                'level' => 'nullable|string|in:beginner,intermediate,professional,all',
-                'language' => 'nullable|string|max:50',
-                'course_category' => 'nullable|integer|exists:tags,id',
-            ]);
-
-            if ($validator->fails()) {
-                return back()->withErrors($validator)->withInput();
-            }
-
-            if ($request->filled('course_category')) {
-                // Detach existing tags
-                $course->detachTags($course->tags()->pluck('id')->toArray());
-
-                // Get the new tag
-                $newTag = Tag::find($input['course_category']);
-
-                // Check if the tag exists before syncing
-                if ($newTag) {
-                    // Sync the new tag as an array
-                    $course->syncTags([$newTag->name]);
-
-                } else {
-                    return back()->with('error', __('Tag not found.')); // Handle the case where the tag doesn't exist
-                }
-            }
-
-            $photo = $course->photo;
-
-            if ($request->hasFile('image')) {
-                $uniqueName = Str::random(10).'.'.$request->file('image')->getClientOriginalExtension();
-                $photo = 'storage/'.Storage::disk('public')->putFileAs('course_img', $request->file('image'), $uniqueName);
-            }
-
-            $course->update([
-                'title' => $request->title,
-                'level' => $request->level,
-                'language' => $request->filled('language') ? trim($request->language) : null,
-                'url' => $request->input('course-url'),
-                'photo' => $photo,
-            ]);
-
-            toast(__('The course was updated successfully'), 'success');
-        } else {
-            toast(__('No changes were made'), 'info');
+        if ($request->hasFile('image')) {
+            $values['photo'] = 'storage/'.$request->file('image')->store('course_img', 'public');
         }
 
-        return back();
+        $course->update($values);
 
-        // $Course = Courses::where('url',$url)->where('user_id',Auth::user()->id)->first();
+        if ($request->filled('course_category')) {
+            $course->syncTags([Tag::findOrFail($request->integer('course_category'))]);
+        }
 
-        // if (!$Course) {
-        //     return back();
-        // }
+        toast(__('The course was updated successfully'), 'success');
 
-        // $validator = Validator::make($request->all(), [
-        //     'title'             => 'required|string|max:50|min:3',
-        //     'course-url"'       => 'required|string|regex:/^[^\s]+$/|max:255|unique:courses,url',
-        //     'level'             => 'nullable|string|in:beginner,intermediate,professional,all',
-        //     'course_category'   => 'nullable|integer|exists:tags,id',
-        // ]);
-
-        // // Validate the request
-        // if ($validator->fails()) {
-        //     return back()->withErrors($validator)->withInput();
-        // }
-
-        // // First, detach any existing tags
-        // $Course->detachTags($Course->tags()->pluck('id')->toArray());
-
-        // // Check if a tag is provided in the request
-        // if (!empty($request->course_category)) {
-        //     // Get the tag ID from the request
-        //     $tagId = $request->course_category;
-
-        //     // Sync the tag using its ID
-        //     $Course->syncTags([$tagId]); // Wrap in an array to ensure it's treated as a single tag
-        // }
-
-        // toast(__('The course was created successfully'),'success');
-
-        // return back();
-
+        // The address may have changed, so go to the new one instead of back.
+        return redirect()->route('teacher.course.settings', $course->url);
     }
 
     public function CourseDisplayInformationUpdate(Request $request, ContentStorage $storage, $id)

@@ -42,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->applyPlatformSettings();
 
-        View::composer('layouts.app', function (ViewInstance $view): void {
+        View::composer(['layouts.app', 'search.index'], function (ViewInstance $view): void {
             if (! array_key_exists('categories', $view->getData())) {
                 $view->with('categories', Tag::get());
             }

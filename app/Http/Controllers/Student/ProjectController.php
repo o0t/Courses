@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Courses;
-use App\Models\Main_categories;
 use App\Models\Projects;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,10 +21,9 @@ class ProjectController extends Controller
     public function CreateProjectPage()
     {
 
-        $categories = Main_categories::all();
-        $courses = Courses::all('title');
+        $courses = Courses::published()->orderBy('title')->get(['title']);
 
-        return view('projects.project-create', compact('categories', 'courses'));
+        return view('projects.project-create', compact('courses'));
     }
 
     public function CreateProject(Request $request)
@@ -61,7 +59,7 @@ class ProjectController extends Controller
                 }
 
                 $file = $request->file($imageKey);
-                $filename = sprintf('image%d.%s', $i === 1 ? 'out' : $i - 1, Str::uuid().'-'.time().'.'.$file->getClientOriginalExtension());
+                $filename = sprintf('image%d.%s', $i === 1 ? 'out' : $i - 1, Str::uuid().'-'.time().'.'.$file->extension());
 
                 if (config('app.storage_type_data') === 'S3') {
                     Storage::disk('minio')->putFileAs('project_images/', $file, $filename);

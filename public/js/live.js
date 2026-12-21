@@ -88,7 +88,7 @@
             const response = await fetch(url, Object.assign({ credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-Live': '1' } }, options));
             const type = response.headers.get('content-type') || '';
 
-            if (type.includes('application/json')) {
+            if (type.includes('application/json') && response.status !== 419) {
                 const body = await response.json();
                 if (!response.ok) { throw new Error(body.message || response.statusText); }
                 if (body.message && window.Toast) { window.Toast.show(body.message, 'success'); }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +17,7 @@ class SettingController extends Controller
     /** @var list<string> */
     public const LOCALES = ['en', 'ar'];
 
-    public function edit(): View
+    public function edit(Request $request): View
     {
         $faq = collect(self::LOCALES)->mapWithKeys(fn (string $locale) => [
             $locale => collect(Setting::get('faq', [])[$locale] ?? [])->map(fn (array $item) => $item['question'].' :: '.$item['answer'])->implode("\n"),
@@ -26,6 +27,7 @@ class SettingController extends Controller
             'announcement' => Setting::get('announcement', []),
             'faq' => $faq,
             'demoAccounts' => (bool) config('app.demo_accounts'),
+            'demoLocked' => DemoLoginController::isDemoAccount($request->user()),
         ]);
     }
 
@@ -41,7 +43,9 @@ class SettingController extends Controller
 
         Setting::put('announcement', collect(self::LOCALES)->mapWithKeys(fn (string $locale) => [$locale => trim($validated['announcement'][$locale] ?? '')])->all());
         Setting::put('faq', collect(self::LOCALES)->mapWithKeys(fn (string $locale) => [$locale => $this->parseFaq($validated['faq'][$locale] ?? '')])->all());
-        Setting::put('demo_accounts', $request->boolean('demo_accounts'));
+        if (! DemoLoginController::isDemoAccount($request->user())) {
+            Setting::put('demo_accounts', $request->boolean('demo_accounts'));
+        }
 
         toast(__('Settings saved'), 'success');
 

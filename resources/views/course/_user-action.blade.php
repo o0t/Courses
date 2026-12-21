@@ -44,8 +44,8 @@
             const button = $(this);
             const icon = button.find('i');
 
-            $.get(button.data('url')).done(function (response) {
-                const on = /^create/.test(response.status);
+            $.post(button.data('url'), { _token: csrf }).done(function (response) {
+                const on = response.active;
                 button.toggleClass(button.data('on'), on);
                 icon.toggleClass(icon.data('icon-on'), on).toggleClass(icon.data('icon-off'), ! on);
             });

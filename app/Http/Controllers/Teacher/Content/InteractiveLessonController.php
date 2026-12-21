@@ -35,8 +35,7 @@ class InteractiveLessonController extends Controller
             'content' => $this->validatedPayload($request, $type),
         ]);
 
-        $course->increment('count_lessons');
-        $type === 'quiz' ? $course->increment('count_tests') : null;
+        $course->refreshLessonCounts();
 
         toast($type === 'quiz' ? __('Quiz created') : __('Exercise created'), 'success');
 

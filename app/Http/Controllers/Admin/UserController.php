@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -46,6 +47,12 @@ class UserController extends Controller
             return back();
         }
 
+        if (DemoLoginController::isDemoAccount($user)) {
+            toast(__('The shared demo accounts cannot be changed.'), 'error');
+
+            return back();
+        }
+
         $user->syncRoles([$validated['role']]);
 
         toast(__('Role updated'), 'success');
@@ -60,6 +67,12 @@ class UserController extends Controller
     {
         if ($user->is(Auth::user())) {
             toast(__('You cannot suspend your own account.'), 'error');
+
+            return back();
+        }
+
+        if (DemoLoginController::isDemoAccount($user)) {
+            toast(__('The shared demo accounts cannot be changed.'), 'error');
 
             return back();
         }

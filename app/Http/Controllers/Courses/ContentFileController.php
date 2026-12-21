@@ -33,7 +33,7 @@ class ContentFileController extends Controller
     {
         $course = Courses::where('url', $url)->firstOrFail();
 
-        abort_unless(filled($course->introductory_video), 404);
+        abort_unless($course->isVisibleTo(Auth::user()) && filled($course->introductory_video), 404);
 
         // Videos uploaded before the Laravel 13 move were saved as a bare file name.
         $path = Str::contains($course->introductory_video, '/')

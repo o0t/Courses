@@ -50,6 +50,7 @@ class ContentController extends Controller
         };
 
         $course->content()->create(['courses_id' => $course->id, 'status' => 'general', ...$attributes]);
+        $course->refreshLessonCounts();
 
         toast($request->input('content_type') === 'section'
             ? __('The section was created successfully')
@@ -110,7 +111,9 @@ class ContentController extends Controller
 
         $file = $content->hasFile() ? $content->file_name : null;
 
+        $course = $content->course;
         $content->delete();
+        $course->refreshLessonCounts();
         $this->storage->deleteLessonFile($file);
 
         toast(__('Content deleted successfully.'), 'success');

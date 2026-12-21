@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasTranslations;
+use App\Models\Concerns\Searchable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Spatie\Tags\HasTags;
 
 class Courses extends Model
 {
-    use HasTranslations;
+    use HasTranslations, Searchable;
 
     /**
      * Text shown in the visitor's language.
@@ -21,6 +22,13 @@ class Courses extends Model
      * @var list<string>
      */
     protected array $translatable = ['title', 'review_note'];
+
+    /**
+     * What the site search looks in.
+     *
+     * @var list<string>
+     */
+    protected array $searchable = ['title', 'language', 'tags.name->en', 'tags.name->ar', 'User.first_name', 'User.last_name', 'AboutCourse.course_information'];
 
     use HasFactory , HasTags;
 
@@ -120,6 +128,20 @@ class Courses extends Model
         });
     }
 
+    /**
+     * Keeps the lesson, video and quiz counters on the course in step with its content.
+     */
+    public function refreshLessonCounts(): void
+    {
+        $lessons = Content::where('courses_id', $this->id)->lessons();
+
+        $this->update([
+            'count_lessons' => (clone $lessons)->count(),
+            'count_videos' => (clone $lessons)->where('type', 'video')->count(),
+            'count_tests' => (clone $lessons)->where('type', 'quiz')->count(),
+        ]);
+    }
+
     public function isOwnedBy(?User $user): bool
     {
         return $user !== null && $this->user_id === $user->id;
@@ -167,17 +189,5 @@ class Courses extends Model
     public function scopeTitled(Builder $query, ?string $title): void
     {
         $query->where(fn (Builder $inner) => $inner->where('title', $title)->orWhere('translations->ar->title', $title));
-    }
-
-    /**
-     * Search course titles in every language.
-     *
-     * @param  Builder<Courses>  $query
-     */
-    public function scopeTitleLike(Builder $query, string $search): void
-    {
-        $pattern = '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%';
-
-        $query->where(fn (Builder $inner) => $inner->where('title', 'like', $pattern)->orWhere('translations->ar->title', 'like', $pattern));
     }
 }

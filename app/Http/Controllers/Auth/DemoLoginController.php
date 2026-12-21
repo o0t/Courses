@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 /**
  * One click signs a visitor in to a demo account. Only available while demo mode is on.
@@ -33,6 +34,7 @@ class DemoLoginController extends Controller
         abort_if($user->isSuspended(), 403);
 
         $locale = $request->session()->get('locale');
+        $coursePage = self::intendedCoursePage($request);
 
         if (Auth::check()) {
             Auth::logout();
@@ -46,6 +48,23 @@ class DemoLoginController extends Controller
             $request->session()->put('locale', $locale);
         }
 
-        return redirect()->to($user->dashboardUrl());
+        $request->session()->forget('url.intended');
+
+        return redirect()->to($coursePage ?? $user->dashboardUrl());
+    }
+
+    /**
+     * The course or checkout page a guest was on when asked to sign in. Other pages may belong to another role, so they are ignored.
+     */
+    public static function intendedCoursePage(Request $request): ?string
+    {
+        $url = (string) $request->session()->get('url.intended');
+
+        return Str::is(url('course/*'), $url) && ! Str::contains($url, '/content') ? $url : null;
+    }
+
+    public static function isDemoAccount(User $user): bool
+    {
+        return config('app.demo_accounts') && in_array($user->email, self::ACCOUNTS, true);
     }
 }

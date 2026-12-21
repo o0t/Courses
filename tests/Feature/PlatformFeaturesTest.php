@@ -60,21 +60,6 @@ class PlatformFeaturesTest extends TestCase
         $this->assertSame(0, Subscribers::count());
     }
 
-    public function test_search_returns_title_link_and_tags(): void
-    {
-        $course = $this->course(['title' => 'Laravel Basics', 'url' => 'laravel-basics']);
-        $course->attachTag('Web development');
-        $this->course(['title' => 'Cooking']);
-
-        $this->postJson(route('course.search'), ['search' => 'larav'])
-            ->assertOk()
-            ->assertExactJson([[
-                'title' => 'Laravel Basics',
-                'url' => route('course.view', 'laravel-basics'),
-                'tags' => ['Web development'],
-            ]]);
-    }
-
     public function test_user_can_send_a_report_with_a_screenshot(): void
     {
         Storage::fake('local');

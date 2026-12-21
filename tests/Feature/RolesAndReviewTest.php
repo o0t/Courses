@@ -28,7 +28,7 @@ class RolesAndReviewTest extends TestCase
     public function test_draft_courses_are_hidden_from_the_public(): void
     {
         $this->get(route('course.view', 'draft-course'))->assertNotFound();
-        $this->postJson(route('course.search'), ['search' => 'Draft'])->assertExactJson([]);
+        $this->getJson(route('search.suggestions', ['q' => 'Draft']))->assertExactJson([]);
         $this->actingAs($this->teacher)->get(route('course.view', 'draft-course'))->assertOk();
     }
 

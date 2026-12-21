@@ -40,11 +40,11 @@ Route::group(['prefix' => 'content'], function () {
     Route::post('comment/{token}/reply', [CommentsController::class, 'reply'])->middleware(['auth', 'throttle:20,1'])->name('course.comment.reply');
     // Route::post('content/{token}/comment/{token}/reply', [CommentsController::class,'ReplyComment'])->name('course.comment.reply');
     // Like Comment
-    Route::get('{content_token}/comment/{id}/like', [StudentInteractions::class, 'LikeComment'])->name('course.comment.like');
+    Route::post('{content_token}/comment/{id}/like', [StudentInteractions::class, 'LikeComment'])->name('course.comment.like');
     // Like
-    Route::get('{token}/like', [StudentInteractions::class, 'LikeContent'])->name('course.content.like');
+    Route::post('{token}/like', [StudentInteractions::class, 'LikeContent'])->name('course.content.like');
     // Archive Content
-    Route::get('{token}/archive', [StudentInteractions::class, 'ArchiveContent'])->name('course.content.archive');
+    Route::post('{token}/archive', [StudentInteractions::class, 'ArchiveContent'])->name('course.content.archive');
     // Note Content
     Route::post('{token}/note', [StudentInteractions::class, 'NoteContent'])->name('course.content.note');
 

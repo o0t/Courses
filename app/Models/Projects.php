@@ -3,12 +3,13 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasTranslations;
+use App\Models\Concerns\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Projects extends Model
 {
-    use HasTranslations;
+    use HasTranslations, Searchable;
 
     /**
      * Text shown in the visitor's language.
@@ -16,6 +17,13 @@ class Projects extends Model
      * @var list<string>
      */
     protected array $translatable = ['name', 'description'];
+
+    /**
+     * What the site search looks in.
+     *
+     * @var list<string>
+     */
+    protected array $searchable = ['name', 'description', 'courses.title'];
 
     use HasFactory;
 

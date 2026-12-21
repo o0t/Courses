@@ -28,10 +28,10 @@
                 <div class="card-body">
                     <label class="form-check form-switch">
                         <input type="hidden" name="demo_accounts" value="0">
-                        <input class="form-check-input" type="checkbox" name="demo_accounts" value="1" @checked(old('demo_accounts', $demoAccounts))>
+                        <input class="form-check-input" type="checkbox" name="demo_accounts" value="1" @checked(old('demo_accounts', $demoAccounts)) @disabled($demoLocked)>
                         <span class="form-check-label">{{ __('Sign in with one click to the demo accounts') }}</span>
                     </label>
-                    <div class="text-secondary small">{{ __('When this is off, the normal sign-in form comes back.') }}</div>
+                    <div class="text-secondary small">{{ $demoLocked ? __('The shared demo admin cannot turn demo mode off.') : __('When this is off, the normal sign-in form comes back.') }}</div>
                 </div>
             </div>
         </div>

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasTranslations;
+use App\Models\Concerns\Searchable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  */
 class LearningPath extends Model
 {
-    use HasTranslations;
+    use HasTranslations, Searchable;
 
     /**
      * Text shown in the visitor's language.
@@ -21,6 +22,13 @@ class LearningPath extends Model
      * @var list<string>
      */
     protected array $translatable = ['title', 'summary', 'description'];
+
+    /**
+     * What the site search looks in.
+     *
+     * @var list<string>
+     */
+    protected array $searchable = ['title', 'summary', 'description', 'courses.title'];
 
     use HasFactory;
 

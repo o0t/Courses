@@ -3,6 +3,7 @@
 use App\Http\Middleware\BlockDemoUploads;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\Localization;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -45,6 +46,8 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            // Forms sent by live.js follow redirects, so a guest goes to the sign-in page instead of getting a JSON error.
+            fn (Request $request, Throwable $exception): bool => ! ($exception instanceof AuthenticationException && $request->hasHeader('X-Live'))
+                && ($request->is('api/*') || $request->expectsJson()),
         );
     })->create();

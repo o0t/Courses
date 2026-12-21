@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Articles;
 use App\Models\Courses;
-use App\Models\Main_categories;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -22,10 +21,9 @@ class ArticleController extends Controller
     public function CreateArticlePage()
     {
 
-        $categories = Main_categories::all();
-        $courses = Courses::all('title');
+        $courses = Courses::published()->orderBy('title')->get(['title']);
 
-        return view('articles.create-article', compact('categories', 'courses'));
+        return view('articles.create-article', compact('courses'));
     }
 
     public function CreateArticle(Request $request)
@@ -51,7 +49,7 @@ class ArticleController extends Controller
         if ($request->hasFile('image')) {
 
             $file = $request->file('image');
-            $filename = Str::uuid().'-'.time().'.'.$file->getClientOriginalExtension();
+            $filename = Str::uuid().'-'.time().'.'.$file->extension();
             if (config('app.storage_type_data') === 'S3') {
                 Storage::disk('minio')->putFileAs('article_images/', $file, $filename);
             } else {

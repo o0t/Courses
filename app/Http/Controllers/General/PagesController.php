@@ -11,7 +11,6 @@ use App\Models\LearningPath;
 use App\Models\Projects;
 use App\Models\Testimonial;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -89,7 +88,7 @@ class PagesController extends Controller
 
         $Projects = Projects::with(['user', 'courses'])
             ->where('status', 'general')
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%')->orWhere('translations->ar->name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%')))
+            ->when($search !== '', fn ($query) => $query->search($search))
             ->latest()
             ->paginate(12)
             ->withQueryString();
@@ -104,7 +103,7 @@ class PagesController extends Controller
 
         $Articles = Articles::with(['user', 'courses'])
             ->where('status', 'general')
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%')->orWhere('translations->ar->title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%')))
+            ->when($search !== '', fn ($query) => $query->search($search))
             ->latest()
             ->paginate(12)
             ->withQueryString();
@@ -117,7 +116,7 @@ class PagesController extends Controller
 
         $categories = Tag::get();
 
-        $Article = Articles::with(['user', 'courses'])->where('token', $token)->firstOrFail();
+        $Article = Articles::with(['user', 'courses'])->where('status', 'general')->where('token', $token)->firstOrFail();
         $Article->increment('views');
 
         return view('articles.article-details', compact('categories', 'Article'));
@@ -127,12 +126,12 @@ class PagesController extends Controller
     public function ProjectDetails($token)
     {
 
-        $Project = Projects::with('user')->where('token', $token)->firstOrFail();
+        $Project = Projects::with('user')->where('status', 'general')->where('token', $token)->firstOrFail();
         $Project->increment('views');
 
         $categories = Tag::get();
 
-        $Course = Courses::find($Project->courses_id);
+        $Course = Courses::published()->find($Project->courses_id);
 
         return view('projects.project-details', compact('categories', 'Project', 'Course'));
 
@@ -158,23 +157,5 @@ class PagesController extends Controller
         abort_unless($disk->exists($path), 404);
 
         return redirect()->away($disk->temporaryUrl($path, now()->addMinutes(30)));
-    }
-
-    public function FormSearchCourses(Request $request): JsonResponse
-    {
-        $validated = $request->validate(['search' => ['required', 'string', 'min:2', 'max:200']]);
-
-        $courses = Courses::with('tags')
-            ->published()
-            ->titleLike($validated['search'])
-            ->limit(10)
-            ->get()
-            ->map(fn (Courses $course): array => [
-                'title' => $course->title,
-                'url' => route('course.view', $course->url),
-                'tags' => $course->tags->map(fn ($tag) => $tag->name)->values(),
-            ]);
-
-        return response()->json($courses);
     }
 }

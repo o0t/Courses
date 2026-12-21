@@ -9,7 +9,7 @@
                 <div class="col-lg-7">
                     <h1 class="display-6 fw-bold mb-2 text-white">{{ __('what do you want to learn ?') }}</h1>
                     <p class="fs-3 mb-4" style="color: rgba(255,255,255,.7)">{{ __('Free courses in programming, security, data and more — taught by practitioners, built around real projects.') }}</p>
-                    <div class="d-lg-none mb-3">@include('layouts.__search')</div>
+                    <div class="mb-3">@include('layouts.__search', ['large' => true])</div>
                     <div class="btn-list">
                         <a href="{{ route('courses.catalog') }}" class="btn btn-primary">{{ __('Browse courses') }}</a>
                         <a href="{{ route('paths.index') }}" class="btn btn-outline-light"><i class="bx bx-git-branch me-1"></i>{{ __('Learning paths') }}</a>

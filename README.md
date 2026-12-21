@@ -10,7 +10,7 @@ Teachers publish courses with video, file, text, quiz and code-exercise lessons.
 
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-224%20passing-2fb344)
+![Tests](https://img.shields.io/badge/tests-248%20passing-2fb344)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 </div>
@@ -22,6 +22,7 @@ Teachers publish courses with video, file, text, quiz and code-exercise lessons.
 - **Two languages, both directions.** Every page works in Arabic (right to left) and English, and teachers can write an Arabic version of each course.
 - **Real learning flow.** Lessons complete themselves, a progress bar shows how far you are, and when a video ends a countdown opens the next lesson.
 - **Interactive lessons.** Quizzes with instant scoring and code exercises that run tests in the browser.
+- **Search everything.** One box finds courses, lessons, paths, articles and projects in both languages, with suggestions while typing.
 - **Certificates.** Finishing a course issues a certificate with a public verification link and a PDF download.
 - **Simulated payments.** Paid courses, checkout, coupons, invoices, refunds, platform revenue and teacher earnings, with no real payment gateway.
 - **Public demo mode.** One-click demo accounts, uploads turned off, and all data reset on a schedule with a countdown banner.
@@ -82,7 +83,7 @@ Teachers publish courses with video, file, text, quiz and code-exercise lessons.
 - **Back end:** Laravel 13, PHP 8.3+, MySQL, spatie/laravel-permission, spatie/laravel-tags, HTML Purifier
 - **Front end:** Blade, [Tabler](https://tabler.io) (Bootstrap 5), Boxicons, TinyMCE, small vanilla JavaScript modules
 - **Storage:** lesson files on the server, Amazon S3 or MinIO, chosen in `.env`
-- **Tests:** PHPUnit, 224 unit and feature tests
+- **Tests:** PHPUnit, 248 unit and feature tests
 
 ## Getting started
 

@@ -47,9 +47,12 @@
                             <div class="markdown mt-1">{!! clean($comment->comment) !!}</div>
                             @php $likedComment = Auth::user()->hasLikes_comments($content->id, $comment->id); @endphp
                             <div class="d-flex gap-1 mt-1">
-                                <a href="{{ route('course.comment.like', ['content_token' => $content->token, 'id' => $comment->id]) }}" data-live data-live-target="#comments" class="btn btn-sm btn-ghost-secondary {{ $likedComment ? 'text-red' : '' }}">
+                                <form action="{{ route('course.comment.like', ['content_token' => $content->token, 'id' => $comment->id]) }}" method="POST" data-live-target="#comments">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-ghost-secondary {{ $likedComment ? 'text-red' : '' }}">
                                     <i class="bx {{ $likedComment ? 'bxs-heart' : 'bx-heart' }} me-1"></i>{{ __('Like') }}
-                                </a>
+                                    </button>
+                                </form>
                                 <button type="button" class="btn btn-sm btn-ghost-secondary" data-bs-toggle="collapse" data-bs-target="#reply-form-{{ $comment->id }}" aria-expanded="false">
                                     <i class="bx bx-reply me-1"></i>{{ __('Reply') }}
                                 </button>

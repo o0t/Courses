@@ -102,6 +102,6 @@ class Settings extends Controller
      */
     private function identityLocked(User $user): bool
     {
-        return config('app.demo_accounts') && in_array($user->email, DemoLoginController::ACCOUNTS, true);
+        return DemoLoginController::isDemoAccount($user);
     }
 }

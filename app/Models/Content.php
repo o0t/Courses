@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasTranslations;
+use App\Models\Concerns\Searchable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ use Illuminate\Support\Str;
 
 class Content extends Model
 {
-    use HasTranslations;
+    use HasTranslations, Searchable;
 
     /**
      * Text shown in the visitor's language.
@@ -20,6 +21,13 @@ class Content extends Model
      * @var list<string>
      */
     protected array $translatable = ['title', 'content', 'description'];
+
+    /**
+     * What the site search looks in.
+     *
+     * @var list<string>
+     */
+    protected array $searchable = ['title'];
 
     use HasFactory;
 
@@ -53,11 +61,6 @@ class Content extends Model
     public function Comments()
     {
         return $this->hasMany(Comments::class, 'content_id', 'id');
-    }
-
-    public function ContentSection()
-    {
-        return $this->hasMany(ContentSection::class, 'content_id', 'id');
     }
 
     public function isSection(): bool

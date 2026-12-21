@@ -54,6 +54,9 @@
         .page-header .nav-pills .nav-link.active { background: rgba(255,255,255,.14); color: #fff; }
         .page-header .nav-pills .nav-link:not(.active):hover { color: #fff !important; background: rgba(255,255,255,.06); }
         .page-header .alert { background: #fff; }
+        .site-navbar .form-control, .page-header .form-control, .page-header .form-control:focus { color: #fff; }
+        .site-navbar .form-control::placeholder, .page-header .form-control::placeholder { color: rgba(255,255,255,.55); }
+        .site-search-menu { max-height: 420px; overflow-y: auto; }
         .page-body { margin-top: 1.25rem; margin-bottom: 2.5rem; }
         .page-body .card + .card, .page-body .card + .row, .page-body .row + .card { margin-top: 1rem; }
         .btn-list, .card-footer, .card-actions { gap: .5rem; }
@@ -85,6 +88,7 @@
                 <div class="d-none d-xxl-flex me-2">
                     @include('layouts.__search')
                 </div>
+                <a href="{{ route('search') }}" class="nav-link px-2 d-xxl-none" aria-label="{{ __('Search') }}"><i class="bx bx-search fs-2"></i></a>
 
                 <a href="?theme=dark" class="nav-link px-2 hide-theme-dark" title="{{ __('Enable dark mode') }}" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="bx bx-moon fs-2"></i></a>
                 <a href="?theme=light" class="nav-link px-2 hide-theme-light" title="{{ __('Enable light mode') }}" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="bx bx-sun fs-2"></i></a>
@@ -225,7 +229,9 @@
 <script src="{{ asset('assets/libs/apexcharts/dist/apexcharts.min.js?1684106062') }}" defer></script>
 <script src="{{ asset('assets/js/tabler.min.js?1684106062') }}" defer></script>
 @include('layouts._toasts')
-<script src="{{ asset('js/live.js') }}?v=1" defer></script>
+<script src="{{ asset('js/live.js') }}?v=2" defer></script>
+<script src="{{ asset('js/site-search.js') }}?v=1" defer></script>
+@include('layouts._demo-welcome')
 <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta17/dist/libs/tinymce/tinymce.min.js" defer></script>
 @yield('js')
 @stack('scripts')

@@ -25,7 +25,7 @@ class SampleCode
 
     public static function for(?string $language): string
     {
-        return self::EXAMPLES[$language] ?? self::EXAMPLES['JavaScript'];
+        return self::EXAMPLES[$language ?? ''] ?? self::EXAMPLES['JavaScript'];
     }
 
     /**

@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Console\Commands\DemoReset;
 use App\Models\User;
 use App\Support\DemoSchedule;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -114,5 +117,31 @@ class DemoModeTest extends TestCase
 
         config(['app.demo_accounts' => false]);
         $this->artisan('demo:reset')->assertFailed();
+    }
+
+    public function test_the_reset_keeps_the_data_when_it_could_not_be_rebuilt(): void
+    {
+        config(['app.demo_accounts' => true]);
+        $user = User::factory()->create();
+
+        Artisan::registerCommand(new #[Signature('demo:reset {--force}')] class extends DemoReset
+        {
+            protected function canSeed(): bool
+            {
+                return false;
+            }
+        });
+
+        $this->artisan('demo:reset')->expectsOutputToContain('Faker is not installed')->assertFailed();
+
+        $this->assertModelExists($user);
+        $this->assertFalse(app()->isDownForMaintenance());
+    }
+
+    public function test_everything_the_reset_needs_is_installed_in_production(): void
+    {
+        $composer = json_decode((string) file_get_contents(base_path('composer.json')), true);
+
+        $this->assertArrayHasKey('fakerphp/faker', $composer['require']);
     }
 }

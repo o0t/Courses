@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use Faker\Factory;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -18,6 +19,12 @@ class DemoReset extends Command
     {
         if (! config('app.demo_accounts') && ! $this->option('force')) {
             $this->error('Demo mode is off, so the data was not reset. Pass --force to reset anyway.');
+
+            return self::FAILURE;
+        }
+
+        if (! $this->canSeed()) {
+            $this->error('Faker is not installed, so the data was left as it is. Run composer install and try again.');
 
             return self::FAILURE;
         }
@@ -39,5 +46,11 @@ class DemoReset extends Command
         $this->info('Demo data reset.');
 
         return self::SUCCESS;
+    }
+
+    /** The seeders need Faker. Check it before the old data is dropped, or the site stays empty. */
+    protected function canSeed(): bool
+    {
+        return class_exists(Factory::class);
     }
 }

@@ -10,7 +10,7 @@ Teachers publish courses with video, file, text, quiz and code-exercise lessons.
 
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-254%20passing-2fb344)
+![Tests](https://img.shields.io/badge/tests-259%20passing-2fb344)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 </div>
@@ -83,7 +83,7 @@ Teachers publish courses with video, file, text, quiz and code-exercise lessons.
 - **Back end:** Laravel 13, PHP 8.3+, MySQL, spatie/laravel-permission, spatie/laravel-tags, HTML Purifier
 - **Front end:** Blade, [Tabler](https://tabler.io) (Bootstrap 5), Boxicons, TinyMCE, small vanilla JavaScript modules
 - **Storage:** lesson files on the server, Amazon S3 or MinIO, chosen in `.env`
-- **Tests:** PHPUnit, 254 unit and feature tests
+- **Tests:** PHPUnit, 259 unit and feature tests
 
 ## Getting started
 

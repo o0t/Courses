@@ -98,6 +98,7 @@
             if (!response.ok && response.status !== 422) {
                 throw new Error(response.status === 403 ? (document.documentElement.lang === 'ar' ? 'غير مسموح لك بهذا الإجراء' : 'You are not allowed to do this.')
                     : response.status === 419 ? (document.documentElement.lang === 'ar' ? 'انتهت الجلسة، حدّث الصفحة' : 'Your session expired. Refresh the page.')
+                    : response.status === 429 ? (document.documentElement.lang === 'ar' ? 'محاولات كثيرة، انتظر دقيقة ثم حاول مرة أخرى' : 'Too many attempts. Wait a minute and try again.')
                     : (document.documentElement.lang === 'ar' ? 'حدث خطأ، حاول مرة أخرى' : 'Something went wrong. Try again.'));
             }
 

@@ -36,7 +36,7 @@ Route::group(['prefix' => 'course'], function () {
 Route::group(['prefix' => 'content'], function () {
 
     // Comment
-    Route::post('{token}/comment/create', [CommentsController::class, 'CreateComment'])->name('course.comment.create');
+    Route::post('{token}/comment/create', [CommentsController::class, 'CreateComment'])->middleware('throttle:10,1,comments')->name('course.comment.create');
     Route::post('comment/{token}/reply', [CommentsController::class, 'reply'])->middleware(['auth', 'throttle:20,1'])->name('course.comment.reply');
     // Route::post('content/{token}/comment/{token}/reply', [CommentsController::class,'ReplyComment'])->name('course.comment.reply');
     // Like Comment
@@ -53,13 +53,13 @@ Route::group(['prefix' => 'content'], function () {
 Route::group(['prefix' => 'project'], function () {
 
     Route::get('create', [ProjectController::class, 'CreateProjectPage'])->name('project.create.get');
-    Route::post('create', [ProjectController::class, 'CreateProject'])->name('project.create.post');
+    Route::post('create', [ProjectController::class, 'CreateProject'])->middleware('throttle:5,1,projects')->name('project.create.post');
 
 });
 
 Route::group(['prefix' => 'article'], function () {
 
     Route::get('create', [ArticleController::class, 'CreateArticlePage'])->name('article.create.get');
-    Route::post('create', [ArticleController::class, 'CreateArticle'])->name('article.create.post');
+    Route::post('create', [ArticleController::class, 'CreateArticle'])->middleware('throttle:5,1,articles')->name('article.create.post');
 
 });

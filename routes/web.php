@@ -10,8 +10,10 @@ use App\Http\Controllers\General\PagesController;
 use App\Http\Controllers\General\SearchController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Payments\CheckoutController;
+use App\Http\Middleware\Localization;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 /*
 |--------------------------------------------------------------------------
@@ -62,11 +64,14 @@ Route::prefix('articles')->group(function (): void {
 });
 
 Route::get('lan/{locale}', function (string $locale) {
-    if (in_array($locale, ['ar', 'en'], true)) {
+    if (in_array($locale, Localization::LOCALES, true)) {
         session()->put('locale', $locale);
     }
 
-    return redirect()->back();
+    // The previous page may be another site, such as LinkedIn, so only pages of this site are returned to.
+    $previous = Str::before(url()->previous(), '?lang=');
+
+    return redirect()->to(Str::startsWith($previous, url('/').'/') ? $previous : route('index'));
 })->name('lan');
 
 Auth::routes(['register' => false, 'reset' => false, 'confirm' => false, 'verify' => false]);

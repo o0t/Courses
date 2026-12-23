@@ -11,14 +11,20 @@ use Illuminate\Support\Facades\Session;
 
 class Localization
 {
+    public const array LOCALES = ['ar', 'en'];
+
     /**
-     * Handle an incoming request.
+     * Uses the visitor's chosen language. A shared link can choose it too, with ?lang=ar or ?lang=en.
      *
      * @param  Closure(Request): (Response|RedirectResponse)  $next
      * @return Response|RedirectResponse
      */
     public function handle(Request $request, Closure $next)
     {
+        if (in_array($request->query('lang'), self::LOCALES, true)) {
+            Session::put('locale', $request->query('lang'));
+        }
+
         if (Session::has('locale')) {
             App::setLocale(Session::get('locale'));
         }

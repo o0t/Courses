@@ -122,7 +122,7 @@
                     @endforeach
                 </ul>
                 <div class="form-label">{{ __('Output') }}</div>
-                <pre data-lab-output class="bg-body-tertiary rounded p-2 small mb-0" dir="ltr" style="min-height: 90px; max-height: 220px; overflow: auto; white-space: pre-wrap;"></pre>
+                <pre data-lab-output class="bg-body-tertiary text-body rounded p-2 small mb-0" dir="ltr" style="min-height: 90px; max-height: 220px; overflow: auto; white-space: pre-wrap;"></pre>
             </div>
         </div>
     </div>

@@ -76,12 +76,8 @@
             height: 300,
             menubar: false,
             statusbar: false,
-            plugins: [
-                'advlist autolink lists link image charmap print preview anchor',
-                'searchreplace visualblocks code fullscreen',
-                'insertdatetime media table paste code help wordcount'
-            ],
-            toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat',
+            plugins: 'advlist autolink lists link searchreplace code fullscreen wordcount',
+            toolbar: 'undo redo | blocks | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat',
         };
 
         if (localStorage.getItem("tablerTheme") === 'dark') {

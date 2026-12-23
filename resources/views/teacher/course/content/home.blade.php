@@ -8,9 +8,6 @@
  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 
- <script src="{{ asset('assets/js/content.js') }}"></script>
-
-
  <div class="page-wrapper">
     <!-- Page header -->
 
@@ -355,12 +352,8 @@
                 height: 250,
                 menubar: false,
                 statusbar: false,
-                plugins: [
-                'advlist autolink lists link image charmap print preview anchor',
-                'searchreplace visualblocks code fullscreen',
-                'insertdatetime media table paste code help wordcount'
-                ],
-                toolbar: 'undo redo | formatselect | ' +
+                plugins: 'advlist autolink lists link searchreplace code fullscreen wordcount',
+                toolbar: 'undo redo | blocks | ' +
                 'bold italic backcolor | alignleft aligncenter ' +
                 'alignright alignjustify | bullist numlist outdent indent | ' +
                 'removeformat',

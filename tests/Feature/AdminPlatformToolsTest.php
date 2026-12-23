@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Auth\DemoLoginController;
 use App\Models\Content;
 use App\Models\Courses;
 use App\Models\LearningPath;
@@ -97,6 +98,17 @@ class AdminPlatformToolsTest extends TestCase
         $this->actingAs($member)->get(route('account.sessions'))->assertOk()->assertSee('iOS');
         $this->actingAs($member)->delete(route('account.sessions.destroy'))->assertRedirect(route('account.sessions'));
         $this->assertDatabaseMissing('sessions', ['id' => 'other-device']);
+    }
+
+    public function test_visitors_sharing_a_demo_account_do_not_see_or_sign_out_each_other(): void
+    {
+        config(['session.driver' => 'database', 'app.demo_accounts' => true]);
+        $student = User::factory()->create(['email' => DemoLoginController::ACCOUNTS['student']])->assignRole('student');
+        DB::table('sessions')->insert(['id' => 'other-visitor', 'user_id' => $student->id, 'ip_address' => '10.0.0.2', 'user_agent' => 'Mozilla/5.0 (iPhone) Safari/604.1', 'payload' => '', 'last_activity' => now()->timestamp]);
+
+        $this->actingAs($student)->get(route('account.sessions'))->assertOk()->assertDontSee('10.0.0.2')->assertDontSee('iOS');
+        $this->actingAs($student)->delete(route('account.sessions.destroy'))->assertRedirect(route('account.sessions'));
+        $this->assertDatabaseHas('sessions', ['id' => 'other-visitor']);
     }
 
     public function test_teacher_sees_where_students_stop_and_quiz_scores(): void

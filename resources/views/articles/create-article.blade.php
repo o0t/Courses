@@ -112,12 +112,8 @@
                                     height: 500,
                                     menubar: false,
                                     statusbar: false,
-                                    plugins: [
-                                    'advlist autolink lists link image charmap print preview anchor',
-                                    'searchreplace visualblocks code fullscreen',
-                                    'insertdatetime media table paste code help wordcount'
-                                    ],
-                                    toolbar: 'undo redo | formatselect | ' +
+                                    plugins: 'advlist autolink lists link searchreplace code fullscreen wordcount',
+                                    toolbar: 'undo redo | blocks | ' +
                                     'bold italic backcolor | alignleft aligncenter ' +
                                     'alignright alignjustify | bullist numlist outdent indent | ' +
                                     'removeformat',

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -12,6 +14,7 @@ use Illuminate\View\View;
 /**
  * The devices signed in to the member's account, with a way to sign the others out.
  * Works when sessions are stored in the database (SESSION_DRIVER=database).
+ * Visitors share the demo accounts, so there each one sees only their own device and cannot sign the others out.
  */
 class SessionController extends Controller
 {
@@ -22,6 +25,7 @@ class SessionController extends Controller
         $sessions = $supported
             ? DB::table(config('session.table', 'sessions'))
                 ->where('user_id', $request->user()->id)
+                ->when(DemoLoginController::isDemoAccount($request->user()), fn (Builder $query) => $query->where('id', $request->session()->getId()))
                 ->orderByDesc('last_activity')
                 ->get()
                 ->map(fn (object $session) => (object) [
@@ -37,6 +41,12 @@ class SessionController extends Controller
 
     public function destroyOthers(Request $request): RedirectResponse
     {
+        if (DemoLoginController::isDemoAccount($request->user())) {
+            toast(__('The shared demo accounts cannot be changed.'), 'error');
+
+            return redirect()->route('account.sessions');
+        }
+
         if (config('session.driver') === 'database') {
             DB::table(config('session.table', 'sessions'))
                 ->where('user_id', $request->user()->id)
